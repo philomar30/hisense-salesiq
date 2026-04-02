@@ -1,14 +1,17 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronRight, CheckCircle, Info, Star, Lightbulb, X } from "lucide-react";
-import { FEATURES, CATEGORIES, PRODUCT_SPEC } from "@/data/gameData";
+import type { ProductConfig } from "@/data/types";
 
 interface ExplorerPageProps {
   playerName: string;
+  product: ProductConfig;
   onComplete: () => void;
 }
 
-export default function ExplorerPage({ playerName, onComplete }: ExplorerPageProps) {
+export default function ExplorerPage({ playerName, product, onComplete }: ExplorerPageProps) {
+  const { features: FEATURES, categoryMeta: CATEGORIES, spec: PRODUCT_SPEC, specHighlights } = product;
+
   const [selectedFeature, setSelectedFeature] = useState<string | null>(null);
   const [viewed, setViewed] = useState<Set<string>>(new Set());
   const [activeCategory, setActiveCategory] = useState<string>("all");
@@ -41,7 +44,7 @@ export default function ExplorerPage({ playerName, onComplete }: ExplorerPagePro
                 <Star className="w-3 h-3 text-yellow-400" />
                 <span className="text-yellow-400 text-xs font-bold uppercase tracking-wider">Feature Explorer</span>
               </div>
-              <h1 className="font-display text-2xl font-black text-white">PureView Feature Deep-Dive</h1>
+              <h1 className="font-display text-2xl font-black text-white">{product.name} Deep-Dive</h1>
               <p className="text-muted-foreground text-sm mt-1">Tap each feature to learn everything about it, {playerName}</p>
             </div>
             <div className="text-right">
@@ -111,21 +114,18 @@ export default function ExplorerPage({ playerName, onComplete }: ExplorerPagePro
                   <span className="text-primary font-bold text-sm uppercase tracking-wider">Model: {PRODUCT_SPEC.model}</span>
                 </div>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                  {[
-                    { label: "Total Capacity", value: PRODUCT_SPEC.totalCapacity },
-                    { label: "Fridge", value: PRODUCT_SPEC.fridgeCapacity },
-                    { label: "Freezer", value: PRODUCT_SPEC.freezerCapacity },
-                    { label: "My Fresh Choice", value: PRODUCT_SPEC.freshChoiceCapacity },
-                  ].map(item => (
+                  {specHighlights.map(item => (
                     <div key={item.label} className="bg-secondary/50 rounded-xl p-3 text-center">
                       <div className="font-display text-xl font-black text-primary">{item.value}</div>
                       <div className="text-xs text-muted-foreground mt-1">{item.label}</div>
                     </div>
                   ))}
                 </div>
-                <div className="mt-3 text-center text-xs text-muted-foreground">
-                  Dimensions: {PRODUCT_SPEC.dimensions}
-                </div>
+                {PRODUCT_SPEC.dimensions && (
+                  <div className="mt-3 text-center text-xs text-muted-foreground">
+                    Dimensions: {PRODUCT_SPEC.dimensions}
+                  </div>
+                )}
               </div>
             </motion.div>
           )}
@@ -186,7 +186,7 @@ export default function ExplorerPage({ playerName, onComplete }: ExplorerPagePro
                   <div>
                     <h2 className="font-display text-xl font-black text-white mb-0.5">{feature.name}</h2>
                     <span className={`text-xs font-bold ${CATEGORIES.find(c => c.id === feature.category)?.color}`}>
-                      {feature.category} — {CATEGORIES.find(c => c.id === feature.category)?.desc}
+                      {feature.category}
                     </span>
                   </div>
                 </div>

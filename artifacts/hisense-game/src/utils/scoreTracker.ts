@@ -1,9 +1,9 @@
 import { utils, writeFile } from "xlsx";
-import { PRODUCT_SPEC } from "@/data/gameData";
 
 export interface ScoreEntry {
   id: string;
   playerName: string;
+  productName: string;
   date: string;
   time: string;
   quizScore: number;
@@ -15,14 +15,14 @@ export interface ScoreEntry {
   sessionMinutes: number;
 }
 
-const STORAGE_KEY = "hisense_pureview_scores";
+const STORAGE_KEY = "hisense_promoter_scores_v2";
 
 function getRankLabel(points: number): string {
-  if (points >= 3000) return "PureView Legend";
-  if (points >= 2200) return "PureView Expert";
-  if (points >= 1600) return "PureView Specialist";
-  if (points >= 1000) return "PureView Trainee";
-  return "Rookie Promoter";
+  if (points >= 3000) return "Legend";
+  if (points >= 2200) return "Expert";
+  if (points >= 1600) return "Specialist";
+  if (points >= 1000) return "Trainee";
+  return "Rookie";
 }
 
 export function saveScore(entry: Omit<ScoreEntry, "id">): void {
@@ -60,17 +60,19 @@ export function buildScoreEntry(
   quizTotal: number,
   totalPoints: number,
   achievements: string[],
-  sessionStartTime: number
+  sessionStartTime: number,
+  productName: string
 ): Omit<ScoreEntry, "id"> {
   const now = new Date();
   const sessionMinutes = Math.round((Date.now() - sessionStartTime) / 60000);
   return {
     playerName,
+    productName,
     date: now.toLocaleDateString("en-ZA", { day: "2-digit", month: "short", year: "numeric" }),
     time: now.toLocaleTimeString("en-ZA", { hour: "2-digit", minute: "2-digit" }),
     quizScore,
     quizTotal,
-    quizAccuracy: `${Math.round((quizScore / quizTotal) * 100)}%`,
+    quizAccuracy: `${Math.round((quizScore / Math.max(quizTotal, 1)) * 100)}%`,
     totalPoints,
     rank: getRankLabel(totalPoints),
     achievements,
@@ -84,6 +86,7 @@ export function downloadExcel(scores: ScoreEntry[]): void {
   const rows = scores.map((s, i) => ({
     "#": i + 1,
     "Promoter Name": s.playerName,
+    "Product Trained": s.productName ?? "Hisense Product",
     "Date": s.date,
     "Time": s.time,
     "Quiz Score": `${s.quizScore}/${s.quizTotal}`,
@@ -92,27 +95,23 @@ export function downloadExcel(scores: ScoreEntry[]): void {
     "Rank Achieved": s.rank,
     "Badges Earned": s.achievements.join(", "),
     "Time Spent (mins)": s.sessionMinutes,
-    "Product Model": PRODUCT_SPEC.model,
-    "Training Program": "Hisense PureView Series",
   }));
 
   const wb = utils.book_new();
   const ws = utils.json_to_sheet(rows);
 
-  // Column widths
   ws["!cols"] = [
     { wch: 4 },   // #
     { wch: 22 },  // Name
+    { wch: 26 },  // Product
     { wch: 14 },  // Date
     { wch: 10 },  // Time
     { wch: 12 },  // Quiz Score
     { wch: 14 },  // Accuracy
     { wch: 14 },  // Points
-    { wch: 22 },  // Rank
+    { wch: 14 },  // Rank
     { wch: 40 },  // Badges
     { wch: 18 },  // Time Spent
-    { wch: 14 },  // Model
-    { wch: 26 },  // Program
   ];
 
   utils.book_append_sheet(wb, ws, "Promoter Scores");
@@ -126,6 +125,12 @@ export function downloadExcel(scores: ScoreEntry[]): void {
   const rankCounts: Record<string, number> = {};
   scores.forEach(s => { rankCounts[s.rank] = (rankCounts[s.rank] ?? 0) + 1; });
 
+  const productCounts: Record<string, number> = {};
+  scores.forEach(s => {
+    const p = s.productName ?? "Unknown";
+    productCounts[p] = (productCounts[p] ?? 0) + 1;
+  });
+
   const summaryRows = [
     { "Metric": "Total Promoters Trained", "Value": totalPlayers },
     { "Metric": "Average Points", "Value": avgPoints },
@@ -135,9 +140,10 @@ export function downloadExcel(scores: ScoreEntry[]): void {
     { "Metric": "=== RANK BREAKDOWN ===", "Value": "" },
     ...Object.entries(rankCounts).map(([rank, count]) => ({ "Metric": rank, "Value": count })),
     { "Metric": "", "Value": "" },
-    { "Metric": "Product", "Value": "Hisense PureView Series" },
-    { "Metric": "Model", "Value": PRODUCT_SPEC.model },
-    { "Metric": "Total Capacity", "Value": PRODUCT_SPEC.totalCapacity },
+    { "Metric": "=== PRODUCTS TRAINED ===", "Value": "" },
+    ...Object.entries(productCounts).map(([prod, count]) => ({ "Metric": prod, "Value": count })),
+    { "Metric": "", "Value": "" },
+    { "Metric": "Training Program", "Value": "Hisense Promoter Training" },
     { "Metric": "Exported", "Value": new Date().toLocaleString() },
   ];
 
@@ -146,5 +152,5 @@ export function downloadExcel(scores: ScoreEntry[]): void {
   utils.book_append_sheet(wb, ws2, "Summary");
 
   const dateStr = new Date().toISOString().slice(0, 10);
-  writeFile(wb, `Hisense_PureView_Promoter_Scores_${dateStr}.xlsx`);
+  writeFile(wb, `Hisense_Promoter_Scores_${dateStr}.xlsx`);
 }

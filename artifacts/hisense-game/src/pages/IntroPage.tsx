@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { ChevronRight, BookOpen, Lightbulb, Puzzle } from "lucide-react";
-import { PRODUCT_SPEC } from "@/data/gameData";
 import { loadAllScores } from "@/utils/scoreTracker";
+import { ALL_PRODUCTS } from "@/data/productRegistry";
 
 const heroImg = `${import.meta.env.BASE_URL}pureview_hero.jpg`;
 
@@ -10,18 +10,31 @@ interface IntroPageProps {
   onStart: (name: string) => void;
 }
 
-const CATEGORIES = [
-  { icon: "🧠", label: "HiSmart", desc: "PureView Door, Intelligent Hub, UV Treatment, ConnectLife" },
-  { icon: "🌿", label: "HiFresh", desc: "My Fresh Choice, Cool Fresh Box, Anti-Bacterial Guard" },
-  { icon: "✨", label: "HiStyle", desc: "Flat Door Design, Dark Stainless Steel, Metal Glide Drawers" },
-  { icon: "🏡", label: "HiComfy", desc: "615L Capacity, Sliding Shelf, Cantilever Shelves" },
-  { icon: "♻️", label: "HiEco", desc: "Door Alarm & energy-saving features" },
+const STAGES = [
+  { icon: BookOpen, label: "Feature Quiz", desc: "12 timed product questions", color: "text-cyan-400" },
+  { icon: Lightbulb, label: "Feature Explorer", desc: "Deep-dive with promoter tips", color: "text-yellow-400" },
+  { icon: Puzzle, label: "Matching Challenge", desc: "Match features to benefits", color: "text-purple-400" },
 ];
 
-const STAGES = [
-  { icon: BookOpen, label: "Feature Quiz", desc: "12 questions across 5 categories", color: "text-cyan-400" },
-  { icon: Lightbulb, label: "Feature Explorer", desc: "All 16 features with promoter tips", color: "text-yellow-400" },
-  { icon: Puzzle, label: "Matching Challenge", desc: "Match features to their benefits", color: "text-purple-400" },
+const PRODUCT_GROUPS = [
+  {
+    label: "Refrigerators",
+    icon: "❄️",
+    products: ALL_PRODUCTS.filter(p => p.type === "fridge"),
+    color: "text-cyan-400",
+  },
+  {
+    label: "Washing Machines",
+    icon: "🫧",
+    products: ALL_PRODUCTS.filter(p => p.type === "washer"),
+    color: "text-blue-400",
+  },
+  {
+    label: "Washer Dryers",
+    icon: "💨",
+    products: ALL_PRODUCTS.filter(p => p.type === "washer-dryer"),
+    color: "text-rose-400",
+  },
 ];
 
 export default function IntroPage({ onStart }: IntroPageProps) {
@@ -42,18 +55,16 @@ export default function IntroPage({ onStart }: IntroPageProps) {
       <div className="absolute top-1/3 left-1/4 w-72 h-72 bg-primary/10 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-1/4 right-1/4 w-56 h-56 bg-purple-500/10 rounded-full blur-3xl pointer-events-none" />
 
-      {/* ── Official Hero Image ── */}
+      {/* Hero Image */}
       <div className="w-full relative">
         <img
           src={heroImg}
-          alt="Hisense PureView Series – See Inside. Think Ahead."
+          alt="Hisense Promoter Training Program"
           className="w-full object-cover"
-          style={{ maxHeight: "340px", objectPosition: "center center" }}
+          style={{ maxHeight: "300px", objectPosition: "center center" }}
         />
-        {/* Dark gradient overlay at bottom so text flows into the page */}
         <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-background" />
 
-        {/* Branding badge top-left */}
         <div className="absolute top-4 left-4">
           <motion.div
             initial={{ scale: 0.8, opacity: 0 }}
@@ -66,23 +77,21 @@ export default function IntroPage({ onStart }: IntroPageProps) {
           </motion.div>
         </div>
 
-        {/* Spec pills — bottom-right of image */}
+        {/* Product count pills */}
         <div className="absolute bottom-4 right-4 flex flex-wrap gap-1.5 justify-end">
-          {[
-            { label: "Total", value: PRODUCT_SPEC.totalCapacity },
-            { label: "Fridge", value: PRODUCT_SPEC.fridgeCapacity },
-            { label: "Freezer", value: PRODUCT_SPEC.freezerCapacity },
-            { label: "My Fresh", value: PRODUCT_SPEC.freshChoiceCapacity },
-          ].map(spec => (
-            <div key={spec.label} className="bg-black/60 backdrop-blur-sm border border-white/20 rounded-lg px-2.5 py-1 text-center">
-              <div className="font-display text-xs font-black text-primary">{spec.value}</div>
-              <div className="text-xs text-white/70">{spec.label}</div>
+          {PRODUCT_GROUPS.map(g => g.products.length > 0 && (
+            <div key={g.label} className="bg-black/60 backdrop-blur-sm border border-white/20 rounded-lg px-2.5 py-1 text-center">
+              <div className="font-display text-xs font-black text-primary">{g.products.length}</div>
+              <div className="text-xs text-white/70">{g.label}</div>
             </div>
           ))}
+          <div className="bg-black/60 backdrop-blur-sm border border-white/20 rounded-lg px-2.5 py-1 text-center">
+            <div className="font-display text-xs font-black text-primary">{ALL_PRODUCTS.length}</div>
+            <div className="text-xs text-white/70">Products</div>
+          </div>
         </div>
       </div>
 
-      {/* ── Page content below image ── */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -92,33 +101,39 @@ export default function IntroPage({ onStart }: IntroPageProps) {
         {/* Headline */}
         <div className="text-center mb-5">
           <h1 className="font-display text-4xl font-black text-white leading-tight mb-1 glow-text">HISENSE</h1>
-          <h2 className="font-display text-2xl font-bold text-primary mb-1">PureView Series Training</h2>
+          <h2 className="font-display text-2xl font-bold text-primary mb-1">Promoter Training Game</h2>
           <p className="text-muted-foreground text-xs font-semibold tracking-widest uppercase">
-            Model {PRODUCT_SPEC.model} · 615L Total Capacity
+            {ALL_PRODUCTS.length} Products · Quiz · Explorer · Matching Challenge
           </p>
           {previousScores.length > 0 && (
             <p className="text-xs text-muted-foreground mt-1">
-              {previousScores.length} promoter{previousScores.length !== 1 ? "s" : ""} trained so far
+              {previousScores.length} training session{previousScores.length !== 1 ? "s" : ""} completed so far
             </p>
           )}
         </div>
 
-        {/* Category overview */}
+        {/* Product overview */}
         <div className="bg-card/50 border border-border rounded-2xl p-4 mb-4 backdrop-blur-sm">
-          <p className="text-xs text-muted-foreground text-center font-bold uppercase tracking-wider mb-3">What you'll be trained on</p>
-          <div className="grid grid-cols-1 gap-1">
-            {CATEGORIES.map((cat, i) => (
+          <p className="text-xs text-muted-foreground text-center font-bold uppercase tracking-wider mb-3">Products you can train on</p>
+          <div className="space-y-3">
+            {PRODUCT_GROUPS.map((g, gi) => g.products.length > 0 && (
               <motion.div
-                key={cat.label}
+                key={g.label}
                 initial={{ opacity: 0, x: -10 }}
                 animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.3 + i * 0.07 }}
-                className="flex items-start gap-3 py-1 px-2 rounded-lg hover:bg-white/5 transition-colors"
+                transition={{ delay: 0.3 + gi * 0.07 }}
               >
-                <span className="text-lg shrink-0">{cat.icon}</span>
-                <div>
-                  <span className="font-bold text-white text-sm">{cat.label}</span>
-                  <span className="text-muted-foreground text-xs ml-2">{cat.desc}</span>
+                <div className={`text-xs font-bold uppercase tracking-wider mb-1.5 ${g.color}`}>
+                  {g.icon} {g.label}
+                </div>
+                <div className="grid grid-cols-1 gap-1">
+                  {g.products.map(p => (
+                    <div key={p.id} className="flex items-center gap-2 py-0.5 px-2">
+                      <span className="text-sm">{p.icon}</span>
+                      <span className="text-white text-xs font-medium">{p.name}</span>
+                      <span className="text-muted-foreground text-xs">({p.model})</span>
+                    </div>
+                  ))}
                 </div>
               </motion.div>
             ))}
@@ -172,7 +187,7 @@ export default function IntroPage({ onStart }: IntroPageProps) {
           </button>
 
           <p className="text-center text-muted-foreground text-xs mt-3">
-            Your score will be saved for the Excel report on completion
+            Choose your product after entering your name · Score saved to Excel report
           </p>
         </motion.div>
       </motion.div>

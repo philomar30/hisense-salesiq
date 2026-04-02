@@ -1,10 +1,11 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { CheckCircle, Timer } from "lucide-react";
-import { MATCH_PAIRS } from "@/data/gameData";
+import type { ProductConfig } from "@/data/types";
 
 interface MatchingPageProps {
   playerName: string;
+  product: ProductConfig;
   onComplete: (score: number, points: number) => void;
   onAchievement: (id: string, name: string, icon: string) => void;
 }
@@ -20,7 +21,7 @@ interface Card {
 
 const PAIRS_TO_USE = 8;
 
-export default function MatchingPage({ playerName, onComplete, onAchievement }: MatchingPageProps) {
+export default function MatchingPage({ playerName, product, onComplete, onAchievement }: MatchingPageProps) {
   const [cards, setCards] = useState<Card[]>([]);
   const [selected, setSelected] = useState<Card[]>([]);
   const [matches, setMatches] = useState(0);
@@ -33,7 +34,7 @@ export default function MatchingPage({ playerName, onComplete, onAchievement }: 
   const [isLocked, setIsLocked] = useState(false);
 
   useEffect(() => {
-    const shuffled = [...MATCH_PAIRS].sort(() => Math.random() - 0.5).slice(0, PAIRS_TO_USE);
+    const shuffled = [...product.matchPairs].sort(() => Math.random() - 0.5).slice(0, PAIRS_TO_USE);
     const featureCards: Card[] = shuffled.map(p => ({
       id: `f-${p.id}`,
       text: p.feature,
@@ -96,7 +97,7 @@ export default function MatchingPage({ playerName, onComplete, onAchievement }: 
             if (errors === 0) {
               onAchievement("perfect", "Perfect Match!", "⭐");
             }
-            onAchievement("master", "PureView Master", "👑");
+            onAchievement("master", `${product.seriesName} Master`, "👑");
             setTimeout(() => onComplete(PAIRS_TO_USE - errors, finalPoints), 2000);
           }
         }, 500);
@@ -161,7 +162,7 @@ export default function MatchingPage({ playerName, onComplete, onAchievement }: 
         <div className="grid grid-cols-2 gap-4 mb-3">
           <div className="text-center">
             <span className="text-xs font-bold text-primary uppercase tracking-wider bg-primary/10 border border-primary/30 rounded-full px-3 py-1">
-              PureView Feature
+              {product.seriesName} Feature
             </span>
           </div>
           <div className="text-center">

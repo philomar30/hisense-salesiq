@@ -4,18 +4,32 @@
 
 pnpm workspace monorepo using TypeScript. Each package manages its own dependencies.
 
-## Hisense PureView Training Game
+## Hisense Promoter Training Game
 
-An interactive promoter training game for the Hisense PureView Refrigerator Series (model BCD-600W, 615L).
+An interactive multi-product promoter training game covering 5 Hisense products across 3 categories.
 
-**Features:**
-- 18-question quiz bank (12 randomly selected per game) across 5 Hisense categories: HiSmart, HiFresh, HiStyle, HiComfy, HiEco
-- Feature Explorer with all 16 PureView features, customer benefits, and promoter tips — filterable by category
-- Matching Challenge with 10 feature-benefit pairs (8 randomly used per game)
-- Points system with streak bonuses, time bonuses, and achievement badges
-- Rank system (Rookie → PureView Legend) with selling tips on results screen
+**Products:**
+- Refrigerators: PureView Series (BCD-600W) and PureFlat Smart Series (BCD-628W)
+- Washing Machines: Series 1i and Series 5i (WF5I1245BWR)
+- Washer-Dryers: X-zone Master Series
 
-**Source data:** Based on official Hisense PureView Series training presentation (attached_assets/Hisense_PureView_*.pdf)
+**Architecture:**
+- `src/data/types.ts` — `ProductConfig` interface (the single source of truth for product shape)
+- `src/data/productRegistry.ts` — `ALL_PRODUCTS` array used to drive product selection and intro screen
+- `src/data/*Data.ts` — one file per product: 18 quiz questions, 12+ features, 10 match pairs, achievements, selling tips, specHighlights
+- `src/pages/ProductSelectPage.tsx` — grouped product card grid (Fridges / Washers / Washer-Dryers)
+- `src/App.tsx` — flow: intro → productSelect → quiz → explorer → matching → results; threads `selectedProduct: ProductConfig` to all child pages
+- `src/utils/scoreTracker.ts` — localStorage-backed scores with `productName` field; Excel export includes "Product Trained" column and "Products Trained" summary
+
+**Game features per product:**
+- 18-question quiz bank (12 randomly selected per session) with category-specific questions
+- Feature Explorer with all features filterable by category, customer benefits and promoter tips
+- Matching Challenge with 10 pairs (8 randomly used per session)
+- Points, streak bonuses, time bonuses, achievement badges (all using product-dynamic names)
+- Rank system (Rookie → {ProductName} Legend) with per-product selling tips on results screen
+- Leaderboard + Excel export (multi-product aware: shows product per row, breakdown summary)
+
+**Score storage key:** `hisense_promoter_scores_v2` in localStorage
 
 ## Stack
 

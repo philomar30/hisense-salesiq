@@ -1,22 +1,22 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { CheckCircle, XCircle, Clock, Zap, ArrowRight } from "lucide-react";
-import { QUIZ_QUESTIONS, CATEGORIES } from "@/data/gameData";
+import { CheckCircle, XCircle, Zap, ArrowRight } from "lucide-react";
+import type { ProductConfig } from "@/data/types";
 import { ProgressBar } from "@/components/ProgressBar";
 
 interface QuizPageProps {
   playerName: string;
+  product: ProductConfig;
   onComplete: (score: number, total: number, points: number) => void;
   onAchievement: (id: string, name: string, icon: string) => void;
 }
 
 const QUESTION_TIME = 22;
 
-export default function QuizPage({ playerName, onComplete, onAchievement }: QuizPageProps) {
-  // Shuffle and pick 12 questions from the 18 available
+export default function QuizPage({ playerName, product, onComplete, onAchievement }: QuizPageProps) {
   const questions = useMemo(() => {
-    return [...QUIZ_QUESTIONS].sort(() => Math.random() - 0.5).slice(0, 12);
-  }, []);
+    return [...product.quizQuestions].sort(() => Math.random() - 0.5).slice(0, Math.min(12, product.quizQuestions.length));
+  }, [product]);
 
   const [currentQ, setCurrentQ] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
@@ -31,6 +31,7 @@ export default function QuizPage({ playerName, onComplete, onAchievement }: Quiz
 
   const question = questions[currentQ];
 
+  const CATEGORIES = product.categoryMeta;
   const categoryColor = CATEGORIES.find(c => c.id === question?.category)?.color ?? "text-primary";
 
   const handleAnswer = useCallback((idx: number) => {

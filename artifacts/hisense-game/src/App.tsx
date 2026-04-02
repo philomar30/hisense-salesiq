@@ -2,16 +2,18 @@ import { useState, useCallback, useRef } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AnimatePresence } from "framer-motion";
 import IntroPage from "@/pages/IntroPage";
+import ProductSelectPage from "@/pages/ProductSelectPage";
 import QuizPage from "@/pages/QuizPage";
 import ExplorerPage from "@/pages/ExplorerPage";
 import MatchingPage from "@/pages/MatchingPage";
 import ResultsPage from "@/pages/ResultsPage";
 import { AchievementToast } from "@/components/AchievementToast";
 import { saveScore, buildScoreEntry } from "@/utils/scoreTracker";
+import type { ProductConfig } from "@/data/types";
 
 const queryClient = new QueryClient();
 
-type Stage = "intro" | "quiz" | "explorer" | "matching" | "results";
+type Stage = "intro" | "productSelect" | "quiz" | "explorer" | "matching" | "results";
 
 interface AchievementNotif {
   id: string;
@@ -22,6 +24,7 @@ interface AchievementNotif {
 function Game() {
   const [stage, setStage] = useState<Stage>("intro");
   const [playerName, setPlayerName] = useState("");
+  const [selectedProduct, setSelectedProduct] = useState<ProductConfig | null>(null);
   const [quizScore, setQuizScore] = useState(0);
   const [quizTotal, setQuizTotal] = useState(0);
   const [totalPoints, setTotalPoints] = useState(0);
@@ -32,6 +35,15 @@ function Game() {
   const handleStart = useCallback((name: string) => {
     setPlayerName(name);
     sessionStartRef.current = Date.now();
+    setStage("productSelect");
+  }, []);
+
+  const handleProductSelect = useCallback((product: ProductConfig) => {
+    setSelectedProduct(product);
+    setQuizScore(0);
+    setQuizTotal(0);
+    setTotalPoints(0);
+    setAchievements([]);
     setStage("quiz");
   }, []);
 
@@ -56,36 +68,40 @@ function Game() {
   }, []);
 
   const handleMatchingComplete = useCallback((_score: number, points: number) => {
-    setTotalPoints(prev => {
-      const finalPoints = prev + points;
-      // Save score after matching completes (we'll save again in results with final state)
-      return finalPoints;
-    });
+    setTotalPoints(prev => prev + points);
     setStage("results");
   }, []);
 
-  // Called from ResultsPage once totalPoints is final
   const handleSaveScore = useCallback((finalPoints: number, finalAchievements: string[]) => {
+    if (!selectedProduct) return;
     const entry = buildScoreEntry(
       playerName,
       quizScore,
       quizTotal,
       finalPoints,
       finalAchievements,
-      sessionStartRef.current
+      sessionStartRef.current,
+      selectedProduct.name
     );
     saveScore(entry);
-  }, [playerName, quizScore, quizTotal]);
+  }, [playerName, quizScore, quizTotal, selectedProduct]);
 
   const handleRestart = useCallback(() => {
-    setStage("intro");
-    setPlayerName("");
+    setStage("productSelect");
     setQuizScore(0);
     setQuizTotal(0);
     setTotalPoints(0);
     setAchievements([]);
     setNotification(null);
   }, []);
+
+  const handleBackToIntro = useCallback(() => {
+    setStage("intro");
+  }, []);
+
+  if (!selectedProduct && (stage === "quiz" || stage === "explorer" || stage === "matching" || stage === "results")) {
+    return null;
+  }
 
   return (
     <div className="relative">
@@ -101,33 +117,45 @@ function Game() {
         {stage === "intro" && (
           <IntroPage key="intro" onStart={handleStart} />
         )}
-        {stage === "quiz" && (
-          <QuizPage
-            key="quiz"
+        {stage === "productSelect" && (
+          <ProductSelectPage
+            key="productSelect"
             playerName={playerName}
+            onSelect={handleProductSelect}
+            onBack={handleBackToIntro}
+          />
+        )}
+        {stage === "quiz" && selectedProduct && (
+          <QuizPage
+            key={`quiz-${selectedProduct.id}`}
+            playerName={playerName}
+            product={selectedProduct}
             onComplete={handleQuizComplete}
             onAchievement={handleAchievement}
           />
         )}
-        {stage === "explorer" && (
+        {stage === "explorer" && selectedProduct && (
           <ExplorerPage
-            key="explorer"
+            key={`explorer-${selectedProduct.id}`}
             playerName={playerName}
+            product={selectedProduct}
             onComplete={handleExplorerComplete}
           />
         )}
-        {stage === "matching" && (
+        {stage === "matching" && selectedProduct && (
           <MatchingPage
-            key="matching"
+            key={`matching-${selectedProduct.id}`}
             playerName={playerName}
+            product={selectedProduct}
             onComplete={handleMatchingComplete}
             onAchievement={handleAchievement}
           />
         )}
-        {stage === "results" && (
+        {stage === "results" && selectedProduct && (
           <ResultsPage
-            key="results"
+            key={`results-${selectedProduct.id}`}
             playerName={playerName}
+            product={selectedProduct}
             quizScore={quizScore}
             quizTotal={quizTotal}
             totalPoints={totalPoints}

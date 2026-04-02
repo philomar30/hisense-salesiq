@@ -2,11 +2,12 @@ import { useEffect, useState, useRef } from "react";
 import { motion } from "framer-motion";
 import { RefreshCw, Share2, Award, BookOpen, Download, Users, Trash2 } from "lucide-react";
 import { StarRating } from "@/components/StarRating";
-import { ACHIEVEMENTS, PRODUCT_SPEC } from "@/data/gameData";
 import { loadAllScores, downloadExcel, clearAllScores, type ScoreEntry } from "@/utils/scoreTracker";
+import type { ProductConfig } from "@/data/types";
 
 interface ResultsPageProps {
   playerName: string;
+  product: ProductConfig;
   quizScore: number;
   quizTotal: number;
   totalPoints: number;
@@ -22,35 +23,25 @@ interface Rank {
   msg: string;
 }
 
-function getRank(points: number): Rank {
-  if (points >= 3000) return { label: "PureView Legend", color: "text-yellow-400", icon: "👑", msg: "Outstanding! You have exceptional product knowledge and are ready to confidently sell and demonstrate the PureView Series to any customer." };
-  if (points >= 2200) return { label: "PureView Expert", color: "text-cyan-400", icon: "🏆", msg: "Excellent performance! You understand the PureView deeply. Lead with the HiSmart and HiFresh features — they create the most compelling moments with customers." };
-  if (points >= 1600) return { label: "PureView Specialist", color: "text-purple-400", icon: "⭐", msg: "Great work! Review the UV Ice & Water, My Fresh Choice zone, and Intelligent Hub features — these are high-impact selling points that resonate with modern families." };
-  if (points >= 1000) return { label: "PureView Trainee", color: "text-blue-400", icon: "🎓", msg: "Good start! Focus on the five category pillars — HiSmart, HiFresh, HiStyle, HiComfy, HiEco. Learn one feature from each before your next shift." };
-  return { label: "Rookie Promoter", color: "text-gray-400", icon: "🌱", msg: "Keep going! Play through the Feature Explorer again and focus on the PureView Door, Intelligent Hub, and UV Treatment — they are the three biggest conversation starters." };
+function getRank(points: number, productName: string): Rank {
+  if (points >= 3000) return { label: `${productName} Legend`, color: "text-yellow-400", icon: "👑", msg: `Outstanding! You have exceptional product knowledge and are ready to confidently sell and demonstrate the ${productName} to any customer.` };
+  if (points >= 2200) return { label: `${productName} Expert`, color: "text-cyan-400", icon: "🏆", msg: `Excellent performance! You deeply understand the ${productName}. Review the key selling tips below and take your confidence to the showroom floor.` };
+  if (points >= 1600) return { label: `${productName} Specialist`, color: "text-purple-400", icon: "⭐", msg: `Great work! You have a solid understanding of the ${productName}. Focus on the highest-impact features that resonate most with customers.` };
+  if (points >= 1000) return { label: `${productName} Trainee`, color: "text-blue-400", icon: "🎓", msg: `Good start! Review the product categories again and focus on the top 3–5 features that create the strongest customer moments.` };
+  return { label: "Rookie Promoter", color: "text-gray-400", icon: "🌱", msg: `Keep going! Play through the Feature Explorer once more and focus on the product's key selling points — the features that answer the most common customer questions.` };
 }
 
-const KEY_SELLING_TIPS = [
-  { icon: "👁️", feature: "PureView Door", tip: "Walk up to the fridge — watch SenseLight activate automatically. Ask: 'How often do you open your fridge just to look?'" },
-  { icon: "📱", feature: "Intelligent Hub", tip: "Show the recipe screen on the 6.86\" display and contrast it with a phone screen. Large screens are more comfortable for cooking." },
-  { icon: "💧", feature: "UV Ice & Water", tip: "Lead with the 99.9% bacteria stat. Ask: 'Would you like to know exactly how clean your family's drinking water is?'" },
-  { icon: "🔄", feature: "My Fresh Choice", tip: "Emphasise flexibility — 129L that converts from -18°C to +5°C. Like having an extra fridge or freezer whenever you need it." },
-  { icon: "🛡️", feature: "Anti-Bacterial Guard", tip: "Pair with UV Ice & Water for hygiene-focused customers. Together they make the strongest health case for the PureView." },
-];
-
 function RankIcon({ rank }: { rank: string }) {
-  const colors: Record<string, string> = {
-    "PureView Legend": "text-yellow-400",
-    "PureView Expert": "text-cyan-400",
-    "PureView Specialist": "text-purple-400",
-    "PureView Trainee": "text-blue-400",
-    "Rookie Promoter": "text-gray-400",
-  };
-  return <span className={`text-xs font-bold ${colors[rank] ?? "text-gray-400"}`}>{rank}</span>;
+  if (rank.includes("Legend")) return <span className="text-xs font-bold text-yellow-400">{rank}</span>;
+  if (rank.includes("Expert")) return <span className="text-xs font-bold text-cyan-400">{rank}</span>;
+  if (rank.includes("Specialist")) return <span className="text-xs font-bold text-purple-400">{rank}</span>;
+  if (rank.includes("Trainee")) return <span className="text-xs font-bold text-blue-400">{rank}</span>;
+  return <span className="text-xs font-bold text-gray-400">{rank}</span>;
 }
 
 export default function ResultsPage({
   playerName,
+  product,
   quizScore,
   quizTotal,
   totalPoints,
@@ -64,11 +55,10 @@ export default function ResultsPage({
   const [scoreSaved, setScoreSaved] = useState(false);
   const savedRef = useRef(false);
 
-  const percentage = Math.round((quizScore / quizTotal) * 100);
-  const rank = getRank(totalPoints);
-  const earnedAchievements = ACHIEVEMENTS.filter(a => achievements.includes(a.id));
+  const percentage = Math.round((quizScore / Math.max(quizTotal, 1)) * 100);
+  const rank = getRank(totalPoints, product.seriesName);
+  const earnedAchievements = product.achievements.filter(a => achievements.includes(a.id));
 
-  // Save score once on mount
   useEffect(() => {
     if (!savedRef.current) {
       savedRef.current = true;
@@ -78,7 +68,6 @@ export default function ResultsPage({
     }
   }, []); // eslint-disable-line
 
-  // Animate points counter
   useEffect(() => {
     let current = 0;
     const step = totalPoints / 60;
@@ -125,8 +114,9 @@ export default function ResultsPage({
           </div>
           <h1 className="font-display text-3xl font-black text-white mb-1">Well Done, {playerName}!</h1>
           <p className={`font-display text-xl font-bold ${rank.color}`}>{rank.label}</p>
+          <p className="text-xs text-muted-foreground mt-1">{product.name} · {product.model}</p>
           {scoreSaved && (
-            <p className="text-xs text-muted-foreground mt-1">Score saved to leaderboard</p>
+            <p className="text-xs text-muted-foreground mt-0.5">Score saved to leaderboard</p>
           )}
         </motion.div>
 
@@ -187,7 +177,7 @@ export default function ResultsPage({
           </motion.div>
         )}
 
-        {/* Rank feedback */}
+        {/* Rank feedback + spec highlights */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -195,12 +185,12 @@ export default function ResultsPage({
           className="bg-card/60 border border-border rounded-2xl p-5 mb-4"
         >
           <p className="text-sm text-white/90 leading-relaxed">{rank.msg}</p>
-          <div className="mt-3 text-xs text-muted-foreground">
-            Model: <span className="text-primary font-bold">{PRODUCT_SPEC.model}</span> ·
-            Total: <span className="text-primary font-bold">{PRODUCT_SPEC.totalCapacity}</span> ·
-            Fridge: <span className="text-white">{PRODUCT_SPEC.fridgeCapacity}</span> ·
-            Freezer: <span className="text-white">{PRODUCT_SPEC.freezerCapacity}</span> ·
-            My Fresh: <span className="text-white">{PRODUCT_SPEC.freshChoiceCapacity}</span>
+          <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1">
+            {product.specHighlights.map(s => (
+              <span key={s.label} className="text-xs text-muted-foreground">
+                {s.label}: <span className="text-primary font-bold">{s.value}</span>
+              </span>
+            ))}
           </div>
         </motion.div>
 
@@ -229,7 +219,6 @@ export default function ResultsPage({
             </button>
           </div>
 
-          {/* Compact top-3 always visible */}
           {sortedScores.length > 0 ? (
             <div className="space-y-1.5 mb-4">
               {(showLeaderboard ? sortedScores : sortedScores.slice(0, 3)).map((s, i) => (
@@ -245,6 +234,7 @@ export default function ResultsPage({
                     i === 0 ? "text-yellow-400" : i === 1 ? "text-slate-300" : i === 2 ? "text-amber-600" : "text-muted-foreground"
                   }`}>{i + 1}</span>
                   <span className="font-bold text-white flex-1 truncate">{s.playerName}</span>
+                  <span className="text-xs text-muted-foreground shrink-0">{s.productName?.split(" ")[0]}</span>
                   <span className="font-display text-primary font-black text-sm shrink-0">{s.totalPoints.toLocaleString()} pts</span>
                   <RankIcon rank={s.rank} />
                 </div>
@@ -254,7 +244,6 @@ export default function ResultsPage({
             <p className="text-xs text-muted-foreground mb-4">No scores saved yet.</p>
           )}
 
-          {/* Download & clear actions */}
           <div className="flex gap-2">
             <button
               data-testid="button-download-excel"
@@ -292,7 +281,7 @@ export default function ResultsPage({
             <h3 className="font-bold text-white text-sm">Key Selling Tips — Take These to the Floor</h3>
           </div>
           <div className="space-y-3">
-            {KEY_SELLING_TIPS.map((tip, i) => (
+            {product.sellingTips.map((tip, i) => (
               <div key={i} className="flex items-start gap-3">
                 <span className="text-xl shrink-0">{tip.icon}</span>
                 <div>
@@ -312,14 +301,14 @@ export default function ResultsPage({
             className="flex-1 bg-gradient-to-r from-primary to-cyan-400 text-black font-bold py-4 rounded-xl flex items-center justify-center gap-2 hover:opacity-90 active:scale-95 transition-all"
           >
             <RefreshCw className="w-4 h-4" />
-            Play Again
+            Train Another Product
           </button>
           <button
             data-testid="button-share-score"
             onClick={() => {
-              const text = `I scored ${totalPoints.toLocaleString()} points as a "${rank.label}" in the Hisense PureView Promoter Training! Model: ${PRODUCT_SPEC.model} | ${PRODUCT_SPEC.totalCapacity} Total`;
+              const text = `I scored ${totalPoints.toLocaleString()} points as "${rank.label}" in the Hisense Promoter Training! Product: ${product.name} (${product.model})`;
               if (navigator.share) {
-                navigator.share({ title: "Hisense PureView Training", text });
+                navigator.share({ title: "Hisense Promoter Training", text });
               } else {
                 navigator.clipboard.writeText(text).then(() => alert("Score copied to clipboard!"));
               }
@@ -332,7 +321,7 @@ export default function ResultsPage({
 
         <div className="text-center mt-6">
           <div className="font-display text-lg font-black text-primary tracking-widest">HISENSE</div>
-          <div className="text-xs text-muted-foreground">PureView Series · {PRODUCT_SPEC.model} · "See Inside, Think Ahead."</div>
+          <div className="text-xs text-muted-foreground">{product.name} · {product.model} · "{product.tagline}"</div>
         </div>
       </div>
     </div>
