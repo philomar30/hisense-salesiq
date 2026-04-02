@@ -12,6 +12,7 @@ import AdminPage from "@/pages/AdminPage";
 import { AchievementToast } from "@/components/AchievementToast";
 import { saveScore, buildScoreEntry } from "@/utils/scoreTracker";
 import type { ProductConfig, QuizAnswerRecord } from "@/data/types";
+import { LanguageProvider, useLanguage } from "@/i18n/LanguageContext";
 
 const queryClient = new QueryClient();
 
@@ -23,7 +24,23 @@ interface AchievementNotif {
   icon: string;
 }
 
+function LanguageToggle() {
+  const { lang, setLang, isRTL } = useLanguage();
+  return (
+    <button
+      onClick={() => setLang(lang === "en" ? "ar" : "en")}
+      className="fixed top-3 right-3 z-50 flex items-center gap-1.5 bg-black/70 backdrop-blur-sm border border-white/20 hover:border-primary/60 rounded-full px-3 py-1.5 text-xs font-bold text-white transition-all hover:bg-black/80 active:scale-95"
+      style={isRTL ? { left: "0.75rem", right: "auto" } : {}}
+      title={lang === "en" ? "Switch to Arabic" : "التبديل إلى الإنجليزية"}
+    >
+      <span className="text-base">{lang === "en" ? "🇦🇪" : "🇬🇧"}</span>
+      <span className="tracking-wider">{lang === "en" ? "عربي" : "EN"}</span>
+    </button>
+  );
+}
+
 function Game() {
+  const { isRTL } = useLanguage();
   const [stage, setStage] = useState<Stage>("intro");
   const [playerName, setPlayerName] = useState("");
   const [promoterCountry, setPromoterCountry] = useState("");
@@ -127,7 +144,8 @@ function Game() {
   }
 
   return (
-    <div className="relative">
+    <div className="relative" dir={isRTL ? "rtl" : "ltr"}>
+      <LanguageToggle />
       {notification && (
         <AchievementToast
           name={notification.name}
@@ -209,7 +227,9 @@ function Game() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <Game />
+      <LanguageProvider>
+        <Game />
+      </LanguageProvider>
     </QueryClientProvider>
   );
 }

@@ -4,6 +4,7 @@ import { ChevronRight, BookOpen, Lightbulb, Puzzle, ShieldCheck } from "lucide-r
 import { loadAllScores } from "@/utils/scoreTracker";
 import { ALL_PRODUCTS } from "@/data/productRegistry";
 import type { ProductConfig } from "@/data/types";
+import { useLanguage } from "@/i18n/LanguageContext";
 
 const heroImg = `${import.meta.env.BASE_URL}hisense_hero.png`;
 
@@ -14,17 +15,8 @@ interface IntroPageProps {
   onAdmin: () => void;
 }
 
-const STAGES = [
-  { icon: BookOpen, label: "Feature Quiz", desc: "12 timed product questions", color: "text-cyan-400" },
-  { icon: Lightbulb, label: "Feature Explorer", desc: "Deep-dive with promoter tips", color: "text-yellow-400" },
-  { icon: Puzzle, label: "Matching Challenge", desc: "Match features to benefits", color: "text-purple-400" },
-];
-
-const CATEGORY_GROUPS: { type: ProductConfig["type"]; label: string; icon: string; color: string; activeBg: string; border: string }[] = [
-  { type: "fridge", label: "Refrigerators", icon: "❄️", color: "text-cyan-400", activeBg: "bg-cyan-500/20 border-cyan-400/60", border: "border-cyan-400/20" },
-  { type: "washer", label: "Washing Machines", icon: "🫧", color: "text-blue-400", activeBg: "bg-blue-500/20 border-blue-400/60", border: "border-blue-400/20" },
-  { type: "washer-dryer", label: "Washer Dryers", icon: "💨", color: "text-rose-400", activeBg: "bg-rose-500/20 border-rose-400/60", border: "border-rose-400/20" },
-];
+const STAGE_ICONS = [BookOpen, Lightbulb, Puzzle];
+const STAGE_COLORS = ["text-cyan-400", "text-yellow-400", "text-purple-400"];
 
 const COUNTRIES = [
   "UAE", "Saudi Arabia", "Qatar", "Kuwait", "Bahrain", "Oman",
@@ -34,7 +26,40 @@ const COUNTRIES = [
   "Other",
 ];
 
+const COUNTRIES_AR: Record<string, string> = {
+  "UAE": "الإمارات",
+  "Saudi Arabia": "السعودية",
+  "Qatar": "قطر",
+  "Kuwait": "الكويت",
+  "Bahrain": "البحرين",
+  "Oman": "عُمان",
+  "Egypt": "مصر",
+  "Libya": "ليبيا",
+  "Algeria": "الجزائر",
+  "Morocco": "المغرب",
+  "Tunisia": "تونس",
+  "South Africa": "جنوب أفريقيا",
+  "Nigeria": "نيجيريا",
+  "Ghana": "غانا",
+  "Kenya": "كينيا",
+  "Tanzania": "تنزانيا",
+  "Ethiopia": "إثيوبيا",
+  "India": "الهند",
+  "Pakistan": "باكستان",
+  "Bangladesh": "بنغلاديش",
+  "Other": "أخرى",
+};
+
+type CategoryGroupDef = { type: ProductConfig["type"]; labelKey: "refrigerators" | "washingMachines" | "washerDryers"; icon: string; color: string; activeBg: string; border: string; startKey: "trainOnRefrigerators" | "trainOnWashingMachines" | "trainOnWasherDryers" };
+
+const CATEGORY_GROUPS: CategoryGroupDef[] = [
+  { type: "fridge", labelKey: "refrigerators", icon: "❄️", color: "text-cyan-400", activeBg: "bg-cyan-500/20 border-cyan-400/60", border: "border-cyan-400/20", startKey: "trainOnRefrigerators" },
+  { type: "washer", labelKey: "washingMachines", icon: "🫧", color: "text-blue-400", activeBg: "bg-blue-500/20 border-blue-400/60", border: "border-blue-400/20", startKey: "trainOnWashingMachines" },
+  { type: "washer-dryer", labelKey: "washerDryers", icon: "💨", color: "text-rose-400", activeBg: "bg-rose-500/20 border-rose-400/60", border: "border-rose-400/20", startKey: "trainOnWasherDryers" },
+];
+
 export default function IntroPage({ onStart, onAdmin }: IntroPageProps) {
+  const { t, lang } = useLanguage();
   const [name, setName] = useState("");
   const [country, setCountry] = useState("");
   const [storeLocation, setStoreLocation] = useState("");
@@ -50,16 +75,16 @@ export default function IntroPage({ onStart, onAdmin }: IntroPageProps) {
 
   const handleStart = (category?: CategoryFilter) => {
     if (!name.trim()) {
-      setError("Please enter your name to continue");
+      setError(t("nameRequired"));
       nameInputRef.current?.focus();
       return;
     }
     if (!country) {
-      setError("Please select your country");
+      setError(t("countryRequired"));
       return;
     }
     if (!storeLocation.trim()) {
-      setError("Please enter your store or location");
+      setError(t("storeRequired"));
       return;
     }
     onStart(name.trim(), country, storeLocation.trim(), category ?? selectedCategory ?? undefined);
@@ -77,11 +102,20 @@ export default function IntroPage({ onStart, onAdmin }: IntroPageProps) {
       setAdminError("");
       onAdmin();
     } else {
-      setAdminError("Incorrect password. Please try again.");
+      setAdminError(t("incorrectPassword"));
     }
   };
 
   const productsByType = (type: ProductConfig["type"]) => ALL_PRODUCTS.filter(p => p.type === type);
+
+  const STAGE_LABEL_KEYS = ["featureQuiz", "featureExplorer", "matchingChallenge"] as const;
+  const STAGE_DESC_KEYS = ["featureQuizDesc", "featureExplorerDesc", "matchingChallengeDesc"] as const;
+
+  const getStartLabel = () => {
+    if (!selectedCategory) return t("startTraining");
+    const g = CATEGORY_GROUPS.find(g => g.type === selectedCategory);
+    return g ? t(g.startKey) : t("startTraining");
+  };
 
   return (
     <div className="min-h-screen grid-bg flex flex-col items-center pb-10 relative overflow-hidden">
@@ -106,7 +140,7 @@ export default function IntroPage({ onStart, onAdmin }: IntroPageProps) {
             className="inline-flex items-center gap-2 bg-black/60 backdrop-blur-sm border border-primary/40 rounded-full px-3 py-1.5"
           >
             <span className="w-2 h-2 bg-primary rounded-full animate-pulse" />
-            <span className="text-primary text-xs font-semibold tracking-wider uppercase">Promoter Training Program</span>
+            <span className="text-primary text-xs font-semibold tracking-wider uppercase">{t("promoterTrainingProgram")}</span>
           </motion.div>
         </div>
 
@@ -125,13 +159,13 @@ export default function IntroPage({ onStart, onAdmin }: IntroPageProps) {
                 }`}
               >
                 <div className={`font-display text-xs font-black ${isActive ? "text-white" : "text-primary"}`}>{count}</div>
-                <div className="text-xs text-white/80">{g.label}</div>
+                <div className="text-xs text-white/80">{t(g.labelKey)}</div>
               </button>
             );
           })}
           <div className="bg-black/60 backdrop-blur-sm border border-white/20 rounded-lg px-2.5 py-1 text-center">
             <div className="font-display text-xs font-black text-primary">{ALL_PRODUCTS.length}</div>
-            <div className="text-xs text-white/70">Products</div>
+            <div className="text-xs text-white/70">{lang === "ar" ? "منتجات" : "Products"}</div>
           </div>
         </div>
       </div>
@@ -144,21 +178,21 @@ export default function IntroPage({ onStart, onAdmin }: IntroPageProps) {
       >
         {/* Headline */}
         <div className="text-center mb-5">
-          <h1 className="font-display text-4xl font-black text-white leading-tight mb-1 glow-text">HISENSE</h1>
-          <h2 className="font-display text-2xl font-bold text-primary mb-1">Promoter Training Game</h2>
+          <h1 className="font-display text-4xl font-black text-white leading-tight mb-1 glow-text">{t("appTitle")}</h1>
+          <h2 className="font-display text-2xl font-bold text-primary mb-1">{t("appSubtitle")}</h2>
           <p className="text-muted-foreground text-xs font-semibold tracking-widest uppercase">
-            {ALL_PRODUCTS.length} Products · Quiz · Explorer · Matching Challenge
+            {ALL_PRODUCTS.length} {lang === "ar" ? "منتجات · كويز · استكشاف · تحدي المطابقة" : "Products · Quiz · Explorer · Matching Challenge"}
           </p>
           {previousScores.length > 0 && (
             <p className="text-xs text-muted-foreground mt-1">
-              {previousScores.length} training session{previousScores.length !== 1 ? "s" : ""} completed so far
+              {previousScores.length} {lang === "ar" ? `جلسة تدريب${previousScores.length !== 1 ? "" : ""} مكتملة حتى الآن` : `training session${previousScores.length !== 1 ? "s" : ""} completed so far`}
             </p>
           )}
         </div>
 
         {/* Category quick-select */}
         <div className="mb-4">
-          <p className="text-xs text-muted-foreground text-center font-bold uppercase tracking-wider mb-3">Choose a category to train on</p>
+          <p className="text-xs text-muted-foreground text-center font-bold uppercase tracking-wider mb-3">{t("chooseCategoryLabel")}</p>
           <div className="grid grid-cols-3 gap-2">
             {CATEGORY_GROUPS.map((g, gi) => {
               const products = productsByType(g.type);
@@ -177,8 +211,8 @@ export default function IntroPage({ onStart, onAdmin }: IntroPageProps) {
                 >
                   {isActive && <div className="absolute top-2 right-2 w-2 h-2 rounded-full bg-white animate-pulse" />}
                   <div className="text-3xl mb-2">{g.icon}</div>
-                  <div className={`font-bold text-xs ${isActive ? g.color : "text-white"} leading-tight`}>{g.label}</div>
-                  <div className="text-muted-foreground text-xs mt-1">{products.length} product{products.length !== 1 ? "s" : ""}</div>
+                  <div className={`font-bold text-xs ${isActive ? g.color : "text-white"} leading-tight`}>{t(g.labelKey)}</div>
+                  <div className="text-muted-foreground text-xs mt-1">{products.length} {products.length !== 1 ? t("products") : t("product")}</div>
                   <div className="mt-2 space-y-0.5">
                     {products.map(p => (
                       <div key={p.id} className="text-xs text-muted-foreground truncate leading-tight">{p.seriesName}</div>
@@ -195,26 +229,29 @@ export default function IntroPage({ onStart, onAdmin }: IntroPageProps) {
               className="text-center text-xs text-primary mt-2"
             >
               {CATEGORY_GROUPS.find(g => g.type === selectedCategory)?.icon}{" "}
-              {CATEGORY_GROUPS.find(g => g.type === selectedCategory)?.label} selected — tap again to deselect
+              {t(CATEGORY_GROUPS.find(g => g.type === selectedCategory)!.labelKey)} — {lang === "ar" ? "انقر مرة ثانية للإلغاء" : "tap again to deselect"}
             </motion.p>
           )}
         </div>
 
         {/* 3 Stages */}
         <div className="grid grid-cols-3 gap-3 mb-4">
-          {STAGES.map((stage, i) => (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0, y: 15 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 + i * 0.07 }}
-              className="bg-card/60 border border-border rounded-xl p-3 text-center backdrop-blur-sm"
-            >
-              <stage.icon className={`w-5 h-5 ${stage.color} mx-auto mb-1.5`} />
-              <div className="font-bold text-white text-xs">{stage.label}</div>
-              <div className="text-xs text-muted-foreground mt-1 leading-tight">{stage.desc}</div>
-            </motion.div>
-          ))}
+          {STAGE_LABEL_KEYS.map((lk, i) => {
+            const Icon = STAGE_ICONS[i];
+            return (
+              <motion.div
+                key={i}
+                initial={{ opacity: 0, y: 15 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.1 + i * 0.07 }}
+                className="bg-card/60 border border-border rounded-xl p-3 text-center backdrop-blur-sm"
+              >
+                <Icon className={`w-5 h-5 ${STAGE_COLORS[i]} mx-auto mb-1.5`} />
+                <div className="font-bold text-white text-xs">{t(lk)}</div>
+                <div className="text-xs text-muted-foreground mt-1 leading-tight">{t(STAGE_DESC_KEYS[i])}</div>
+              </motion.div>
+            );
+          })}
         </div>
 
         {/* Promoter registration form */}
@@ -224,12 +261,12 @@ export default function IntroPage({ onStart, onAdmin }: IntroPageProps) {
           transition={{ delay: 0.2 }}
           className="bg-card/60 border border-border rounded-2xl p-5 backdrop-blur-sm"
         >
-          <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-4">Your Details</p>
+          <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-4">{t("yourDetails")}</p>
 
           <div className="space-y-3">
             {/* Name */}
             <div>
-              <label className="block text-xs text-muted-foreground mb-1.5">Full Name <span className="text-red-400">*</span></label>
+              <label className="block text-xs text-muted-foreground mb-1.5">{t("fullName")} <span className="text-red-400">*</span></label>
               <input
                 ref={nameInputRef}
                 data-testid="input-player-name"
@@ -237,7 +274,7 @@ export default function IntroPage({ onStart, onAdmin }: IntroPageProps) {
                 value={name}
                 onChange={e => { setName(e.target.value); setError(""); }}
                 onKeyDown={e => e.key === "Enter" && handleStart()}
-                placeholder="Your name..."
+                placeholder={t("namePlaceholder")}
                 className="w-full bg-secondary/50 border border-border rounded-xl px-4 py-2.5 text-white text-sm placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all"
               />
             </div>
@@ -245,26 +282,30 @@ export default function IntroPage({ onStart, onAdmin }: IntroPageProps) {
             {/* Country + Store in a row */}
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs text-muted-foreground mb-1.5">Country <span className="text-red-400">*</span></label>
+                <label className="block text-xs text-muted-foreground mb-1.5">{t("country")} <span className="text-red-400">*</span></label>
                 <select
                   data-testid="input-country"
                   value={country}
                   onChange={e => { setCountry(e.target.value); setError(""); }}
                   className="w-full bg-secondary/50 border border-border rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-primary transition-all appearance-none"
                 >
-                  <option value="">Select country...</option>
-                  {COUNTRIES.map(c => <option key={c} value={c}>{c}</option>)}
+                  <option value="">{t("selectCountry")}</option>
+                  {COUNTRIES.map(c => (
+                    <option key={c} value={c}>
+                      {lang === "ar" ? (COUNTRIES_AR[c] ?? c) : c}
+                    </option>
+                  ))}
                 </select>
               </div>
               <div>
-                <label className="block text-xs text-muted-foreground mb-1.5">Store / Location <span className="text-red-400">*</span></label>
+                <label className="block text-xs text-muted-foreground mb-1.5">{t("storeLocation")} <span className="text-red-400">*</span></label>
                 <input
                   data-testid="input-store"
                   type="text"
                   value={storeLocation}
                   onChange={e => { setStoreLocation(e.target.value); setError(""); }}
                   onKeyDown={e => e.key === "Enter" && handleStart()}
-                  placeholder="e.g. Mall of Emirates"
+                  placeholder={t("storePlaceholder")}
                   className="w-full bg-secondary/50 border border-border rounded-xl px-4 py-2.5 text-white text-sm placeholder:text-muted-foreground focus:outline-none focus:border-primary transition-all"
                 />
               </div>
@@ -278,15 +319,12 @@ export default function IntroPage({ onStart, onAdmin }: IntroPageProps) {
             onClick={() => handleStart()}
             className="mt-4 w-full bg-gradient-to-r from-primary to-cyan-400 text-black font-bold py-3.5 rounded-xl text-base flex items-center justify-center gap-2 hover:opacity-90 active:scale-95 transition-all glow-primary"
           >
-            {selectedCategory
-              ? `Train on ${CATEGORY_GROUPS.find(g => g.type === selectedCategory)?.label}`
-              : "Start Training"
-            }
+            {getStartLabel()}
             <ChevronRight className="w-5 h-5" />
           </button>
 
           <p className="text-center text-muted-foreground text-xs mt-3">
-            {selectedCategory ? "You can change product after entering your details" : "Select a category above, or browse all products"}
+            {selectedCategory ? t("changeProductHint") : t("selectCategoryHint")}
           </p>
         </motion.div>
 
@@ -297,7 +335,7 @@ export default function IntroPage({ onStart, onAdmin }: IntroPageProps) {
             className="inline-flex items-center gap-1.5 text-xs text-muted-foreground/60 hover:text-muted-foreground transition-colors"
           >
             <ShieldCheck className="w-3.5 h-3.5" />
-            Admin Access
+            {t("adminAccess")}
           </button>
         </div>
       </motion.div>
@@ -312,15 +350,15 @@ export default function IntroPage({ onStart, onAdmin }: IntroPageProps) {
           >
             <div className="flex items-center gap-3 mb-4">
               <ShieldCheck className="w-5 h-5 text-primary" />
-              <h3 className="font-bold text-white text-base">Admin Login</h3>
+              <h3 className="font-bold text-white text-base">{t("adminLogin")}</h3>
             </div>
-            <p className="text-xs text-muted-foreground mb-4">Enter the admin password to access score management.</p>
+            <p className="text-xs text-muted-foreground mb-4">{t("adminLoginDesc")}</p>
             <input
               type="password"
               value={adminPassword}
               onChange={e => { setAdminPassword(e.target.value); setAdminError(""); }}
               onKeyDown={e => e.key === "Enter" && handleAdminLogin()}
-              placeholder="Password..."
+              placeholder={t("passwordPlaceholder")}
               autoFocus
               className="w-full bg-secondary/50 border border-border rounded-xl px-4 py-2.5 text-white text-sm placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all mb-2"
             />
@@ -330,13 +368,13 @@ export default function IntroPage({ onStart, onAdmin }: IntroPageProps) {
                 onClick={() => { setShowAdminModal(false); setAdminPassword(""); setAdminError(""); }}
                 className="flex-1 bg-secondary border border-border text-muted-foreground font-bold py-2.5 rounded-xl text-sm hover:text-white transition-all"
               >
-                Cancel
+                {t("cancel")}
               </button>
               <button
                 onClick={handleAdminLogin}
                 className="flex-1 bg-gradient-to-r from-primary to-cyan-400 text-black font-bold py-2.5 rounded-xl text-sm hover:opacity-90 transition-all"
               >
-                Login
+                {t("login")}
               </button>
             </div>
           </motion.div>

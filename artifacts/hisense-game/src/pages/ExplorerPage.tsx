@@ -2,6 +2,7 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronRight, CheckCircle, Info, Star, Lightbulb, X, Trophy } from "lucide-react";
 import type { ProductConfig } from "@/data/types";
+import { useLanguage } from "@/i18n/LanguageContext";
 
 interface ExplorerPageProps {
   playerName: string;
@@ -10,6 +11,7 @@ interface ExplorerPageProps {
 }
 
 export default function ExplorerPage({ playerName, product, onComplete }: ExplorerPageProps) {
+  const { t } = useLanguage();
   const { features: FEATURES, categoryMeta: CATEGORIES, spec: PRODUCT_SPEC, specHighlights, competitorComparison } = product;
 
   const [selectedFeature, setSelectedFeature] = useState<string | null>(null);
@@ -32,10 +34,6 @@ export default function ExplorerPage({ playerName, product, onComplete }: Explor
     ? FEATURES
     : FEATURES.filter(f => f.category === activeCategory);
 
-  const handleFinish = () => {
-    onComplete();
-  };
-
   const handleFilterClick = (id: string) => {
     setActiveCategory(id);
     setShowSpec(false);
@@ -46,24 +44,22 @@ export default function ExplorerPage({ playerName, product, onComplete }: Explor
   return (
     <div className="min-h-screen grid-bg p-4 pb-8">
       <div className="max-w-4xl mx-auto">
-        {/* Header */}
         <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="mb-5">
           <div className="flex items-start justify-between">
             <div>
               <div className="inline-flex items-center gap-2 bg-yellow-400/10 border border-yellow-400/30 rounded-full px-3 py-1 mb-2">
                 <Star className="w-3 h-3 text-yellow-400" />
-                <span className="text-yellow-400 text-xs font-bold uppercase tracking-wider">Feature Explorer</span>
+                <span className="text-yellow-400 text-xs font-bold uppercase tracking-wider">{t("featureExplorerTitle")}</span>
               </div>
-              <h1 className="font-display text-2xl font-black text-white">{product.name} Deep-Dive</h1>
-              <p className="text-muted-foreground text-sm mt-1">Tap each feature to learn everything about it, {playerName}</p>
+              <h1 className="font-display text-2xl font-black text-white">{product.name}</h1>
+              <p className="text-muted-foreground text-sm mt-1">{t("deepDiveDesc")}, {playerName}</p>
             </div>
-            <div className="text-right">
+            <div className={`text-end`}>
               <div className="font-display text-3xl font-black text-yellow-400">{viewed.size}<span className="text-muted-foreground text-lg">/{FEATURES.length}</span></div>
-              <div className="text-xs text-muted-foreground">Explored</div>
+              <div className="text-xs text-muted-foreground">{t("explored")}</div>
             </div>
           </div>
 
-          {/* Progress bar */}
           <div className="mt-3 h-2 bg-secondary rounded-full overflow-hidden">
             <div
               className="h-full bg-gradient-to-r from-yellow-400 to-amber-500 rounded-full transition-all duration-500"
@@ -82,7 +78,7 @@ export default function ExplorerPage({ playerName, product, onComplete }: Explor
                 : "border-border text-muted-foreground hover:border-white/20"
             }`}
           >
-            All Features ({FEATURES.length})
+            {t("all")} ({FEATURES.length})
           </button>
           {CATEGORIES.map(cat => (
             <button
@@ -106,7 +102,7 @@ export default function ExplorerPage({ playerName, product, onComplete }: Explor
                 : "border-border text-muted-foreground hover:border-primary/30"
             }`}
           >
-            📐 Spec Sheet
+            📐 Spec
           </button>
           {competitorComparison && (
             <button
@@ -117,7 +113,7 @@ export default function ExplorerPage({ playerName, product, onComplete }: Explor
                   : "border-border text-muted-foreground hover:border-amber-500/30"
               }`}
             >
-              ⚔️ vs Competitors
+              ⚔️ {t("vsCompetitors")}
             </button>
           )}
         </div>
@@ -165,11 +161,9 @@ export default function ExplorerPage({ playerName, product, onComplete }: Explor
               <div className="bg-card/80 border border-amber-500/30 rounded-2xl p-5">
                 <div className="flex items-center gap-2 mb-4">
                   <Trophy className="w-4 h-4 text-amber-400" />
-                  <span className="text-amber-400 font-bold text-sm uppercase tracking-wider">Head-to-Head Comparison</span>
-                  <span className="text-xs text-muted-foreground ml-auto">Apple-to-Apple — same capacity segment</span>
+                  <span className="text-amber-400 font-bold text-sm uppercase tracking-wider">{t("vsCompetitors")}</span>
                 </div>
 
-                {/* Competitor model badges */}
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-4">
                   {competitorComparison.competitors.map((comp, i) => (
                     <div key={i} className="bg-secondary/50 rounded-xl p-3 text-center border border-border">
@@ -180,13 +174,12 @@ export default function ExplorerPage({ playerName, product, onComplete }: Explor
                   ))}
                 </div>
 
-                {/* Comparison table */}
                 <div className="overflow-x-auto rounded-xl border border-border">
                   <table className="w-full text-xs">
                     <thead>
                       <tr className="border-b border-border">
-                        <th className="text-left p-2.5 text-muted-foreground font-bold uppercase tracking-wider w-32">Feature</th>
-                        <th className="text-center p-2.5 text-primary font-bold uppercase tracking-wider bg-primary/5">Hisense 5i</th>
+                        <th className="text-start p-2.5 text-muted-foreground font-bold uppercase tracking-wider w-32">Feature</th>
+                        <th className="text-center p-2.5 text-primary font-bold uppercase tracking-wider bg-primary/5">Hisense</th>
                         {competitorComparison.competitors.map((comp, i) => (
                           <th key={i} className="text-center p-2.5 text-muted-foreground font-bold">{comp.name}</th>
                         ))}
@@ -207,10 +200,6 @@ export default function ExplorerPage({ playerName, product, onComplete }: Explor
                     </tbody>
                   </table>
                 </div>
-
-                <p className="text-xs text-muted-foreground mt-3 text-center">
-                  ✅ = Hisense wins this category · Specifications based on published product data
-                </p>
               </div>
             </motion.div>
           )}
@@ -230,7 +219,7 @@ export default function ExplorerPage({ playerName, product, onComplete }: Explor
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ delay: i * 0.04 }}
                   onClick={() => handleSelect(feat.id)}
-                  className={`relative card-hover bg-gradient-to-br ${feat.color} border rounded-xl p-3 text-left transition-all ${
+                  className={`relative card-hover bg-gradient-to-br ${feat.color} border rounded-xl p-3 text-start transition-all ${
                     isSelected
                       ? "border-primary ring-2 ring-primary/50"
                       : isViewed
@@ -239,7 +228,7 @@ export default function ExplorerPage({ playerName, product, onComplete }: Explor
                   }`}
                 >
                   {isViewed && (
-                    <div className="absolute top-2 right-2">
+                    <div className="absolute top-2 end-2">
                       <CheckCircle className="w-3.5 h-3.5 text-green-400" />
                     </div>
                   )}
@@ -291,7 +280,7 @@ export default function ExplorerPage({ playerName, product, onComplete }: Explor
                 <div>
                   <div className="flex items-center gap-2 mb-2">
                     <Star className="w-4 h-4 text-yellow-400" />
-                    <span className="text-yellow-400 text-xs font-bold uppercase tracking-wider">Customer Benefit</span>
+                    <span className="text-yellow-400 text-xs font-bold uppercase tracking-wider">{t("keyBenefit")}</span>
                   </div>
                   <div className="bg-yellow-400/10 border border-yellow-400/30 rounded-xl p-3">
                     <p className="text-sm text-white leading-relaxed">{feature.benefit}</p>
@@ -300,7 +289,7 @@ export default function ExplorerPage({ playerName, product, onComplete }: Explor
                 <div>
                   <div className="flex items-center gap-2 mb-2">
                     <Lightbulb className="w-4 h-4 text-green-400" />
-                    <span className="text-green-400 text-xs font-bold uppercase tracking-wider">Promoter Tip</span>
+                    <span className="text-green-400 text-xs font-bold uppercase tracking-wider">{t("promoterTip")}</span>
                   </div>
                   <div className="bg-green-400/10 border border-green-400/30 rounded-xl p-3">
                     <p className="text-sm text-white/90 leading-relaxed italic">{feature.promoterTip}</p>
@@ -311,25 +300,27 @@ export default function ExplorerPage({ playerName, product, onComplete }: Explor
           )}
         </AnimatePresence>
 
-        {/* Completion / progress */}
+        {/* Completion */}
         {allViewed ? (
           <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="text-center">
             <div className="bg-green-500/10 border border-green-500/30 rounded-2xl p-6 mb-4">
               <CheckCircle className="w-12 h-12 text-green-400 mx-auto mb-3" />
-              <h3 className="font-display text-xl font-black text-white mb-1">All {FEATURES.length} Features Explored!</h3>
-              <p className="text-muted-foreground text-sm">+500 bonus points unlocked. Ready for the final challenge!</p>
+              <h3 className="font-display text-xl font-black text-white mb-1">
+                {t("perfect")} {FEATURES.length} {t("features")}!
+              </h3>
+              <p className="text-muted-foreground text-sm">+500 {t("bonusPoints").replace("{pts}", "500")}</p>
             </div>
             <button
               data-testid="button-continue-to-matching"
-              onClick={handleFinish}
+              onClick={onComplete}
               className="bg-gradient-to-r from-yellow-400 to-amber-500 text-black font-bold py-4 px-8 rounded-xl text-lg flex items-center gap-2 mx-auto hover:opacity-90 active:scale-95 transition-all"
             >
-              Continue to Matching Challenge <ChevronRight className="w-5 h-5" />
+              {t("continueToMatching")} <ChevronRight className="w-5 h-5" />
             </button>
           </motion.div>
         ) : (
           <div className="text-center text-muted-foreground text-sm py-2">
-            {FEATURES.length - viewed.size} feature{FEATURES.length - viewed.size !== 1 ? "s" : ""} remaining — explore them all to unlock the next stage
+            {FEATURES.length - viewed.size} {t("features")} — {t("deepDiveDesc")}
           </div>
         )}
       </div>

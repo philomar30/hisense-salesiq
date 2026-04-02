@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { ChevronRight } from "lucide-react";
 import { ALL_PRODUCTS } from "@/data/productRegistry";
 import type { ProductConfig } from "@/data/types";
+import { useLanguage } from "@/i18n/LanguageContext";
 
 interface ProductSelectPageProps {
   playerName: string;
@@ -12,19 +13,12 @@ interface ProductSelectPageProps {
 }
 
 const TYPE_CONFIG = {
-  fridge: { label: "Refrigerators", icon: "❄️", color: "text-cyan-400", border: "border-cyan-400/30", bg: "from-cyan-500/10", active: "bg-cyan-500/20 border-cyan-400/60" },
-  washer: { label: "Washing Machines", icon: "🫧", color: "text-blue-400", border: "border-blue-400/30", bg: "from-blue-500/10", active: "bg-blue-500/20 border-blue-400/60" },
-  "washer-dryer": { label: "Washer Dryers", icon: "💨", color: "text-rose-400", border: "border-rose-400/30", bg: "from-rose-500/10", active: "bg-rose-500/20 border-rose-400/60" },
+  fridge: { labelKey: "refrigerators" as const, icon: "❄️", color: "text-cyan-400", border: "border-cyan-400/30", bg: "from-cyan-500/10", active: "bg-cyan-500/20 border-cyan-400/60" },
+  washer: { labelKey: "washingMachines" as const, icon: "🫧", color: "text-blue-400", border: "border-blue-400/30", bg: "from-blue-500/10", active: "bg-blue-500/20 border-blue-400/60" },
+  "washer-dryer": { labelKey: "washerDryers" as const, icon: "💨", color: "text-rose-400", border: "border-rose-400/30", bg: "from-rose-500/10", active: "bg-rose-500/20 border-rose-400/60" },
 };
 
 type FilterType = ProductConfig["type"] | "all";
-
-const FILTER_TABS: { value: FilterType; label: string; icon: string }[] = [
-  { value: "all", label: "All Products", icon: "🏠" },
-  { value: "fridge", label: "Fridges", icon: "❄️" },
-  { value: "washer", label: "Washers", icon: "🫧" },
-  { value: "washer-dryer", label: "Dryers", icon: "💨" },
-];
 
 function ProductCard({ product, index, onSelect }: { product: ProductConfig; index: number; onSelect: () => void }) {
   const tc = TYPE_CONFIG[product.type];
@@ -35,7 +29,7 @@ function ProductCard({ product, index, onSelect }: { product: ProductConfig; ind
       transition={{ delay: 0.05 + index * 0.06 }}
       onClick={onSelect}
       data-testid={`product-card-${product.id}`}
-      className={`w-full text-left bg-gradient-to-br ${tc.bg} to-transparent border ${tc.border} hover:border-white/30 rounded-2xl p-4 transition-all hover:scale-[1.02] active:scale-[0.98] group`}
+      className={`w-full text-start bg-gradient-to-br ${tc.bg} to-transparent border ${tc.border} hover:border-white/30 rounded-2xl p-4 transition-all hover:scale-[1.02] active:scale-[0.98] group`}
     >
       <div className="flex items-start gap-3">
         <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${product.color} flex items-center justify-center text-xl shrink-0 shadow-lg`}>
@@ -51,7 +45,7 @@ function ProductCard({ product, index, onSelect }: { product: ProductConfig; ind
             {product.specHighlights.slice(0, 3).map(s => (
               <span key={s.label} className="text-xs bg-white/5 border border-white/10 rounded-md px-1.5 py-0.5">
                 <span className={`font-bold ${tc.color}`}>{s.value}</span>
-                <span className="text-muted-foreground ml-1">{s.label}</span>
+                <span className="text-muted-foreground ms-1">{s.label}</span>
               </span>
             ))}
           </div>
@@ -63,7 +57,15 @@ function ProductCard({ product, index, onSelect }: { product: ProductConfig; ind
 }
 
 export default function ProductSelectPage({ playerName, initialCategory, onSelect, onBack }: ProductSelectPageProps) {
+  const { t } = useLanguage();
   const [activeFilter, setActiveFilter] = useState<FilterType>(initialCategory ?? "all");
+
+  const FILTER_TABS: { value: FilterType; labelKey: "allProducts" | "fridges" | "washers" | "dryers"; icon: string }[] = [
+    { value: "all", labelKey: "allProducts", icon: "🏠" },
+    { value: "fridge", labelKey: "fridges", icon: "❄️" },
+    { value: "washer", labelKey: "washers", icon: "🫧" },
+    { value: "washer-dryer", labelKey: "dryers", icon: "💨" },
+  ];
 
   const filteredProducts = activeFilter === "all"
     ? ALL_PRODUCTS
@@ -81,33 +83,23 @@ export default function ProductSelectPage({ playerName, initialCategory, onSelec
       <div className="absolute top-1/4 right-1/4 w-64 h-64 bg-primary/5 rounded-full blur-3xl pointer-events-none" />
 
       <div className="max-w-2xl mx-auto">
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="text-center mb-5 pt-4"
-        >
+        <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="text-center mb-5 pt-4">
           <div className="inline-flex items-center gap-2 bg-primary/10 border border-primary/30 rounded-full px-3 py-1.5 mb-4">
             <span className="w-2 h-2 bg-primary rounded-full animate-pulse" />
-            <span className="text-primary text-xs font-semibold tracking-wider uppercase">Promoter Training Program</span>
+            <span className="text-primary text-xs font-semibold tracking-wider uppercase">{t("promoterTrainingProgram")}</span>
           </div>
-          <h1 className="font-display text-2xl font-black text-white mb-1">
-            Welcome, <span className="text-primary">{playerName}</span>
-          </h1>
-          <p className="text-muted-foreground text-sm">Choose the product you want to train on today</p>
+          <h1 className="font-display text-2xl font-black text-white mb-1">{t("chooseYourProduct")}</h1>
+          <p className="text-muted-foreground text-sm">{t("selectProduct")}, <span className="text-primary font-bold">{playerName}</span></p>
         </motion.div>
 
-        {/* Category filter tabs */}
         <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
+          initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
           className="grid grid-cols-4 gap-2 mb-5"
         >
           {FILTER_TABS.map(tab => {
             const count = tab.value === "all" ? ALL_PRODUCTS.length : ALL_PRODUCTS.filter(p => p.type === tab.value).length;
             const isActive = activeFilter === tab.value;
-            const tc = tab.value !== "all" ? TYPE_CONFIG[tab.value] : null;
+            const tc = tab.value !== "all" ? TYPE_CONFIG[tab.value as ProductConfig["type"]] : null;
             return (
               <button
                 key={tab.value}
@@ -120,7 +112,7 @@ export default function ProductSelectPage({ playerName, initialCategory, onSelec
               >
                 <div className="text-lg mb-1">{tab.icon}</div>
                 <div className={`font-bold text-xs leading-tight ${isActive && tc ? tc.color : isActive ? "text-primary" : "text-white"}`}>
-                  {tab.label}
+                  {t(tab.labelKey)}
                 </div>
                 <div className="text-muted-foreground text-xs mt-0.5">{count}</div>
               </button>
@@ -128,7 +120,6 @@ export default function ProductSelectPage({ playerName, initialCategory, onSelec
           })}
         </motion.div>
 
-        {/* Product list — grouped when showing all, flat when filtered */}
         {groupedProducts ? (
           groupedProducts.map((group, gi) => {
             const tc = TYPE_CONFIG[group.type];
@@ -136,7 +127,7 @@ export default function ProductSelectPage({ playerName, initialCategory, onSelec
               <div key={group.type} className="mb-5">
                 <div className="flex items-center gap-2 mb-3">
                   <span className="text-lg">{tc.icon}</span>
-                  <h2 className={`font-bold text-sm uppercase tracking-wider ${tc.color}`}>{tc.label}</h2>
+                  <h2 className={`font-bold text-sm uppercase tracking-wider ${tc.color}`}>{t(tc.labelKey)}</h2>
                   <span className="text-xs bg-white/5 border border-white/10 rounded-full px-2 py-0.5 text-muted-foreground">{group.products.length}</span>
                 </div>
                 <div className="space-y-2">
@@ -155,15 +146,12 @@ export default function ProductSelectPage({ playerName, initialCategory, onSelec
           </div>
         )}
 
-        {/* Back button */}
         <motion.button
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.6 }}
+          initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 }}
           onClick={onBack}
           className="w-full text-center text-sm text-muted-foreground hover:text-white transition-colors mt-2 py-2"
         >
-          ← Back to intro
+          ← {t("backToIntro")}
         </motion.button>
 
         <div className="text-center mt-6">

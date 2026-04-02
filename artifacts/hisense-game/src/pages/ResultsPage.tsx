@@ -4,6 +4,7 @@ import { RefreshCw, Share2, Award, BookOpen, Download, Users, Trash2 } from "luc
 import { StarRating } from "@/components/StarRating";
 import { loadAllScores, downloadExcel, clearAllScores, type ScoreEntry } from "@/utils/scoreTracker";
 import type { ProductConfig } from "@/data/types";
+import { useLanguage } from "@/i18n/LanguageContext";
 
 interface ResultsPageProps {
   playerName: string;
@@ -17,30 +18,25 @@ interface ResultsPageProps {
 }
 
 const CERT_TIERS = [
-  { min: 3000, label: "Platinum", icon: "💎", color: "text-cyan-300", bg: "from-cyan-500/20 to-blue-500/20", border: "border-cyan-400/40", leaderColor: "text-cyan-300" },
-  { min: 2200, label: "Gold",     icon: "🥇", color: "text-yellow-400", bg: "from-yellow-500/20 to-amber-500/20", border: "border-yellow-400/40", leaderColor: "text-yellow-400" },
-  { min: 1600, label: "Silver",   icon: "🥈", color: "text-slate-300", bg: "from-slate-400/20 to-gray-500/20", border: "border-slate-300/40", leaderColor: "text-slate-300" },
-  { min: 1000, label: "Bronze",   icon: "🥉", color: "text-amber-600", bg: "from-amber-700/20 to-orange-600/20", border: "border-amber-600/40", leaderColor: "text-amber-500" },
-  { min: 0,    label: "Trainee",  icon: "📋", color: "text-muted-foreground", bg: "from-secondary/20 to-secondary/10", border: "border-border", leaderColor: "text-muted-foreground" },
+  { min: 3000, labelKey: "certPlatinum" as const, icon: "💎", color: "text-cyan-300", bg: "from-cyan-500/20 to-blue-500/20", border: "border-cyan-400/40", leaderColor: "text-cyan-300" },
+  { min: 2200, labelKey: "certGold" as const,     icon: "🥇", color: "text-yellow-400", bg: "from-yellow-500/20 to-amber-500/20", border: "border-yellow-400/40", leaderColor: "text-yellow-400" },
+  { min: 1600, labelKey: "certSilver" as const,   icon: "🥈", color: "text-slate-300", bg: "from-slate-400/20 to-gray-500/20", border: "border-slate-300/40", leaderColor: "text-slate-300" },
+  { min: 1000, labelKey: "certBronze" as const,   icon: "🥉", color: "text-amber-600", bg: "from-amber-700/20 to-orange-600/20", border: "border-amber-600/40", leaderColor: "text-amber-500" },
+  { min: 0,    labelKey: "certTrainee" as const,  icon: "📋", color: "text-muted-foreground", bg: "from-secondary/20 to-secondary/10", border: "border-border", leaderColor: "text-muted-foreground" },
 ];
 
 function getCert(points: number) {
   return CERT_TIERS.find(t => points >= t.min) ?? CERT_TIERS[CERT_TIERS.length - 1];
 }
 
-interface Rank {
-  label: string;
-  color: string;
-  icon: string;
-  msg: string;
-}
+interface Rank { label: string; color: string; icon: string; msg: string }
 
 function getRank(points: number, productName: string): Rank {
   if (points >= 3000) return { label: `${productName} Legend`, color: "text-yellow-400", icon: "👑", msg: `Outstanding! You have exceptional product knowledge and are ready to confidently sell and demonstrate the ${productName} to any customer.` };
   if (points >= 2200) return { label: `${productName} Expert`, color: "text-cyan-400", icon: "🏆", msg: `Excellent performance! You deeply understand the ${productName}. Review the key selling tips below and take your confidence to the showroom floor.` };
   if (points >= 1600) return { label: `${productName} Specialist`, color: "text-purple-400", icon: "⭐", msg: `Great work! You have a solid understanding of the ${productName}. Focus on the highest-impact features that resonate most with customers.` };
   if (points >= 1000) return { label: `${productName} Trainee`, color: "text-blue-400", icon: "🎓", msg: `Good start! Review the product categories again and focus on the top 3–5 features that create the strongest customer moments.` };
-  return { label: "Rookie Promoter", color: "text-gray-400", icon: "🌱", msg: `Keep going! Play through the Feature Explorer once more and focus on the product's key selling points — the features that answer the most common customer questions.` };
+  return { label: "Rookie Promoter", color: "text-gray-400", icon: "🌱", msg: `Keep going! Play through the Feature Explorer once more and focus on the product's key selling points.` };
 }
 
 function RankIcon({ rank }: { rank: string }) {
@@ -61,6 +57,7 @@ export default function ResultsPage({
   onSaveScore,
   onRestart,
 }: ResultsPageProps) {
+  const { t } = useLanguage();
   const [animatedPoints, setAnimatedPoints] = useState(0);
   const [allScores, setAllScores] = useState<ScoreEntry[]>([]);
   const [showLeaderboard, setShowLeaderboard] = useState(false);
@@ -102,7 +99,7 @@ export default function ResultsPage({
   };
 
   const handleClearScores = () => {
-    if (confirm("Clear all saved scores? This cannot be undone.")) {
+    if (confirm(t("confirmClearScores"))) {
       clearAllScores();
       setAllScores([]);
     }
@@ -114,7 +111,6 @@ export default function ResultsPage({
     <div className="min-h-screen grid-bg p-4 pb-10">
       <div className="max-w-2xl mx-auto">
 
-        {/* Hero */}
         <motion.div
           initial={{ opacity: 0, scale: 0.8 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -123,20 +119,19 @@ export default function ResultsPage({
         >
           <div className="text-5xl mb-3">{cert.icon}</div>
           <div className="inline-flex items-center gap-2 bg-primary/10 border border-primary/30 rounded-full px-4 py-1.5 mb-3">
-            <span className="text-primary text-sm font-bold uppercase tracking-wider">Training Complete!</span>
+            <span className="text-primary text-sm font-bold uppercase tracking-wider">{t("trainingComplete")}</span>
           </div>
-          <h1 className="font-display text-3xl font-black text-white mb-2">Well Done, {playerName}!</h1>
+          <h1 className="font-display text-3xl font-black text-white mb-2">{t("wellDone")}, {playerName}!</h1>
           <div className={`inline-flex items-center gap-2 px-5 py-2 rounded-2xl bg-gradient-to-r ${cert.bg} border ${cert.border} mb-2`}>
-            <span className={`font-display font-black text-lg ${cert.color}`}>{cert.icon} {cert.label} Certified</span>
+            <span className={`font-display font-black text-lg ${cert.color}`}>{cert.icon} {t(cert.labelKey)}</span>
           </div>
           <p className={`font-display text-sm font-bold ${rank.color}`}>{rank.label}</p>
           <p className="text-xs text-muted-foreground mt-1">{product.name} · {product.model}</p>
           {scoreSaved && (
-            <p className="text-xs text-muted-foreground mt-0.5">Score saved to leaderboard</p>
+            <p className="text-xs text-muted-foreground mt-0.5">✓ Score saved</p>
           )}
         </motion.div>
 
-        {/* Score card */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -146,25 +141,24 @@ export default function ResultsPage({
           <div className="font-display text-5xl font-black text-primary glow-text mb-1">
             {animatedPoints.toLocaleString()}
           </div>
-          <div className="text-muted-foreground uppercase tracking-widest text-xs mb-4">Total Points</div>
+          <div className="text-muted-foreground uppercase tracking-widest text-xs mb-4">{t("totalPoints")}</div>
           <StarRating score={totalPoints} total={3000} />
           <div className="mt-5 grid grid-cols-3 gap-3">
             <div className="bg-secondary/50 rounded-xl p-3">
               <div className="font-display text-2xl font-black text-white">{quizScore}/{quizTotal}</div>
-              <div className="text-xs text-muted-foreground mt-0.5">Quiz Score</div>
+              <div className="text-xs text-muted-foreground mt-0.5">{t("quizScore")}</div>
             </div>
             <div className="bg-secondary/50 rounded-xl p-3">
               <div className="font-display text-2xl font-black text-white">{percentage}%</div>
-              <div className="text-xs text-muted-foreground mt-0.5">Accuracy</div>
+              <div className="text-xs text-muted-foreground mt-0.5">{t("accuracy")}</div>
             </div>
             <div className="bg-secondary/50 rounded-xl p-3">
               <div className="font-display text-2xl font-black text-white">{earnedAchievements.length}</div>
-              <div className="text-xs text-muted-foreground mt-0.5">Badges</div>
+              <div className="text-xs text-muted-foreground mt-0.5">{t("badges")}</div>
             </div>
           </div>
         </motion.div>
 
-        {/* Achievements */}
         {earnedAchievements.length > 0 && (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -174,7 +168,7 @@ export default function ResultsPage({
           >
             <div className="flex items-center gap-2 mb-3">
               <Award className="w-4 h-4 text-yellow-400" />
-              <h3 className="font-bold text-white text-sm">Achievements Earned</h3>
+              <h3 className="font-bold text-white text-sm">{t("achievementsEarned")}</h3>
             </div>
             <div className="grid grid-cols-3 gap-2">
               {earnedAchievements.map((ach, i) => (
@@ -193,7 +187,6 @@ export default function ResultsPage({
           </motion.div>
         )}
 
-        {/* Rank feedback + spec highlights */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -210,7 +203,6 @@ export default function ResultsPage({
           </div>
         </motion.div>
 
-        {/* Excel download + Leaderboard */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -220,18 +212,15 @@ export default function ResultsPage({
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
               <Users className="w-4 h-4 text-primary" />
-              <h3 className="font-bold text-white text-sm">Promoter Leaderboard</h3>
+              <h3 className="font-bold text-white text-sm">{t("promoterLeaderboard")}</h3>
               {allScores.length > 0 && (
                 <span className="text-xs bg-primary/20 text-primary px-2 py-0.5 rounded-full font-bold">
                   {allScores.length}
                 </span>
               )}
             </div>
-            <button
-              onClick={() => setShowLeaderboard(v => !v)}
-              className="text-xs text-primary hover:text-cyan-300 transition-colors"
-            >
-              {showLeaderboard ? "Hide" : "View All"}
+            <button onClick={() => setShowLeaderboard(v => !v)} className="text-xs text-primary hover:text-cyan-300 transition-colors">
+              {showLeaderboard ? "▲" : "▼"}
             </button>
           </div>
 
@@ -268,24 +257,20 @@ export default function ResultsPage({
               className="flex-1 bg-green-600 hover:bg-green-500 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold py-3 rounded-xl flex items-center justify-center gap-2 transition-all active:scale-95"
             >
               <Download className="w-4 h-4" />
-              Download Excel Report
+              {t("downloadExcel")}
             </button>
             {allScores.length > 0 && (
               <button
                 onClick={handleClearScores}
                 className="bg-secondary border border-border hover:border-red-500/50 text-muted-foreground hover:text-red-400 font-bold py-3 px-4 rounded-xl flex items-center justify-center transition-all"
-                title="Clear all scores"
+                title={t("clearScores")}
               >
                 <Trash2 className="w-4 h-4" />
               </button>
             )}
           </div>
-          <p className="text-center text-muted-foreground text-xs mt-2">
-            Includes 2 sheets: all scores + summary statistics
-          </p>
         </motion.div>
 
-        {/* Key selling tips */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -294,7 +279,7 @@ export default function ResultsPage({
         >
           <div className="flex items-center gap-2 mb-3">
             <BookOpen className="w-4 h-4 text-cyan-400" />
-            <h3 className="font-bold text-white text-sm">Key Selling Tips — Take These to the Floor</h3>
+            <h3 className="font-bold text-white text-sm">{t("keySellingTips")}</h3>
           </div>
           <div className="space-y-3">
             {product.sellingTips.map((tip, i) => (
@@ -309,7 +294,6 @@ export default function ResultsPage({
           </div>
         </motion.div>
 
-        {/* Actions */}
         <div className="flex gap-3">
           <button
             data-testid="button-play-again"
@@ -317,7 +301,7 @@ export default function ResultsPage({
             className="flex-1 bg-gradient-to-r from-primary to-cyan-400 text-black font-bold py-4 rounded-xl flex items-center justify-center gap-2 hover:opacity-90 active:scale-95 transition-all"
           >
             <RefreshCw className="w-4 h-4" />
-            Train Another Product
+            {t("trainAnotherProduct")}
           </button>
           <button
             data-testid="button-share-score"
@@ -326,7 +310,7 @@ export default function ResultsPage({
               if (navigator.share) {
                 navigator.share({ title: "Hisense Promoter Training", text });
               } else {
-                navigator.clipboard.writeText(text).then(() => alert("Score copied to clipboard!"));
+                navigator.clipboard.writeText(text).then(() => alert("Copied!"));
               }
             }}
             className="bg-secondary border border-border text-white font-bold py-4 px-5 rounded-xl flex items-center justify-center gap-2 hover:border-primary/50 transition-all"
@@ -337,7 +321,7 @@ export default function ResultsPage({
 
         <div className="text-center mt-6">
           <div className="font-display text-lg font-black text-primary tracking-widest">HISENSE</div>
-          <div className="text-xs text-muted-foreground">{product.name} · {product.model} · "{product.tagline}"</div>
+          <div className="text-xs text-muted-foreground">{product.name} · "{product.tagline}"</div>
         </div>
       </div>
     </div>

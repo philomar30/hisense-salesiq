@@ -21,6 +21,14 @@ An interactive multi-product promoter training game covering 5 Hisense products 
 - `src/App.tsx` — flow: intro → productSelect → quiz → explorer → matching → results; threads `selectedProduct: ProductConfig` to all child pages
 - `src/utils/scoreTracker.ts` — localStorage-backed scores with `productName` field; Excel export includes "Product Trained" column and "Products Trained" summary
 
+**Bilingual support (English / GCC Arabic):**
+- `src/i18n/LanguageContext.tsx` — React context with `lang`, `setLang()`, `t()` helper, `isRTL` flag
+- `src/i18n/ui.ts` — ~90 UI string keys in English and Arabic (UIKey type-safe union)
+- `src/i18n/arabicTranslations.ts` — all 90 quiz questions × 5 products in Arabic (keyed by productId + questionId)
+- Floating language toggle button (top-right in LTR, auto-flips to top-left in RTL) visible on all screens
+- `dir="rtl/ltr"` applied to root container; CSS logical properties (`text-start`, `ms-`, `me-`, `end-`) used throughout
+- Arabic quiz content fallback: if no Arabic translation exists, English question is shown instead
+
 **Game features per product:**
 - 18-question quiz bank (12 randomly selected per session) with category-specific questions
 - Feature Explorer with all features filterable by category, customer benefits and promoter tips
