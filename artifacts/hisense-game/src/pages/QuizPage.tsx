@@ -1,13 +1,13 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { CheckCircle, XCircle, Zap, ArrowRight } from "lucide-react";
-import type { ProductConfig } from "@/data/types";
+import type { ProductConfig, QuizAnswerRecord } from "@/data/types";
 import { ProgressBar } from "@/components/ProgressBar";
 
 interface QuizPageProps {
   playerName: string;
   product: ProductConfig;
-  onComplete: (score: number, total: number, points: number) => void;
+  onComplete: (score: number, total: number, points: number, answers: QuizAnswerRecord[]) => void;
   onAchievement: (id: string, name: string, icon: string) => void;
 }
 
@@ -28,6 +28,8 @@ export default function QuizPage({ playerName, product, onComplete, onAchievemen
   const [showExplanation, setShowExplanation] = useState(false);
   const [achievements, setAchievements] = useState<string[]>([]);
   const [lastPointsEarned, setLastPointsEarned] = useState<number | null>(null);
+  const [answerHistory, setAnswerHistory] = useState<QuizAnswerRecord[]>([]);
+  const [questionStartTime, setQuestionStartTime] = useState(Date.now());
 
   const question = questions[currentQ];
 
@@ -44,8 +46,16 @@ export default function QuizPage({ playerName, product, onComplete, onAchievemen
     const timeBonus = isCorrect ? Math.floor(timeLeft * 4) : 0;
     const streakBonus = isCorrect && streak >= 2 ? 50 : 0;
     const earned = isCorrect ? question.points + timeBonus + streakBonus : 0;
+    const timeUsed = QUESTION_TIME - timeLeft;
 
     setLastPointsEarned(earned);
+
+    setAnswerHistory(prev => [...prev, {
+      question,
+      answeredCorrectly: isCorrect,
+      selectedIndex: idx,
+      timeUsed,
+    }]);
 
     if (isCorrect) {
       const newStreak = streak + 1;
@@ -86,15 +96,20 @@ export default function QuizPage({ playerName, product, onComplete, onAchievemen
     setSelectedAnswer(null);
     setShowExplanation(false);
     setLastPointsEarned(null);
+    setQuestionStartTime(Date.now());
   }, [currentQ]);
 
   const handleNext = () => {
-    if (currentQ + 1 >= questions.length) {
-      const finalScore = score + (selectedAnswer === question.correctIndex ? 1 : 0);
+    const isLastQuestion = currentQ + 1 >= questions.length;
+    const thisCorrect = selectedAnswer === question.correctIndex;
+    const finalScore = score + (thisCorrect ? 1 : 0);
+    const finalHistory = [...answerHistory]; // already includes current answer
+
+    if (isLastQuestion) {
       if (finalScore / questions.length >= 0.8) {
         onAchievement("expert", "Hisense Expert", "🏆");
       }
-      onComplete(finalScore, questions.length, totalPoints);
+      onComplete(finalScore, questions.length, totalPoints, finalHistory);
     } else {
       setCurrentQ(q => q + 1);
     }
@@ -247,7 +262,7 @@ export default function QuizPage({ playerName, product, onComplete, onAchievemen
                     onClick={handleNext}
                     className="mt-3 w-full bg-gradient-to-r from-primary to-cyan-400 text-black font-bold py-3 rounded-xl flex items-center justify-center gap-2 hover:opacity-90 transition-all text-sm"
                   >
-                    {currentQ + 1 >= questions.length ? "See Final Results" : "Next Question"}
+                    {currentQ + 1 >= questions.length ? "Review My Answers" : "Next Question"}
                     <ArrowRight className="w-4 h-4" />
                   </button>
                 </motion.div>

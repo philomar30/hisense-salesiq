@@ -18,11 +18,11 @@ export interface ScoreEntry {
 const STORAGE_KEY = "hisense_promoter_scores_v2";
 
 function getRankLabel(points: number): string {
-  if (points >= 3000) return "Legend";
-  if (points >= 2200) return "Expert";
-  if (points >= 1600) return "Specialist";
-  if (points >= 1000) return "Trainee";
-  return "Rookie";
+  if (points >= 3000) return "💎 Platinum";
+  if (points >= 2200) return "🥇 Gold";
+  if (points >= 1600) return "🥈 Silver";
+  if (points >= 1000) return "🥉 Bronze";
+  return "📋 Trainee";
 }
 
 export function saveScore(entry: Omit<ScoreEntry, "id">): void {

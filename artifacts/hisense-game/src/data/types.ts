@@ -51,6 +51,13 @@ export interface SellingTip {
   tip: string;
 }
 
+export interface QuizAnswerRecord {
+  question: Question;
+  answeredCorrectly: boolean;
+  selectedIndex: number;
+  timeUsed: number;
+}
+
 export interface CompetitorEntry {
   name: string;
   model: string;

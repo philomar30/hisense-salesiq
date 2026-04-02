@@ -16,6 +16,18 @@ interface ResultsPageProps {
   onRestart: () => void;
 }
 
+const CERT_TIERS = [
+  { min: 3000, label: "Platinum", icon: "💎", color: "text-cyan-300", bg: "from-cyan-500/20 to-blue-500/20", border: "border-cyan-400/40", leaderColor: "text-cyan-300" },
+  { min: 2200, label: "Gold",     icon: "🥇", color: "text-yellow-400", bg: "from-yellow-500/20 to-amber-500/20", border: "border-yellow-400/40", leaderColor: "text-yellow-400" },
+  { min: 1600, label: "Silver",   icon: "🥈", color: "text-slate-300", bg: "from-slate-400/20 to-gray-500/20", border: "border-slate-300/40", leaderColor: "text-slate-300" },
+  { min: 1000, label: "Bronze",   icon: "🥉", color: "text-amber-600", bg: "from-amber-700/20 to-orange-600/20", border: "border-amber-600/40", leaderColor: "text-amber-500" },
+  { min: 0,    label: "Trainee",  icon: "📋", color: "text-muted-foreground", bg: "from-secondary/20 to-secondary/10", border: "border-border", leaderColor: "text-muted-foreground" },
+];
+
+function getCert(points: number) {
+  return CERT_TIERS.find(t => points >= t.min) ?? CERT_TIERS[CERT_TIERS.length - 1];
+}
+
 interface Rank {
   label: string;
   color: string;
@@ -32,10 +44,10 @@ function getRank(points: number, productName: string): Rank {
 }
 
 function RankIcon({ rank }: { rank: string }) {
-  if (rank.includes("Legend")) return <span className="text-xs font-bold text-yellow-400">{rank}</span>;
-  if (rank.includes("Expert")) return <span className="text-xs font-bold text-cyan-400">{rank}</span>;
-  if (rank.includes("Specialist")) return <span className="text-xs font-bold text-purple-400">{rank}</span>;
-  if (rank.includes("Trainee")) return <span className="text-xs font-bold text-blue-400">{rank}</span>;
+  if (rank.includes("Platinum")) return <span className="text-xs font-bold text-cyan-300">{rank}</span>;
+  if (rank.includes("Gold")) return <span className="text-xs font-bold text-yellow-400">{rank}</span>;
+  if (rank.includes("Silver")) return <span className="text-xs font-bold text-slate-300">{rank}</span>;
+  if (rank.includes("Bronze")) return <span className="text-xs font-bold text-amber-500">{rank}</span>;
   return <span className="text-xs font-bold text-gray-400">{rank}</span>;
 }
 
@@ -57,6 +69,7 @@ export default function ResultsPage({
 
   const percentage = Math.round((quizScore / Math.max(quizTotal, 1)) * 100);
   const rank = getRank(totalPoints, product.seriesName);
+  const cert = getCert(totalPoints);
   const earnedAchievements = product.achievements.filter(a => achievements.includes(a.id));
 
   useEffect(() => {
@@ -108,12 +121,15 @@ export default function ResultsPage({
           transition={{ type: "spring", duration: 0.7 }}
           className="text-center mb-6"
         >
-          <div className="text-5xl mb-3">{rank.icon}</div>
+          <div className="text-5xl mb-3">{cert.icon}</div>
           <div className="inline-flex items-center gap-2 bg-primary/10 border border-primary/30 rounded-full px-4 py-1.5 mb-3">
             <span className="text-primary text-sm font-bold uppercase tracking-wider">Training Complete!</span>
           </div>
-          <h1 className="font-display text-3xl font-black text-white mb-1">Well Done, {playerName}!</h1>
-          <p className={`font-display text-xl font-bold ${rank.color}`}>{rank.label}</p>
+          <h1 className="font-display text-3xl font-black text-white mb-2">Well Done, {playerName}!</h1>
+          <div className={`inline-flex items-center gap-2 px-5 py-2 rounded-2xl bg-gradient-to-r ${cert.bg} border ${cert.border} mb-2`}>
+            <span className={`font-display font-black text-lg ${cert.color}`}>{cert.icon} {cert.label} Certified</span>
+          </div>
+          <p className={`font-display text-sm font-bold ${rank.color}`}>{rank.label}</p>
           <p className="text-xs text-muted-foreground mt-1">{product.name} · {product.model}</p>
           {scoreSaved && (
             <p className="text-xs text-muted-foreground mt-0.5">Score saved to leaderboard</p>

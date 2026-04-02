@@ -4,16 +4,17 @@ import { AnimatePresence } from "framer-motion";
 import IntroPage from "@/pages/IntroPage";
 import ProductSelectPage from "@/pages/ProductSelectPage";
 import QuizPage from "@/pages/QuizPage";
+import QuizReviewPage from "@/pages/QuizReviewPage";
 import ExplorerPage from "@/pages/ExplorerPage";
 import MatchingPage from "@/pages/MatchingPage";
 import ResultsPage from "@/pages/ResultsPage";
 import { AchievementToast } from "@/components/AchievementToast";
 import { saveScore, buildScoreEntry } from "@/utils/scoreTracker";
-import type { ProductConfig } from "@/data/types";
+import type { ProductConfig, QuizAnswerRecord } from "@/data/types";
 
 const queryClient = new QueryClient();
 
-type Stage = "intro" | "productSelect" | "quiz" | "explorer" | "matching" | "results";
+type Stage = "intro" | "productSelect" | "quiz" | "quizReview" | "explorer" | "matching" | "results";
 
 interface AchievementNotif {
   id: string;
@@ -31,6 +32,7 @@ function Game() {
   const [totalPoints, setTotalPoints] = useState(0);
   const [achievements, setAchievements] = useState<string[]>([]);
   const [notification, setNotification] = useState<AchievementNotif | null>(null);
+  const [quizAnswers, setQuizAnswers] = useState<QuizAnswerRecord[]>([]);
   const sessionStartRef = useRef<number>(Date.now());
 
   const handleStart = useCallback((name: string, category?: ProductConfig["type"] | null) => {
@@ -46,6 +48,7 @@ function Game() {
     setQuizTotal(0);
     setTotalPoints(0);
     setAchievements([]);
+    setQuizAnswers([]);
     setStage("quiz");
   }, []);
 
@@ -57,10 +60,15 @@ function Game() {
     });
   }, []);
 
-  const handleQuizComplete = useCallback((score: number, total: number, points: number) => {
+  const handleQuizComplete = useCallback((score: number, total: number, points: number, answers: QuizAnswerRecord[]) => {
     setQuizScore(score);
     setQuizTotal(total);
     setTotalPoints(prev => prev + points);
+    setQuizAnswers(answers);
+    setStage("quizReview");
+  }, []);
+
+  const handleQuizReviewComplete = useCallback(() => {
     setStage("explorer");
   }, []);
 
@@ -94,6 +102,7 @@ function Game() {
     setQuizTotal(0);
     setTotalPoints(0);
     setAchievements([]);
+    setQuizAnswers([]);
     setNotification(null);
   }, []);
 
@@ -101,7 +110,8 @@ function Game() {
     setStage("intro");
   }, []);
 
-  if (!selectedProduct && (stage === "quiz" || stage === "explorer" || stage === "matching" || stage === "results")) {
+  const blockedStages: Stage[] = ["quiz", "quizReview", "explorer", "matching", "results"];
+  if (!selectedProduct && blockedStages.includes(stage)) {
     return null;
   }
 
@@ -135,6 +145,16 @@ function Game() {
             product={selectedProduct}
             onComplete={handleQuizComplete}
             onAchievement={handleAchievement}
+          />
+        )}
+        {stage === "quizReview" && selectedProduct && (
+          <QuizReviewPage
+            key={`quizReview-${selectedProduct.id}`}
+            playerName={playerName}
+            product={selectedProduct}
+            answers={quizAnswers}
+            totalPoints={totalPoints}
+            onContinue={handleQuizReviewComplete}
           />
         )}
         {stage === "explorer" && selectedProduct && (
