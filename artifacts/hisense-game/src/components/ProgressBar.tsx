@@ -16,7 +16,7 @@ export function ProgressBar({ current, total, label }: ProgressBarProps) {
       )}
       <div className="h-2 bg-secondary rounded-full overflow-hidden">
         <div
-          className="h-full bg-gradient-to-r from-primary to-cyan-400 rounded-full progress-bar"
+          className="h-full bg-gradient-to-r from-violet-500 to-purple-400 rounded-full progress-bar"
           style={{ width: `${percentage}%` }}
         />
       </div>

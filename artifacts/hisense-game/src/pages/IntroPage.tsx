@@ -317,7 +317,7 @@ export default function IntroPage({ onStart, onAdmin }: IntroPageProps) {
           <button
             data-testid="button-start-game"
             onClick={() => handleStart()}
-            className="mt-4 w-full bg-gradient-to-r from-primary to-cyan-400 text-black font-bold py-3.5 rounded-xl text-base flex items-center justify-center gap-2 hover:opacity-90 active:scale-95 transition-all glow-primary"
+            className="mt-4 w-full bg-white text-purple-900 font-black py-3.5 rounded-xl text-base flex items-center justify-center gap-2 hover:bg-white/90 active:scale-95 transition-all shadow-lg"
           >
             {getStartLabel()}
             <ChevronRight className="w-5 h-5" />
@@ -372,7 +372,7 @@ export default function IntroPage({ onStart, onAdmin }: IntroPageProps) {
               </button>
               <button
                 onClick={handleAdminLogin}
-                className="flex-1 bg-gradient-to-r from-primary to-cyan-400 text-black font-bold py-2.5 rounded-xl text-sm hover:opacity-90 transition-all"
+                className="flex-1 bg-white text-purple-900 font-black py-2.5 rounded-xl text-sm hover:bg-white/90 transition-all shadow"
               >
                 {t("login")}
               </button>

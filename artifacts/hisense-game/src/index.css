@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&family=Inter:wght@300;400;500;600;700&display=swap');
 @import "tailwindcss";
 @import "tw-animate-css";
 
@@ -31,44 +31,52 @@
 }
 
 :root {
-  --background: 220 25% 8%;
-  --foreground: 210 40% 98%;
-  --border: 220 15% 20%;
-  --input: 220 15% 20%;
-  --ring: 199 89% 48%;
-  --card: 220 20% 12%;
-  --card-foreground: 210 40% 98%;
-  --card-border: 220 15% 22%;
-  --popover: 220 20% 12%;
-  --popover-foreground: 210 40% 98%;
-  --popover-border: 220 15% 22%;
-  --primary: 199 89% 48%;
-  --primary-foreground: 220 25% 8%;
-  --secondary: 220 15% 20%;
-  --secondary-foreground: 210 40% 98%;
-  --muted: 220 15% 16%;
-  --muted-foreground: 215 20% 55%;
-  --accent: 199 89% 48%;
-  --accent-foreground: 220 25% 8%;
+  /* Kahoot-inspired deep purple palette */
+  --background: 262 72% 10%;
+  --foreground: 0 0% 98%;
+  --border: 262 30% 25%;
+  --input: 262 30% 20%;
+  --ring: 266 75% 60%;
+  --card: 262 55% 16%;
+  --card-foreground: 0 0% 98%;
+  --card-border: 262 30% 24%;
+  --popover: 262 55% 16%;
+  --popover-foreground: 0 0% 98%;
+  --popover-border: 262 30% 24%;
+  --primary: 266 75% 55%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 262 35% 22%;
+  --secondary-foreground: 0 0% 98%;
+  --muted: 262 30% 18%;
+  --muted-foreground: 262 20% 60%;
+  --accent: 266 75% 55%;
+  --accent-foreground: 0 0% 100%;
   --destructive: 0 84% 60%;
-  --destructive-foreground: 210 40% 98%;
-  --chart-1: 199 89% 48%;
+  --destructive-border: hsl(0 84% 60%);
+  --destructive-foreground: 0 0% 98%;
+  --chart-1: 266 75% 55%;
   --chart-2: 142 71% 45%;
-  --chart-3: 48 96% 53%;
-  --chart-4: 280 65% 60%;
-  --chart-5: 350 89% 60%;
-  --app-font-sans: 'Inter', sans-serif;
-  --app-font-display: 'Orbitron', sans-serif;
-  --radius: 0.75rem;
-  --sidebar: 220 20% 10%;
-  --sidebar-foreground: 210 40% 98%;
-  --sidebar-border: 220 15% 18%;
-  --sidebar-primary: 199 89% 48%;
-  --sidebar-primary-foreground: 220 25% 8%;
-  --sidebar-accent: 220 15% 20%;
-  --sidebar-accent-foreground: 210 40% 98%;
-  --sidebar-ring: 199 89% 48%;
-  --opaque-button-border-intensity: -8;
+  --chart-3: 39 100% 54%;
+  --chart-4: 214 80% 50%;
+  --chart-5: 350 84% 55%;
+
+  /* Kahoot answer button colors */
+  --kahoot-red: #e21b3c;
+  --kahoot-blue: #1368ce;
+  --kahoot-yellow: #d89e00;
+  --kahoot-green: #26890c;
+
+  --app-font-sans: 'Montserrat', 'Inter', sans-serif;
+  --app-font-display: 'Montserrat', sans-serif;
+  --radius: 0.875rem;
+  --sidebar: 262 55% 13%;
+  --sidebar-foreground: 0 0% 98%;
+  --sidebar-border: 262 30% 22%;
+  --sidebar-primary: 266 75% 55%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 262 35% 22%;
+  --sidebar-accent-foreground: 0 0% 98%;
+  --sidebar-ring: 266 75% 55%;
   --elevate-1: rgba(255,255,255, .04);
   --elevate-2: rgba(255,255,255, .08);
   --button-outline: rgba(255,255,255, .10);
@@ -77,147 +85,153 @@
   --secondary-border: hsl(var(--secondary));
   --muted-border: hsl(var(--muted));
   --accent-border: hsl(var(--accent));
-  --destructive-border: hsl(var(--destructive));
-  --sidebar-primary-border: hsl(var(--sidebar-primary));
-  --sidebar-accent-border: hsl(var(--sidebar-accent));
-  --shadow-2xs: 0px 2px 0px 0px rgba(0,0,0,0);
-  --shadow-xs: 0px 2px 4px 0px rgba(0,0,0,0.3);
-  --shadow-sm: 0px 2px 8px 0px rgba(0,0,0,0.4);
-  --shadow: 0px 4px 16px 0px rgba(0,0,0,0.5);
-  --shadow-md: 0px 4px 24px 0px rgba(0,0,0,0.6);
+  --shadow-xs: 0px 2px 4px 0px rgba(0,0,0,0.4);
+  --shadow-sm: 0px 2px 8px 0px rgba(0,0,0,0.5);
+  --shadow: 0px 4px 16px 0px rgba(0,0,0,0.6);
+  --shadow-md: 0px 4px 24px 0px rgba(0,0,0,0.65);
   --shadow-lg: 0px 8px 32px 0px rgba(0,0,0,0.7);
   --tracking-normal: 0em;
   --spacing: 0.25rem;
 }
 
 @layer base {
-  * {
-    @apply border-border;
-  }
+  * { @apply border-border; }
   body {
     @apply font-sans antialiased bg-background text-foreground;
-    background: radial-gradient(ellipse at top, hsl(220 30% 12%) 0%, hsl(220 25% 6%) 100%);
+    background: radial-gradient(ellipse at top, hsl(262 65% 14%) 0%, hsl(262 72% 8%) 100%);
     min-height: 100vh;
   }
 }
 
 .font-display {
-  font-family: 'Orbitron', sans-serif;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 900;
 }
 
+/* ── Kahoot answer buttons ─────────────────────── */
+.kahoot-btn {
+  position: relative;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+  transition: filter 0.15s ease, transform 0.1s ease;
+  user-select: none;
+  overflow: hidden;
+}
+.kahoot-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.12);
+  border-radius: inherit;
+  bottom: 0;
+  top: auto;
+  height: 5px;
+}
+.kahoot-btn:hover:not(:disabled) { filter: brightness(1.1); transform: translateY(-2px); }
+.kahoot-btn:active:not(:disabled) { transform: translateY(0); filter: brightness(0.95); }
+.kahoot-btn:disabled { cursor: default; }
+
+.kahoot-btn-0 { background-color: var(--kahoot-red); }
+.kahoot-btn-1 { background-color: var(--kahoot-blue); }
+.kahoot-btn-2 { background-color: var(--kahoot-yellow); }
+.kahoot-btn-3 { background-color: var(--kahoot-green); }
+
+.kahoot-btn-correct {
+  background-color: #26890c !important;
+  box-shadow: 0 0 0 4px rgba(38,137,12,0.5), 0 4px 20px rgba(38,137,12,0.4);
+  transform: scale(1.02) !important;
+}
+.kahoot-btn-wrong {
+  background-color: #888 !important;
+  opacity: 0.5;
+  transform: scale(0.97) !important;
+}
+.kahoot-btn-dim {
+  opacity: 0.35;
+}
+
+/* ── Glow utilities ────────────────────────────── */
 .glow-primary {
-  box-shadow: 0 0 20px hsl(var(--primary) / 0.4), 0 0 40px hsl(var(--primary) / 0.2);
+  box-shadow: 0 0 20px hsl(var(--primary) / 0.45), 0 0 40px hsl(var(--primary) / 0.2);
 }
-
 .glow-text {
-  text-shadow: 0 0 20px hsl(var(--primary) / 0.8);
+  text-shadow: 0 0 24px hsl(var(--primary) / 0.9);
 }
-
 .glow-success {
-  box-shadow: 0 0 20px hsl(142 71% 45% / 0.5), 0 0 40px hsl(142 71% 45% / 0.2);
+  box-shadow: 0 0 20px rgba(38,137,12,0.5), 0 0 40px rgba(38,137,12,0.2);
 }
-
 .glow-danger {
   box-shadow: 0 0 20px hsl(0 84% 60% / 0.5);
 }
 
+/* ── Background pattern ────────────────────────── */
 .grid-bg {
-  background-image: 
-    linear-gradient(rgba(0, 175, 240, 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0, 175, 240, 0.05) 1px, transparent 1px);
+  background-image:
+    linear-gradient(rgba(150,90,255,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(150,90,255,0.04) 1px, transparent 1px);
   background-size: 40px 40px;
 }
 
+/* ── Animations ────────────────────────────────── */
 @keyframes pulse-glow {
   0%, 100% { box-shadow: 0 0 10px hsl(var(--primary) / 0.3); }
   50% { box-shadow: 0 0 30px hsl(var(--primary) / 0.7), 0 0 60px hsl(var(--primary) / 0.3); }
 }
-
 @keyframes float {
   0%, 100% { transform: translateY(0px); }
   50% { transform: translateY(-10px); }
 }
-
 @keyframes shimmer {
   0% { background-position: -200% 0; }
   100% { background-position: 200% 0; }
 }
-
-@keyframes countdown {
-  from { stroke-dashoffset: 0; }
-  to { stroke-dashoffset: 283; }
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-8px); }
+  75% { transform: translateX(8px); }
+}
+@keyframes starPop {
+  from { transform: scale(0) rotate(-180deg); opacity: 0; }
+  to { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+@keyframes badgeGlow {
+  0% { transform: scale(0.5); opacity: 0; }
+  60% { transform: scale(1.2); }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes kahootPop {
+  0% { transform: scale(0.85); opacity: 0; }
+  70% { transform: scale(1.04); }
+  100% { transform: scale(1); opacity: 1; }
 }
 
 .pulse-glow { animation: pulse-glow 2s ease-in-out infinite; }
 .float { animation: float 3s ease-in-out infinite; }
-
 .shimmer {
   background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.1) 50%, transparent 100%);
   background-size: 200% 100%;
   animation: shimmer 2s infinite;
 }
+.kahoot-pop { animation: kahootPop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+.star-rating { animation: starPop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; opacity: 0; }
+.badge-glow { animation: badgeGlow 1s ease-in-out; }
 
-.progress-bar {
-  transition: width 0.5s ease-in-out;
-}
+.progress-bar { transition: width 0.5s ease-in-out; }
 
-.card-hover {
-  transition: all 0.3s ease;
-}
-.card-hover:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 8px 32px rgba(0, 175, 240, 0.3);
-}
+.card-hover { transition: all 0.3s ease; }
+.card-hover:hover { transform: translateY(-4px); box-shadow: 0 8px 32px hsl(var(--primary) / 0.3); }
 
-.option-btn {
-  transition: all 0.2s ease;
-}
-.option-btn:hover:not(:disabled) {
-  transform: scale(1.02);
-}
+.option-btn { transition: all 0.2s ease; }
+.option-btn:hover:not(:disabled) { transform: scale(1.02); }
 
 .correct-answer {
   animation: pulse 0.5s ease;
   background: linear-gradient(135deg, hsl(142 71% 45% / 0.3), hsl(142 71% 45% / 0.1)) !important;
   border-color: hsl(142 71% 45%) !important;
 }
-
 .wrong-answer {
   animation: shake 0.5s ease;
   background: linear-gradient(135deg, hsl(0 84% 60% / 0.3), hsl(0 84% 60% / 0.1)) !important;
   border-color: hsl(0 84% 60%) !important;
-}
-
-@keyframes shake {
-  0%, 100% { transform: translateX(0); }
-  25% { transform: translateX(-8px); }
-  75% { transform: translateX(8px); }
-}
-
-.particle {
-  position: absolute;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  pointer-events: none;
-}
-
-.star-rating {
-  animation: starPop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
-  opacity: 0;
-}
-
-@keyframes starPop {
-  from { transform: scale(0) rotate(-180deg); opacity: 0; }
-  to { transform: scale(1) rotate(0deg); opacity: 1; }
-}
-
-.badge-glow {
-  animation: badgeGlow 1s ease-in-out;
-}
-
-@keyframes badgeGlow {
-  0% { transform: scale(0.5); opacity: 0; }
-  60% { transform: scale(1.2); }
-  100% { transform: scale(1); opacity: 1; }
 }

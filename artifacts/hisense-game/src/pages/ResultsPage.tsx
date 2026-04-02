@@ -136,7 +136,7 @@ export default function ResultsPage({
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
-          className="bg-gradient-to-br from-primary/20 to-cyan-500/10 border border-primary/30 rounded-2xl p-6 mb-4 text-center"
+          className="bg-gradient-to-br from-violet-600/20 to-purple-900/20 border border-violet-500/30 rounded-2xl p-6 mb-4 text-center"
         >
           <div className="font-display text-5xl font-black text-primary glow-text mb-1">
             {animatedPoints.toLocaleString()}
@@ -298,7 +298,7 @@ export default function ResultsPage({
           <button
             data-testid="button-play-again"
             onClick={onRestart}
-            className="flex-1 bg-gradient-to-r from-primary to-cyan-400 text-black font-bold py-4 rounded-xl flex items-center justify-center gap-2 hover:opacity-90 active:scale-95 transition-all"
+            className="flex-1 bg-white text-purple-900 font-black py-4 rounded-xl flex items-center justify-center gap-2 hover:bg-white/90 active:scale-95 transition-all shadow-lg"
           >
             <RefreshCw className="w-4 h-4" />
             {t("trainAnotherProduct")}
