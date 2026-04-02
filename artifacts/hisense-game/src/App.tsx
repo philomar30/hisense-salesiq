@@ -24,6 +24,7 @@ interface AchievementNotif {
 function Game() {
   const [stage, setStage] = useState<Stage>("intro");
   const [playerName, setPlayerName] = useState("");
+  const [initialCategory, setInitialCategory] = useState<ProductConfig["type"] | null>(null);
   const [selectedProduct, setSelectedProduct] = useState<ProductConfig | null>(null);
   const [quizScore, setQuizScore] = useState(0);
   const [quizTotal, setQuizTotal] = useState(0);
@@ -32,8 +33,9 @@ function Game() {
   const [notification, setNotification] = useState<AchievementNotif | null>(null);
   const sessionStartRef = useRef<number>(Date.now());
 
-  const handleStart = useCallback((name: string) => {
+  const handleStart = useCallback((name: string, category?: ProductConfig["type"] | null) => {
     setPlayerName(name);
+    setInitialCategory(category ?? null);
     sessionStartRef.current = Date.now();
     setStage("productSelect");
   }, []);
@@ -121,6 +123,7 @@ function Game() {
           <ProductSelectPage
             key="productSelect"
             playerName={playerName}
+            initialCategory={initialCategory}
             onSelect={handleProductSelect}
             onBack={handleBackToIntro}
           />

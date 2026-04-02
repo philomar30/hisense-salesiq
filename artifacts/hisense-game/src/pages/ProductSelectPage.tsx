@@ -1,23 +1,30 @@
+import { useState } from "react";
 import { motion } from "framer-motion";
-import { ChevronRight, Refrigerator, WashingMachine } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { ALL_PRODUCTS } from "@/data/productRegistry";
 import type { ProductConfig } from "@/data/types";
 
 interface ProductSelectPageProps {
   playerName: string;
+  initialCategory?: ProductConfig["type"] | null;
   onSelect: (product: ProductConfig) => void;
   onBack: () => void;
 }
 
 const TYPE_CONFIG = {
-  fridge: { label: "Refrigerators", icon: "❄️", color: "text-cyan-400", border: "border-cyan-400/30", bg: "from-cyan-500/10" },
-  washer: { label: "Washing Machines", icon: "🫧", color: "text-blue-400", border: "border-blue-400/30", bg: "from-blue-500/10" },
-  "washer-dryer": { label: "Washer Dryers", icon: "💨", color: "text-rose-400", border: "border-rose-400/30", bg: "from-rose-500/10" },
+  fridge: { label: "Refrigerators", icon: "❄️", color: "text-cyan-400", border: "border-cyan-400/30", bg: "from-cyan-500/10", active: "bg-cyan-500/20 border-cyan-400/60" },
+  washer: { label: "Washing Machines", icon: "🫧", color: "text-blue-400", border: "border-blue-400/30", bg: "from-blue-500/10", active: "bg-blue-500/20 border-blue-400/60" },
+  "washer-dryer": { label: "Washer Dryers", icon: "💨", color: "text-rose-400", border: "border-rose-400/30", bg: "from-rose-500/10", active: "bg-rose-500/20 border-rose-400/60" },
 };
 
-const FRIDGES = ALL_PRODUCTS.filter(p => p.type === "fridge");
-const WASHERS = ALL_PRODUCTS.filter(p => p.type === "washer");
-const WASHER_DRYERS = ALL_PRODUCTS.filter(p => p.type === "washer-dryer");
+type FilterType = ProductConfig["type"] | "all";
+
+const FILTER_TABS: { value: FilterType; label: string; icon: string }[] = [
+  { value: "all", label: "All Products", icon: "🏠" },
+  { value: "fridge", label: "Fridges", icon: "❄️" },
+  { value: "washer", label: "Washers", icon: "🫧" },
+  { value: "washer-dryer", label: "Dryers", icon: "💨" },
+];
 
 function ProductCard({ product, index, onSelect }: { product: ProductConfig; index: number; onSelect: () => void }) {
   const tc = TYPE_CONFIG[product.type];
@@ -25,7 +32,7 @@ function ProductCard({ product, index, onSelect }: { product: ProductConfig; ind
     <motion.button
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.1 + index * 0.07 }}
+      transition={{ delay: 0.05 + index * 0.06 }}
       onClick={onSelect}
       data-testid={`product-card-${product.id}`}
       className={`w-full text-left bg-gradient-to-br ${tc.bg} to-transparent border ${tc.border} hover:border-white/30 rounded-2xl p-4 transition-all hover:scale-[1.02] active:scale-[0.98] group`}
@@ -55,26 +62,20 @@ function ProductCard({ product, index, onSelect }: { product: ProductConfig; ind
   );
 }
 
-function ProductGroup({ products, type, startIndex, onSelect }: { products: ProductConfig[]; type: ProductConfig["type"]; startIndex: number; onSelect: (p: ProductConfig) => void }) {
-  if (products.length === 0) return null;
-  const tc = TYPE_CONFIG[type];
-  return (
-    <div className="mb-5">
-      <div className="flex items-center gap-2 mb-3">
-        <span className="text-lg">{tc.icon}</span>
-        <h2 className={`font-bold text-sm uppercase tracking-wider ${tc.color}`}>{tc.label}</h2>
-        <span className={`text-xs bg-white/5 border border-white/10 rounded-full px-2 py-0.5 text-muted-foreground`}>{products.length}</span>
-      </div>
-      <div className="space-y-2">
-        {products.map((p, i) => (
-          <ProductCard key={p.id} product={p} index={startIndex + i} onSelect={() => onSelect(p)} />
-        ))}
-      </div>
-    </div>
-  );
-}
+export default function ProductSelectPage({ playerName, initialCategory, onSelect, onBack }: ProductSelectPageProps) {
+  const [activeFilter, setActiveFilter] = useState<FilterType>(initialCategory ?? "all");
 
-export default function ProductSelectPage({ playerName, onSelect, onBack }: ProductSelectPageProps) {
+  const filteredProducts = activeFilter === "all"
+    ? ALL_PRODUCTS
+    : ALL_PRODUCTS.filter(p => p.type === activeFilter);
+
+  const groupedProducts = activeFilter === "all"
+    ? (["fridge", "washer", "washer-dryer"] as ProductConfig["type"][]).map(type => ({
+        type,
+        products: ALL_PRODUCTS.filter(p => p.type === type),
+      })).filter(g => g.products.length > 0)
+    : null;
+
   return (
     <div className="min-h-screen grid-bg p-4 pb-10 relative overflow-hidden">
       <div className="absolute top-1/4 right-1/4 w-64 h-64 bg-primary/5 rounded-full blur-3xl pointer-events-none" />
@@ -84,7 +85,7 @@ export default function ProductSelectPage({ playerName, onSelect, onBack }: Prod
         <motion.div
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="text-center mb-6 pt-4"
+          className="text-center mb-5 pt-4"
         >
           <div className="inline-flex items-center gap-2 bg-primary/10 border border-primary/30 rounded-full px-3 py-1.5 mb-4">
             <span className="w-2 h-2 bg-primary rounded-full animate-pulse" />
@@ -96,10 +97,63 @@ export default function ProductSelectPage({ playerName, onSelect, onBack }: Prod
           <p className="text-muted-foreground text-sm">Choose the product you want to train on today</p>
         </motion.div>
 
-        {/* Product groups */}
-        <ProductGroup products={FRIDGES} type="fridge" startIndex={0} onSelect={onSelect} />
-        <ProductGroup products={WASHERS} type="washer" startIndex={FRIDGES.length} onSelect={onSelect} />
-        <ProductGroup products={WASHER_DRYERS} type="washer-dryer" startIndex={FRIDGES.length + WASHERS.length} onSelect={onSelect} />
+        {/* Category filter tabs */}
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.1 }}
+          className="grid grid-cols-4 gap-2 mb-5"
+        >
+          {FILTER_TABS.map(tab => {
+            const count = tab.value === "all" ? ALL_PRODUCTS.length : ALL_PRODUCTS.filter(p => p.type === tab.value).length;
+            const isActive = activeFilter === tab.value;
+            const tc = tab.value !== "all" ? TYPE_CONFIG[tab.value] : null;
+            return (
+              <button
+                key={tab.value}
+                onClick={() => setActiveFilter(tab.value)}
+                className={`rounded-xl p-3 border text-center transition-all hover:scale-[1.03] active:scale-[0.97] ${
+                  isActive
+                    ? tc ? tc.active : "bg-primary/20 border-primary/60"
+                    : "bg-card/40 border-border hover:border-white/20"
+                }`}
+              >
+                <div className="text-lg mb-1">{tab.icon}</div>
+                <div className={`font-bold text-xs leading-tight ${isActive && tc ? tc.color : isActive ? "text-primary" : "text-white"}`}>
+                  {tab.label}
+                </div>
+                <div className="text-muted-foreground text-xs mt-0.5">{count}</div>
+              </button>
+            );
+          })}
+        </motion.div>
+
+        {/* Product list — grouped when showing all, flat when filtered */}
+        {groupedProducts ? (
+          groupedProducts.map((group, gi) => {
+            const tc = TYPE_CONFIG[group.type];
+            return (
+              <div key={group.type} className="mb-5">
+                <div className="flex items-center gap-2 mb-3">
+                  <span className="text-lg">{tc.icon}</span>
+                  <h2 className={`font-bold text-sm uppercase tracking-wider ${tc.color}`}>{tc.label}</h2>
+                  <span className="text-xs bg-white/5 border border-white/10 rounded-full px-2 py-0.5 text-muted-foreground">{group.products.length}</span>
+                </div>
+                <div className="space-y-2">
+                  {group.products.map((p, i) => (
+                    <ProductCard key={p.id} product={p} index={gi * 3 + i} onSelect={() => onSelect(p)} />
+                  ))}
+                </div>
+              </div>
+            );
+          })
+        ) : (
+          <div className="space-y-2 mb-5">
+            {filteredProducts.map((p, i) => (
+              <ProductCard key={p.id} product={p} index={i} onSelect={() => onSelect(p)} />
+            ))}
+          </div>
+        )}
 
         {/* Back button */}
         <motion.button
@@ -112,7 +166,6 @@ export default function ProductSelectPage({ playerName, onSelect, onBack }: Prod
           ← Back to intro
         </motion.button>
 
-        {/* Footer */}
         <div className="text-center mt-6">
           <div className="font-display text-sm font-black text-primary tracking-widest">HISENSE</div>
           <div className="text-xs text-muted-foreground mt-0.5">Go Tech and Beyond</div>

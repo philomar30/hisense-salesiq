@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ChevronRight, CheckCircle, Info, Star, Lightbulb, X } from "lucide-react";
+import { ChevronRight, CheckCircle, Info, Star, Lightbulb, X, Trophy } from "lucide-react";
 import type { ProductConfig } from "@/data/types";
 
 interface ExplorerPageProps {
@@ -10,16 +10,19 @@ interface ExplorerPageProps {
 }
 
 export default function ExplorerPage({ playerName, product, onComplete }: ExplorerPageProps) {
-  const { features: FEATURES, categoryMeta: CATEGORIES, spec: PRODUCT_SPEC, specHighlights } = product;
+  const { features: FEATURES, categoryMeta: CATEGORIES, spec: PRODUCT_SPEC, specHighlights, competitorComparison } = product;
 
   const [selectedFeature, setSelectedFeature] = useState<string | null>(null);
   const [viewed, setViewed] = useState<Set<string>>(new Set());
   const [activeCategory, setActiveCategory] = useState<string>("all");
   const [showSpec, setShowSpec] = useState(false);
+  const [showCompetitors, setShowCompetitors] = useState(false);
 
   const handleSelect = (id: string) => {
     setSelectedFeature(id);
     setViewed(prev => new Set([...prev, id]));
+    setShowSpec(false);
+    setShowCompetitors(false);
   };
 
   const allViewed = viewed.size >= FEATURES.length;
@@ -31,6 +34,13 @@ export default function ExplorerPage({ playerName, product, onComplete }: Explor
 
   const handleFinish = () => {
     onComplete();
+  };
+
+  const handleFilterClick = (id: string) => {
+    setActiveCategory(id);
+    setShowSpec(false);
+    setShowCompetitors(false);
+    setSelectedFeature(null);
   };
 
   return (
@@ -65,9 +75,9 @@ export default function ExplorerPage({ playerName, product, onComplete }: Explor
         {/* Category filter */}
         <div className="flex gap-2 overflow-x-auto pb-2 mb-4 scrollbar-hide">
           <button
-            onClick={() => setActiveCategory("all")}
+            onClick={() => handleFilterClick("all")}
             className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition-all ${
-              activeCategory === "all"
+              activeCategory === "all" && !showSpec && !showCompetitors
                 ? "bg-white/10 border-white/30 text-white"
                 : "border-border text-muted-foreground hover:border-white/20"
             }`}
@@ -77,9 +87,9 @@ export default function ExplorerPage({ playerName, product, onComplete }: Explor
           {CATEGORIES.map(cat => (
             <button
               key={cat.id}
-              onClick={() => setActiveCategory(cat.id)}
+              onClick={() => handleFilterClick(cat.id)}
               className={`shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border transition-all ${
-                activeCategory === cat.id
+                activeCategory === cat.id && !showSpec && !showCompetitors
                   ? `bg-white/10 border-white/30 ${cat.color}`
                   : "border-border text-muted-foreground hover:border-white/20"
               }`}
@@ -89,7 +99,7 @@ export default function ExplorerPage({ playerName, product, onComplete }: Explor
             </button>
           ))}
           <button
-            onClick={() => setShowSpec(!showSpec)}
+            onClick={() => { setShowSpec(v => !v); setShowCompetitors(false); setSelectedFeature(null); }}
             className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition-all ${
               showSpec
                 ? "bg-primary/20 border-primary/50 text-primary"
@@ -98,6 +108,18 @@ export default function ExplorerPage({ playerName, product, onComplete }: Explor
           >
             📐 Spec Sheet
           </button>
+          {competitorComparison && (
+            <button
+              onClick={() => { setShowCompetitors(v => !v); setShowSpec(false); setSelectedFeature(null); }}
+              className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition-all ${
+                showCompetitors
+                  ? "bg-amber-500/20 border-amber-500/50 text-amber-400"
+                  : "border-border text-muted-foreground hover:border-amber-500/30"
+              }`}
+            >
+              ⚔️ vs Competitors
+            </button>
+          )}
         </div>
 
         {/* Spec Sheet */}
@@ -126,6 +148,69 @@ export default function ExplorerPage({ playerName, product, onComplete }: Explor
                     Dimensions: {PRODUCT_SPEC.dimensions}
                   </div>
                 )}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Competitor Comparison */}
+        <AnimatePresence>
+          {showCompetitors && competitorComparison && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              className="mb-4 overflow-hidden"
+            >
+              <div className="bg-card/80 border border-amber-500/30 rounded-2xl p-5">
+                <div className="flex items-center gap-2 mb-4">
+                  <Trophy className="w-4 h-4 text-amber-400" />
+                  <span className="text-amber-400 font-bold text-sm uppercase tracking-wider">Head-to-Head Comparison</span>
+                  <span className="text-xs text-muted-foreground ml-auto">Apple-to-Apple — same capacity segment</span>
+                </div>
+
+                {/* Competitor model badges */}
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-4">
+                  {competitorComparison.competitors.map((comp, i) => (
+                    <div key={i} className="bg-secondary/50 rounded-xl p-3 text-center border border-border">
+                      <div className="font-bold text-white text-xs">{comp.name}</div>
+                      <div className="text-muted-foreground text-xs mt-0.5">{comp.badge}</div>
+                      <div className="text-muted-foreground text-xs mt-0.5 opacity-60">{comp.model}</div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Comparison table */}
+                <div className="overflow-x-auto rounded-xl border border-border">
+                  <table className="w-full text-xs">
+                    <thead>
+                      <tr className="border-b border-border">
+                        <th className="text-left p-2.5 text-muted-foreground font-bold uppercase tracking-wider w-32">Feature</th>
+                        <th className="text-center p-2.5 text-primary font-bold uppercase tracking-wider bg-primary/5">Hisense 5i</th>
+                        {competitorComparison.competitors.map((comp, i) => (
+                          <th key={i} className="text-center p-2.5 text-muted-foreground font-bold">{comp.name}</th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {competitorComparison.rows.map((row, i) => (
+                        <tr key={i} className={`border-b border-border/50 ${i % 2 === 0 ? "" : "bg-white/[0.02]"}`}>
+                          <td className="p-2.5 text-white font-medium">{row.feature}</td>
+                          <td className={`p-2.5 text-center font-bold ${row.hisenseWins ? "text-green-400" : "text-primary"} bg-primary/5`}>
+                            {row.hisense}
+                          </td>
+                          {row.competitors.map((val, j) => (
+                            <td key={j} className="p-2.5 text-center text-muted-foreground">{val}</td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                <p className="text-xs text-muted-foreground mt-3 text-center">
+                  ✅ = Hisense wins this category · Specifications based on published product data
+                </p>
               </div>
             </motion.div>
           )}

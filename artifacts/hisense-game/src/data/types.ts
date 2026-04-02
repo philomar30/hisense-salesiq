@@ -51,6 +51,24 @@ export interface SellingTip {
   tip: string;
 }
 
+export interface CompetitorEntry {
+  name: string;
+  model: string;
+  badge: string;
+}
+
+export interface CompetitorRow {
+  feature: string;
+  hisense: string;
+  competitors: string[];
+  hisenseWins: boolean;
+}
+
+export interface CompetitorComparison {
+  competitors: CompetitorEntry[];
+  rows: CompetitorRow[];
+}
+
 export interface ProductConfig {
   id: string;
   name: string;
@@ -59,8 +77,8 @@ export interface ProductConfig {
   tagline: string;
   type: "fridge" | "washer" | "washer-dryer";
   icon: string;
-  color: string;            // tailwind gradient class
-  heroImage?: string;       // public-dir URL
+  color: string;
+  heroImage?: string;
   spec: Record<string, string>;
   specHighlights: { label: string; value: string }[];
   categories: { icon: string; label: string; desc: string }[];
@@ -70,4 +88,5 @@ export interface ProductConfig {
   matchPairs: MatchPair[];
   achievements: Achievement[];
   sellingTips: SellingTip[];
+  competitorComparison?: CompetitorComparison;
 }
