@@ -6,8 +6,6 @@ import { ALL_PRODUCTS } from "@/data/productRegistry";
 import type { ProductConfig } from "@/data/types";
 import { useLanguage } from "@/i18n/LanguageContext";
 
-const heroImg = `${import.meta.env.BASE_URL}hisense_hero.png`;
-
 type CategoryFilter = ProductConfig["type"] | null;
 
 interface IntroPageProps {
@@ -122,51 +120,37 @@ export default function IntroPage({ onStart, onAdmin }: IntroPageProps) {
       <div className="absolute top-1/3 left-1/4 w-72 h-72 bg-primary/10 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-1/4 right-1/4 w-56 h-56 bg-purple-500/10 rounded-full blur-3xl pointer-events-none" />
 
-      {/* Hero Image */}
-      <div className="w-full relative">
-        <img
-          src={heroImg}
-          alt="Hisense Promoter Training Program"
-          className="w-full object-cover"
-          style={{ maxHeight: "300px", objectPosition: "center center" }}
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-background" />
-
-        <div className="absolute top-4 left-4">
+      {/* Branded header bar */}
+      <div className="w-full" style={{ background: "linear-gradient(135deg, hsl(262 80% 8%) 0%, hsl(262 65% 13%) 100%)", borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
+        <div className="max-w-2xl mx-auto px-4 pt-12 pb-8 text-center">
           <motion.div
-            initial={{ scale: 0.8, opacity: 0 }}
+            initial={{ scale: 0.85, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            transition={{ delay: 0.2 }}
-            className="inline-flex items-center gap-2 bg-black/60 backdrop-blur-sm border border-primary/40 rounded-full px-3 py-1.5"
+            transition={{ duration: 0.4 }}
           >
-            <span className="w-2 h-2 bg-primary rounded-full animate-pulse" />
-            <span className="text-primary text-xs font-semibold tracking-wider uppercase">{t("promoterTrainingProgram")}</span>
-          </motion.div>
-        </div>
+            {/* Hisense brand name in official blue */}
+            <h1
+              className="font-display text-6xl font-black leading-none tracking-tight mb-2"
+              style={{ color: "#00AEF0", textShadow: "0 0 30px rgba(0,174,240,0.5), 0 0 60px rgba(0,174,240,0.2)" }}
+            >
+              {t("appTitle")}
+            </h1>
+            <h2 className="font-display text-xl font-black text-white mb-3 tracking-wide">{t("appSubtitle")}</h2>
 
-        {/* Clickable category count pills */}
-        <div className="absolute bottom-4 right-4 flex flex-wrap gap-1.5 justify-end">
-          {CATEGORY_GROUPS.map(g => {
-            const count = productsByType(g.type).length;
-            if (count === 0) return null;
-            const isActive = selectedCategory === g.type;
-            return (
-              <button
-                key={g.type}
-                onClick={() => handleCategoryClick(g.type)}
-                className={`backdrop-blur-sm border rounded-lg px-2.5 py-1 text-center transition-all hover:scale-105 active:scale-95 ${
-                  isActive ? "bg-white/25 border-white/60" : "bg-black/60 border-white/20 hover:border-white/40"
-                }`}
-              >
-                <div className={`font-display text-xs font-black ${isActive ? "text-white" : "text-primary"}`}>{count}</div>
-                <div className="text-xs text-white/80">{t(g.labelKey)}</div>
-              </button>
-            );
-          })}
-          <div className="bg-black/60 backdrop-blur-sm border border-white/20 rounded-lg px-2.5 py-1 text-center">
-            <div className="font-display text-xs font-black text-primary">{ALL_PRODUCTS.length}</div>
-            <div className="text-xs text-white/70">{lang === "ar" ? "منتجات" : "Products"}</div>
-          </div>
+            {/* Badge */}
+            <div className="flex items-center justify-center">
+              <span className="inline-flex items-center gap-1.5 bg-white/10 border border-white/20 rounded-full px-3 py-1 text-xs font-bold text-white/90 uppercase tracking-wider">
+                <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ backgroundColor: "#00AEF0" }} />
+                {t("promoterTrainingProgram")}
+              </span>
+            </div>
+
+            {previousScores.length > 0 && (
+              <p className="text-xs text-white/40 mt-3">
+                {previousScores.length} {lang === "ar" ? "جلسة تدريب مكتملة" : `training session${previousScores.length !== 1 ? "s" : ""} completed`}
+              </p>
+            )}
+          </motion.div>
         </div>
       </div>
 
@@ -174,21 +158,12 @@ export default function IntroPage({ onStart, onAdmin }: IntroPageProps) {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, delay: 0.1 }}
-        className="w-full max-w-2xl px-4 -mt-2"
+        className="w-full max-w-2xl px-4 pt-5"
       >
-        {/* Headline */}
-        <div className="text-center mb-5">
-          <h1 className="font-display text-4xl font-black text-white leading-tight mb-1 glow-text">{t("appTitle")}</h1>
-          <h2 className="font-display text-2xl font-bold text-primary mb-1">{t("appSubtitle")}</h2>
-          <p className="text-muted-foreground text-xs font-semibold tracking-widest uppercase">
-            {ALL_PRODUCTS.length} {lang === "ar" ? "منتجات · كويز · استكشاف · تحدي المطابقة" : "Products · Quiz · Explorer · Matching Challenge"}
-          </p>
-          {previousScores.length > 0 && (
-            <p className="text-xs text-muted-foreground mt-1">
-              {previousScores.length} {lang === "ar" ? `جلسة تدريب${previousScores.length !== 1 ? "" : ""} مكتملة حتى الآن` : `training session${previousScores.length !== 1 ? "s" : ""} completed so far`}
-            </p>
-          )}
-        </div>
+        {/* Stats tagline */}
+        <p className="text-center text-white/40 text-xs font-bold tracking-widest uppercase mb-5">
+          {ALL_PRODUCTS.length} {lang === "ar" ? "منتجات · كويز · استكشاف · تحدي المطابقة" : "Products · Quiz · Explorer · Matching Challenge"}
+        </p>
 
         {/* Category quick-select */}
         <div className="mb-4">
