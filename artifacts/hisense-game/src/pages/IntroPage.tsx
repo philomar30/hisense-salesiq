@@ -4,7 +4,7 @@ import { ChevronRight, BookOpen, Lightbulb, Puzzle } from "lucide-react";
 import { loadAllScores } from "@/utils/scoreTracker";
 import { ALL_PRODUCTS } from "@/data/productRegistry";
 
-const heroImg = `${import.meta.env.BASE_URL}pureview_hero.jpg`;
+const heroImg = `${import.meta.env.BASE_URL}hisense_hero.png`;
 
 interface IntroPageProps {
   onStart: (name: string) => void;
