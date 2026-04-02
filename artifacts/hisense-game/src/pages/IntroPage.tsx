@@ -3,7 +3,8 @@ import { motion } from "framer-motion";
 import { ChevronRight, BookOpen, Lightbulb, Puzzle } from "lucide-react";
 import { PRODUCT_SPEC } from "@/data/gameData";
 import { loadAllScores } from "@/utils/scoreTracker";
-const fridgeImg = `${import.meta.env.BASE_URL}hisense_pureview_fridge.png`;
+
+const heroImg = `${import.meta.env.BASE_URL}pureview_hero.jpg`;
 
 interface IntroPageProps {
   onStart: (name: string) => void;
@@ -37,78 +38,69 @@ export default function IntroPage({ onStart }: IntroPageProps) {
   };
 
   return (
-    <div className="min-h-screen grid-bg flex items-start justify-center p-4 pt-6 pb-10 relative overflow-hidden">
-      <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-primary/10 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-1/4 right-1/4 w-48 h-48 bg-purple-500/10 rounded-full blur-3xl pointer-events-none" />
+    <div className="min-h-screen grid-bg flex flex-col items-center pb-10 relative overflow-hidden">
+      <div className="absolute top-1/3 left-1/4 w-72 h-72 bg-primary/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute bottom-1/4 right-1/4 w-56 h-56 bg-purple-500/10 rounded-full blur-3xl pointer-events-none" />
 
-      <motion.div
-        initial={{ opacity: 0, y: 30 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="w-full max-w-2xl"
-      >
-        {/* Hero section — branding + fridge image side by side */}
-        <div className="flex flex-col md:flex-row items-center gap-6 mb-6">
-          {/* Fridge product image */}
+      {/* ── Official Hero Image ── */}
+      <div className="w-full relative">
+        <img
+          src={heroImg}
+          alt="Hisense PureView Series – See Inside. Think Ahead."
+          className="w-full object-cover"
+          style={{ maxHeight: "340px", objectPosition: "center center" }}
+        />
+        {/* Dark gradient overlay at bottom so text flows into the page */}
+        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-background" />
+
+        {/* Branding badge top-left */}
+        <div className="absolute top-4 left-4">
           <motion.div
-            animate={{ y: [0, -6, 0] }}
-            transition={{ duration: 3.5, repeat: Infinity, ease: "easeInOut" }}
-            className="relative shrink-0"
+            initial={{ scale: 0.8, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ delay: 0.2 }}
+            className="inline-flex items-center gap-2 bg-black/60 backdrop-blur-sm border border-primary/40 rounded-full px-3 py-1.5"
           >
-            <div className="relative w-48 md:w-56">
-              <img
-                src={fridgeImg}
-                alt="Hisense PureView Series Refrigerator"
-                className="w-full rounded-2xl shadow-2xl border border-white/10 object-cover"
-                style={{ maxHeight: "320px", objectPosition: "center top" }}
-              />
-              {/* Glow beneath */}
-              <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 w-32 h-4 bg-primary/30 blur-xl rounded-full" />
-              {/* Badge overlay */}
-              <div className="absolute top-3 left-3 bg-black/60 backdrop-blur-sm border border-primary/40 rounded-lg px-2 py-1">
-                <div className="text-primary text-xs font-bold font-display tracking-wider">{PRODUCT_SPEC.model}</div>
-                <div className="text-white/70 text-xs">{PRODUCT_SPEC.totalCapacity}</div>
-              </div>
-            </div>
+            <span className="w-2 h-2 bg-primary rounded-full animate-pulse" />
+            <span className="text-primary text-xs font-semibold tracking-wider uppercase">Promoter Training Program</span>
           </motion.div>
+        </div>
 
-          {/* Branding */}
-          <div className="text-center md:text-left flex-1">
-            <motion.div
-              initial={{ scale: 0.8, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ delay: 0.1 }}
-              className="inline-flex items-center gap-2 bg-primary/10 border border-primary/30 rounded-full px-3 py-1 mb-3"
-            >
-              <span className="w-2 h-2 bg-primary rounded-full animate-pulse" />
-              <span className="text-primary text-xs font-semibold tracking-wider uppercase">Promoter Training Program</span>
-            </motion.div>
-
-            <h1 className="font-display text-4xl md:text-5xl font-black text-white leading-tight mb-1 glow-text">HISENSE</h1>
-            <h2 className="font-display text-3xl font-bold text-primary mb-1">PureView Series</h2>
-            <p className="text-muted-foreground text-sm font-semibold tracking-widest uppercase mb-4">See Inside, Think Ahead.</p>
-
-            {/* Spec pills */}
-            <div className="flex flex-wrap gap-2 justify-center md:justify-start">
-              {[
-                { label: "Total", value: PRODUCT_SPEC.totalCapacity },
-                { label: "Fridge", value: PRODUCT_SPEC.fridgeCapacity },
-                { label: "Freezer", value: PRODUCT_SPEC.freezerCapacity },
-                { label: "My Fresh", value: PRODUCT_SPEC.freshChoiceCapacity },
-              ].map(spec => (
-                <div key={spec.label} className="bg-secondary/60 border border-border rounded-lg px-3 py-1.5 text-center">
-                  <div className="font-display text-sm font-black text-primary">{spec.value}</div>
-                  <div className="text-xs text-muted-foreground">{spec.label}</div>
-                </div>
-              ))}
+        {/* Spec pills — bottom-right of image */}
+        <div className="absolute bottom-4 right-4 flex flex-wrap gap-1.5 justify-end">
+          {[
+            { label: "Total", value: PRODUCT_SPEC.totalCapacity },
+            { label: "Fridge", value: PRODUCT_SPEC.fridgeCapacity },
+            { label: "Freezer", value: PRODUCT_SPEC.freezerCapacity },
+            { label: "My Fresh", value: PRODUCT_SPEC.freshChoiceCapacity },
+          ].map(spec => (
+            <div key={spec.label} className="bg-black/60 backdrop-blur-sm border border-white/20 rounded-lg px-2.5 py-1 text-center">
+              <div className="font-display text-xs font-black text-primary">{spec.value}</div>
+              <div className="text-xs text-white/70">{spec.label}</div>
             </div>
+          ))}
+        </div>
+      </div>
 
-            {previousScores.length > 0 && (
-              <div className="mt-3 text-xs text-muted-foreground">
-                {previousScores.length} promoter{previousScores.length !== 1 ? "s" : ""} trained so far
-              </div>
-            )}
-          </div>
+      {/* ── Page content below image ── */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, delay: 0.1 }}
+        className="w-full max-w-2xl px-4 -mt-2"
+      >
+        {/* Headline */}
+        <div className="text-center mb-5">
+          <h1 className="font-display text-4xl font-black text-white leading-tight mb-1 glow-text">HISENSE</h1>
+          <h2 className="font-display text-2xl font-bold text-primary mb-1">PureView Series Training</h2>
+          <p className="text-muted-foreground text-xs font-semibold tracking-widest uppercase">
+            Model {PRODUCT_SPEC.model} · 615L Total Capacity
+          </p>
+          {previousScores.length > 0 && (
+            <p className="text-xs text-muted-foreground mt-1">
+              {previousScores.length} promoter{previousScores.length !== 1 ? "s" : ""} trained so far
+            </p>
+          )}
         </div>
 
         {/* Category overview */}
