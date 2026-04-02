@@ -8,13 +8,14 @@ import QuizReviewPage from "@/pages/QuizReviewPage";
 import ExplorerPage from "@/pages/ExplorerPage";
 import MatchingPage from "@/pages/MatchingPage";
 import ResultsPage from "@/pages/ResultsPage";
+import AdminPage from "@/pages/AdminPage";
 import { AchievementToast } from "@/components/AchievementToast";
 import { saveScore, buildScoreEntry } from "@/utils/scoreTracker";
 import type { ProductConfig, QuizAnswerRecord } from "@/data/types";
 
 const queryClient = new QueryClient();
 
-type Stage = "intro" | "productSelect" | "quiz" | "quizReview" | "explorer" | "matching" | "results";
+type Stage = "intro" | "productSelect" | "quiz" | "quizReview" | "explorer" | "matching" | "results" | "admin";
 
 interface AchievementNotif {
   id: string;
@@ -25,6 +26,8 @@ interface AchievementNotif {
 function Game() {
   const [stage, setStage] = useState<Stage>("intro");
   const [playerName, setPlayerName] = useState("");
+  const [promoterCountry, setPromoterCountry] = useState("");
+  const [promoterStore, setPromoterStore] = useState("");
   const [initialCategory, setInitialCategory] = useState<ProductConfig["type"] | null>(null);
   const [selectedProduct, setSelectedProduct] = useState<ProductConfig | null>(null);
   const [quizScore, setQuizScore] = useState(0);
@@ -35,11 +38,17 @@ function Game() {
   const [quizAnswers, setQuizAnswers] = useState<QuizAnswerRecord[]>([]);
   const sessionStartRef = useRef<number>(Date.now());
 
-  const handleStart = useCallback((name: string, category?: ProductConfig["type"] | null) => {
+  const handleStart = useCallback((name: string, country: string, storeLocation: string, category?: ProductConfig["type"] | null) => {
     setPlayerName(name);
+    setPromoterCountry(country);
+    setPromoterStore(storeLocation);
     setInitialCategory(category ?? null);
     sessionStartRef.current = Date.now();
     setStage("productSelect");
+  }, []);
+
+  const handleAdmin = useCallback(() => {
+    setStage("admin");
   }, []);
 
   const handleProductSelect = useCallback((product: ProductConfig) => {
@@ -86,6 +95,8 @@ function Game() {
     if (!selectedProduct) return;
     const entry = buildScoreEntry(
       playerName,
+      promoterCountry,
+      promoterStore,
       quizScore,
       quizTotal,
       finalPoints,
@@ -94,7 +105,7 @@ function Game() {
       selectedProduct.name
     );
     saveScore(entry);
-  }, [playerName, quizScore, quizTotal, selectedProduct]);
+  }, [playerName, promoterCountry, promoterStore, quizScore, quizTotal, selectedProduct]);
 
   const handleRestart = useCallback(() => {
     setStage("productSelect");
@@ -127,7 +138,10 @@ function Game() {
 
       <AnimatePresence mode="wait">
         {stage === "intro" && (
-          <IntroPage key="intro" onStart={handleStart} />
+          <IntroPage key="intro" onStart={handleStart} onAdmin={handleAdmin} />
+        )}
+        {stage === "admin" && (
+          <AdminPage key="admin" onLogout={() => setStage("intro")} />
         )}
         {stage === "productSelect" && (
           <ProductSelectPage

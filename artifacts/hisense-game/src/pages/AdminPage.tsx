@@ -1,0 +1,284 @@
+import { useState, useMemo } from "react";
+import { motion } from "framer-motion";
+import { Download, Trash2, LogOut, Search, ChevronUp, ChevronDown } from "lucide-react";
+import { loadAllScores, downloadExcel, clearAllScores, type ScoreEntry } from "@/utils/scoreTracker";
+
+interface AdminPageProps {
+  onLogout: () => void;
+}
+
+type SortKey = keyof ScoreEntry;
+type SortDir = "asc" | "desc";
+
+const CERT_COLOR: Record<string, string> = {
+  Platinum: "text-cyan-300",
+  Gold: "text-yellow-400",
+  Silver: "text-slate-300",
+  Bronze: "text-amber-500",
+  Trainee: "text-muted-foreground",
+};
+
+function certColor(rank: string) {
+  for (const [k, v] of Object.entries(CERT_COLOR)) {
+    if (rank.includes(k)) return v;
+  }
+  return "text-muted-foreground";
+}
+
+export default function AdminPage({ onLogout }: AdminPageProps) {
+  const [scores, setScores] = useState<ScoreEntry[]>(() => loadAllScores());
+  const [search, setSearch] = useState("");
+  const [countryFilter, setCountryFilter] = useState("All");
+  const [productFilter, setProductFilter] = useState("All");
+  const [sortKey, setSortKey] = useState<SortKey>("totalPoints");
+  const [sortDir, setSortDir] = useState<SortDir>("desc");
+
+  const countries = useMemo(() => {
+    const set = new Set(scores.map(s => s.country || "Unknown"));
+    return ["All", ...Array.from(set).sort()];
+  }, [scores]);
+
+  const products = useMemo(() => {
+    const set = new Set(scores.map(s => s.productName || "Unknown"));
+    return ["All", ...Array.from(set).sort()];
+  }, [scores]);
+
+  const filtered = useMemo(() => {
+    let list = [...scores];
+    if (search.trim()) {
+      const q = search.toLowerCase();
+      list = list.filter(s =>
+        s.playerName.toLowerCase().includes(q) ||
+        (s.storeLocation || "").toLowerCase().includes(q) ||
+        (s.country || "").toLowerCase().includes(q)
+      );
+    }
+    if (countryFilter !== "All") list = list.filter(s => (s.country || "Unknown") === countryFilter);
+    if (productFilter !== "All") list = list.filter(s => (s.productName || "Unknown") === productFilter);
+    list.sort((a, b) => {
+      const av = a[sortKey] as string | number;
+      const bv = b[sortKey] as string | number;
+      if (typeof av === "number" && typeof bv === "number") {
+        return sortDir === "asc" ? av - bv : bv - av;
+      }
+      const as = String(av ?? "");
+      const bs = String(bv ?? "");
+      return sortDir === "asc" ? as.localeCompare(bs) : bs.localeCompare(as);
+    });
+    return list;
+  }, [scores, search, countryFilter, productFilter, sortKey, sortDir]);
+
+  const handleSort = (key: SortKey) => {
+    if (sortKey === key) {
+      setSortDir(d => d === "asc" ? "desc" : "asc");
+    } else {
+      setSortKey(key);
+      setSortDir("desc");
+    }
+  };
+
+  const handleClear = () => {
+    if (confirm("Delete ALL saved scores? This cannot be undone.")) {
+      clearAllScores();
+      setScores([]);
+    }
+  };
+
+  const handleDownload = () => {
+    downloadExcel(filtered.length < scores.length ? filtered : scores);
+  };
+
+  const SortIcon = ({ k }: { k: SortKey }) =>
+    sortKey === k
+      ? sortDir === "asc" ? <ChevronUp className="w-3 h-3 inline ml-0.5" /> : <ChevronDown className="w-3 h-3 inline ml-0.5" />
+      : null;
+
+  const stats = useMemo(() => ({
+    total: scores.length,
+    avg: scores.length ? Math.round(scores.reduce((a, s) => a + s.totalPoints, 0) / scores.length) : 0,
+    platinum: scores.filter(s => s.rank.includes("Platinum")).length,
+    gold: scores.filter(s => s.rank.includes("Gold")).length,
+    silver: scores.filter(s => s.rank.includes("Silver")).length,
+    bronze: scores.filter(s => s.rank.includes("Bronze")).length,
+  }), [scores]);
+
+  return (
+    <div className="min-h-screen grid-bg p-4 pb-10">
+      <div className="max-w-5xl mx-auto">
+
+        {/* Header */}
+        <motion.div
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="flex items-center justify-between mb-6 pt-2"
+        >
+          <div>
+            <div className="font-display text-2xl font-black text-white">Admin Portal</div>
+            <p className="text-xs text-muted-foreground mt-0.5">Hisense Promoter Training · Score Management</p>
+          </div>
+          <button
+            onClick={onLogout}
+            className="flex items-center gap-2 text-xs text-muted-foreground hover:text-white border border-border hover:border-white/30 px-3 py-2 rounded-xl transition-all"
+          >
+            <LogOut className="w-3.5 h-3.5" />
+            Log Out
+          </button>
+        </motion.div>
+
+        {/* Stats strip */}
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.05 }}
+          className="grid grid-cols-3 sm:grid-cols-6 gap-2 mb-5"
+        >
+          {[
+            { label: "Total", value: stats.total, color: "text-white" },
+            { label: "Avg Pts", value: stats.avg.toLocaleString(), color: "text-primary" },
+            { label: "💎 Plat.", value: stats.platinum, color: "text-cyan-300" },
+            { label: "🥇 Gold", value: stats.gold, color: "text-yellow-400" },
+            { label: "🥈 Silver", value: stats.silver, color: "text-slate-300" },
+            { label: "🥉 Bronze", value: stats.bronze, color: "text-amber-500" },
+          ].map(stat => (
+            <div key={stat.label} className="bg-card/60 border border-border rounded-xl p-3 text-center">
+              <div className={`font-display text-xl font-black ${stat.color}`}>{stat.value}</div>
+              <div className="text-xs text-muted-foreground">{stat.label}</div>
+            </div>
+          ))}
+        </motion.div>
+
+        {/* Filters + actions */}
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.1 }}
+          className="bg-card/60 border border-border rounded-2xl p-4 mb-4"
+        >
+          <div className="flex flex-wrap gap-3 items-end">
+            <div className="flex-1 min-w-[180px]">
+              <label className="text-xs text-muted-foreground font-bold uppercase tracking-wider block mb-1">Search</label>
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
+                <input
+                  type="text"
+                  value={search}
+                  onChange={e => setSearch(e.target.value)}
+                  placeholder="Name, store or country..."
+                  className="w-full bg-secondary/50 border border-border rounded-xl pl-8 pr-3 py-2 text-sm text-white placeholder:text-muted-foreground focus:outline-none focus:border-primary transition-all"
+                />
+              </div>
+            </div>
+            <div className="min-w-[140px]">
+              <label className="text-xs text-muted-foreground font-bold uppercase tracking-wider block mb-1">Country</label>
+              <select
+                value={countryFilter}
+                onChange={e => setCountryFilter(e.target.value)}
+                className="w-full bg-secondary/50 border border-border rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-primary transition-all"
+              >
+                {countries.map(c => <option key={c} value={c}>{c}</option>)}
+              </select>
+            </div>
+            <div className="min-w-[160px]">
+              <label className="text-xs text-muted-foreground font-bold uppercase tracking-wider block mb-1">Product</label>
+              <select
+                value={productFilter}
+                onChange={e => setProductFilter(e.target.value)}
+                className="w-full bg-secondary/50 border border-border rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-primary transition-all"
+              >
+                {products.map(p => <option key={p} value={p}>{p}</option>)}
+              </select>
+            </div>
+            <button
+              onClick={handleDownload}
+              disabled={filtered.length === 0}
+              className="flex items-center gap-2 bg-green-600 hover:bg-green-500 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold px-4 py-2 rounded-xl text-sm transition-all active:scale-95"
+            >
+              <Download className="w-4 h-4" />
+              Export Excel ({filtered.length})
+            </button>
+            {scores.length > 0 && (
+              <button
+                onClick={handleClear}
+                className="flex items-center gap-2 text-muted-foreground hover:text-red-400 border border-border hover:border-red-500/40 px-3 py-2 rounded-xl text-sm transition-all"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                Clear All
+              </button>
+            )}
+          </div>
+        </motion.div>
+
+        {/* Score table */}
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.15 }}
+          className="bg-card/60 border border-border rounded-2xl overflow-hidden"
+        >
+          {filtered.length === 0 ? (
+            <div className="p-12 text-center">
+              <div className="text-4xl mb-3">📋</div>
+              <p className="text-muted-foreground text-sm">
+                {scores.length === 0 ? "No scores saved yet. Complete a training session to see results here." : "No scores match your filters."}
+              </p>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-border bg-secondary/30">
+                    {(
+                      [
+                        { key: "playerName", label: "Name" },
+                        { key: "country", label: "Country" },
+                        { key: "storeLocation", label: "Store / Location" },
+                        { key: "productName", label: "Product" },
+                        { key: "date", label: "Date" },
+                        { key: "quizAccuracy", label: "Accuracy" },
+                        { key: "totalPoints", label: "Points" },
+                        { key: "rank", label: "Certification" },
+                        { key: "sessionMinutes", label: "Mins" },
+                      ] as { key: SortKey; label: string }[]
+                    ).map(col => (
+                      <th
+                        key={col.key}
+                        onClick={() => handleSort(col.key)}
+                        className="text-left px-3 py-3 text-xs font-bold text-muted-foreground uppercase tracking-wider cursor-pointer hover:text-white transition-colors select-none whitespace-nowrap"
+                      >
+                        {col.label}<SortIcon k={col.key} />
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {filtered.map((s, i) => (
+                    <tr
+                      key={s.id}
+                      className={`border-b border-border/50 hover:bg-white/3 transition-colors ${i % 2 === 0 ? "" : "bg-white/[0.02]"}`}
+                    >
+                      <td className="px-3 py-2.5 font-bold text-white whitespace-nowrap">{s.playerName}</td>
+                      <td className="px-3 py-2.5 text-muted-foreground whitespace-nowrap">{s.country || "—"}</td>
+                      <td className="px-3 py-2.5 text-muted-foreground whitespace-nowrap">{s.storeLocation || "—"}</td>
+                      <td className="px-3 py-2.5 text-muted-foreground whitespace-nowrap">{s.productName || "—"}</td>
+                      <td className="px-3 py-2.5 text-muted-foreground whitespace-nowrap">{s.date}</td>
+                      <td className="px-3 py-2.5 text-white font-bold whitespace-nowrap">{s.quizAccuracy}</td>
+                      <td className="px-3 py-2.5 text-primary font-display font-black whitespace-nowrap">{s.totalPoints.toLocaleString()}</td>
+                      <td className={`px-3 py-2.5 font-bold whitespace-nowrap ${certColor(s.rank)}`}>{s.rank}</td>
+                      <td className="px-3 py-2.5 text-muted-foreground whitespace-nowrap">{s.sessionMinutes}m</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </motion.div>
+
+        {filtered.length > 0 && (
+          <p className="text-center text-xs text-muted-foreground mt-3">
+            Showing {filtered.length} of {scores.length} sessions · Sorted by {sortKey} {sortDir}
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
