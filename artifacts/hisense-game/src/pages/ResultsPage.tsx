@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { motion } from "framer-motion";
-import { RefreshCw, Share2, Award, BookOpen } from "lucide-react";
+import { RefreshCw, Share2, Award, BookOpen, Download, Users, Trash2 } from "lucide-react";
 import { StarRating } from "@/components/StarRating";
 import { ACHIEVEMENTS, PRODUCT_SPEC } from "@/data/gameData";
+import { loadAllScores, downloadExcel, clearAllScores, type ScoreEntry } from "@/utils/scoreTracker";
 
 interface ResultsPageProps {
   playerName: string;
@@ -10,6 +11,7 @@ interface ResultsPageProps {
   quizTotal: number;
   totalPoints: number;
   achievements: string[];
+  onSaveScore: (finalPoints: number, finalAchievements: string[]) => void;
   onRestart: () => void;
 }
 
@@ -36,12 +38,47 @@ const KEY_SELLING_TIPS = [
   { icon: "🛡️", feature: "Anti-Bacterial Guard", tip: "Pair with UV Ice & Water for hygiene-focused customers. Together they make the strongest health case for the PureView." },
 ];
 
-export default function ResultsPage({ playerName, quizScore, quizTotal, totalPoints, achievements, onRestart }: ResultsPageProps) {
+function RankIcon({ rank }: { rank: string }) {
+  const colors: Record<string, string> = {
+    "PureView Legend": "text-yellow-400",
+    "PureView Expert": "text-cyan-400",
+    "PureView Specialist": "text-purple-400",
+    "PureView Trainee": "text-blue-400",
+    "Rookie Promoter": "text-gray-400",
+  };
+  return <span className={`text-xs font-bold ${colors[rank] ?? "text-gray-400"}`}>{rank}</span>;
+}
+
+export default function ResultsPage({
+  playerName,
+  quizScore,
+  quizTotal,
+  totalPoints,
+  achievements,
+  onSaveScore,
+  onRestart,
+}: ResultsPageProps) {
   const [animatedPoints, setAnimatedPoints] = useState(0);
+  const [allScores, setAllScores] = useState<ScoreEntry[]>([]);
+  const [showLeaderboard, setShowLeaderboard] = useState(false);
+  const [scoreSaved, setScoreSaved] = useState(false);
+  const savedRef = useRef(false);
+
   const percentage = Math.round((quizScore / quizTotal) * 100);
   const rank = getRank(totalPoints);
   const earnedAchievements = ACHIEVEMENTS.filter(a => achievements.includes(a.id));
 
+  // Save score once on mount
+  useEffect(() => {
+    if (!savedRef.current) {
+      savedRef.current = true;
+      onSaveScore(totalPoints, achievements);
+      setScoreSaved(true);
+      setAllScores(loadAllScores());
+    }
+  }, []); // eslint-disable-line
+
+  // Animate points counter
   useEffect(() => {
     let current = 0;
     const step = totalPoints / 60;
@@ -57,9 +94,24 @@ export default function ResultsPage({ playerName, quizScore, quizTotal, totalPoi
     return () => clearInterval(timer);
   }, [totalPoints]);
 
+  const handleDownloadExcel = () => {
+    const scores = loadAllScores();
+    downloadExcel(scores);
+  };
+
+  const handleClearScores = () => {
+    if (confirm("Clear all saved scores? This cannot be undone.")) {
+      clearAllScores();
+      setAllScores([]);
+    }
+  };
+
+  const sortedScores = [...allScores].sort((a, b) => b.totalPoints - a.totalPoints);
+
   return (
     <div className="min-h-screen grid-bg p-4 pb-10">
       <div className="max-w-2xl mx-auto">
+
         {/* Hero */}
         <motion.div
           initial={{ opacity: 0, scale: 0.8 }}
@@ -73,6 +125,9 @@ export default function ResultsPage({ playerName, quizScore, quizTotal, totalPoi
           </div>
           <h1 className="font-display text-3xl font-black text-white mb-1">Well Done, {playerName}!</h1>
           <p className={`font-display text-xl font-bold ${rank.color}`}>{rank.label}</p>
+          {scoreSaved && (
+            <p className="text-xs text-muted-foreground mt-1">Score saved to leaderboard</p>
+          )}
         </motion.div>
 
         {/* Score card */}
@@ -86,9 +141,7 @@ export default function ResultsPage({ playerName, quizScore, quizTotal, totalPoi
             {animatedPoints.toLocaleString()}
           </div>
           <div className="text-muted-foreground uppercase tracking-widest text-xs mb-4">Total Points</div>
-
           <StarRating score={totalPoints} total={3000} />
-
           <div className="mt-5 grid grid-cols-3 gap-3">
             <div className="bg-secondary/50 rounded-xl p-3">
               <div className="font-display text-2xl font-black text-white">{quizScore}/{quizTotal}</div>
@@ -144,18 +197,94 @@ export default function ResultsPage({ playerName, quizScore, quizTotal, totalPoi
           <p className="text-sm text-white/90 leading-relaxed">{rank.msg}</p>
           <div className="mt-3 text-xs text-muted-foreground">
             Model: <span className="text-primary font-bold">{PRODUCT_SPEC.model}</span> ·
-            Total Capacity: <span className="text-primary font-bold">{PRODUCT_SPEC.totalCapacity}</span> ·
+            Total: <span className="text-primary font-bold">{PRODUCT_SPEC.totalCapacity}</span> ·
             Fridge: <span className="text-white">{PRODUCT_SPEC.fridgeCapacity}</span> ·
             Freezer: <span className="text-white">{PRODUCT_SPEC.freezerCapacity}</span> ·
-            My Fresh Choice: <span className="text-white">{PRODUCT_SPEC.freshChoiceCapacity}</span>
+            My Fresh: <span className="text-white">{PRODUCT_SPEC.freshChoiceCapacity}</span>
           </div>
+        </motion.div>
+
+        {/* Excel download + Leaderboard */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.5 }}
+          className="bg-card/60 border border-primary/20 rounded-2xl p-5 mb-4"
+        >
+          <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center gap-2">
+              <Users className="w-4 h-4 text-primary" />
+              <h3 className="font-bold text-white text-sm">Promoter Leaderboard</h3>
+              {allScores.length > 0 && (
+                <span className="text-xs bg-primary/20 text-primary px-2 py-0.5 rounded-full font-bold">
+                  {allScores.length}
+                </span>
+              )}
+            </div>
+            <button
+              onClick={() => setShowLeaderboard(v => !v)}
+              className="text-xs text-primary hover:text-cyan-300 transition-colors"
+            >
+              {showLeaderboard ? "Hide" : "View All"}
+            </button>
+          </div>
+
+          {/* Compact top-3 always visible */}
+          {sortedScores.length > 0 ? (
+            <div className="space-y-1.5 mb-4">
+              {(showLeaderboard ? sortedScores : sortedScores.slice(0, 3)).map((s, i) => (
+                <div
+                  key={s.id}
+                  className={`flex items-center gap-3 px-3 py-2 rounded-xl text-sm ${
+                    s.playerName === playerName && s.totalPoints === totalPoints
+                      ? "bg-primary/10 border border-primary/30"
+                      : "bg-secondary/40"
+                  }`}
+                >
+                  <span className={`font-display font-black w-5 text-center shrink-0 ${
+                    i === 0 ? "text-yellow-400" : i === 1 ? "text-slate-300" : i === 2 ? "text-amber-600" : "text-muted-foreground"
+                  }`}>{i + 1}</span>
+                  <span className="font-bold text-white flex-1 truncate">{s.playerName}</span>
+                  <span className="font-display text-primary font-black text-sm shrink-0">{s.totalPoints.toLocaleString()} pts</span>
+                  <RankIcon rank={s.rank} />
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-xs text-muted-foreground mb-4">No scores saved yet.</p>
+          )}
+
+          {/* Download & clear actions */}
+          <div className="flex gap-2">
+            <button
+              data-testid="button-download-excel"
+              onClick={handleDownloadExcel}
+              disabled={allScores.length === 0}
+              className="flex-1 bg-green-600 hover:bg-green-500 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold py-3 rounded-xl flex items-center justify-center gap-2 transition-all active:scale-95"
+            >
+              <Download className="w-4 h-4" />
+              Download Excel Report
+            </button>
+            {allScores.length > 0 && (
+              <button
+                onClick={handleClearScores}
+                className="bg-secondary border border-border hover:border-red-500/50 text-muted-foreground hover:text-red-400 font-bold py-3 px-4 rounded-xl flex items-center justify-center transition-all"
+                title="Clear all scores"
+              >
+                <Trash2 className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+          <p className="text-center text-muted-foreground text-xs mt-2">
+            Includes 2 sheets: all scores + summary statistics
+          </p>
         </motion.div>
 
         {/* Key selling tips */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.55 }}
+          transition={{ delay: 0.6 }}
           className="bg-card/60 border border-border rounded-2xl p-5 mb-5"
         >
           <div className="flex items-center gap-2 mb-3">
@@ -188,7 +317,7 @@ export default function ResultsPage({ playerName, quizScore, quizTotal, totalPoi
           <button
             data-testid="button-share-score"
             onClick={() => {
-              const text = `I scored ${totalPoints.toLocaleString()} points as a "${rank.label}" in the Hisense PureView Promoter Training! Model: ${PRODUCT_SPEC.model} | ${PRODUCT_SPEC.totalCapacity} Total Capacity`;
+              const text = `I scored ${totalPoints.toLocaleString()} points as a "${rank.label}" in the Hisense PureView Promoter Training! Model: ${PRODUCT_SPEC.model} | ${PRODUCT_SPEC.totalCapacity} Total`;
               if (navigator.share) {
                 navigator.share({ title: "Hisense PureView Training", text });
               } else {

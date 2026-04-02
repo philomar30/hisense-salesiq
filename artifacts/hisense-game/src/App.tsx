@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useRef } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AnimatePresence } from "framer-motion";
 import IntroPage from "@/pages/IntroPage";
@@ -7,6 +7,7 @@ import ExplorerPage from "@/pages/ExplorerPage";
 import MatchingPage from "@/pages/MatchingPage";
 import ResultsPage from "@/pages/ResultsPage";
 import { AchievementToast } from "@/components/AchievementToast";
+import { saveScore, buildScoreEntry } from "@/utils/scoreTracker";
 
 const queryClient = new QueryClient();
 
@@ -26,9 +27,11 @@ function Game() {
   const [totalPoints, setTotalPoints] = useState(0);
   const [achievements, setAchievements] = useState<string[]>([]);
   const [notification, setNotification] = useState<AchievementNotif | null>(null);
+  const sessionStartRef = useRef<number>(Date.now());
 
   const handleStart = useCallback((name: string) => {
     setPlayerName(name);
+    sessionStartRef.current = Date.now();
     setStage("quiz");
   }, []);
 
@@ -53,9 +56,26 @@ function Game() {
   }, []);
 
   const handleMatchingComplete = useCallback((_score: number, points: number) => {
-    setTotalPoints(prev => prev + points);
+    setTotalPoints(prev => {
+      const finalPoints = prev + points;
+      // Save score after matching completes (we'll save again in results with final state)
+      return finalPoints;
+    });
     setStage("results");
   }, []);
+
+  // Called from ResultsPage once totalPoints is final
+  const handleSaveScore = useCallback((finalPoints: number, finalAchievements: string[]) => {
+    const entry = buildScoreEntry(
+      playerName,
+      quizScore,
+      quizTotal,
+      finalPoints,
+      finalAchievements,
+      sessionStartRef.current
+    );
+    saveScore(entry);
+  }, [playerName, quizScore, quizTotal]);
 
   const handleRestart = useCallback(() => {
     setStage("intro");
@@ -112,6 +132,7 @@ function Game() {
             quizTotal={quizTotal}
             totalPoints={totalPoints}
             achievements={achievements}
+            onSaveScore={handleSaveScore}
             onRestart={handleRestart}
           />
         )}
