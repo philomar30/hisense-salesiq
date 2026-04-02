@@ -1,7 +1,7 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { CheckCircle, XCircle, Clock, Zap, ArrowRight } from "lucide-react";
-import { QUIZ_QUESTIONS } from "@/data/gameData";
+import { QUIZ_QUESTIONS, CATEGORIES } from "@/data/gameData";
 import { ProgressBar } from "@/components/ProgressBar";
 
 interface QuizPageProps {
@@ -10,10 +10,14 @@ interface QuizPageProps {
   onAchievement: (id: string, name: string, icon: string) => void;
 }
 
-const QUESTION_TIME = 20;
+const QUESTION_TIME = 22;
 
 export default function QuizPage({ playerName, onComplete, onAchievement }: QuizPageProps) {
-  const questions = QUIZ_QUESTIONS;
+  // Shuffle and pick 12 questions from the 18 available
+  const questions = useMemo(() => {
+    return [...QUIZ_QUESTIONS].sort(() => Math.random() - 0.5).slice(0, 12);
+  }, []);
+
   const [currentQ, setCurrentQ] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
   const [answered, setAnswered] = useState(false);
@@ -23,8 +27,11 @@ export default function QuizPage({ playerName, onComplete, onAchievement }: Quiz
   const [totalPoints, setTotalPoints] = useState(0);
   const [showExplanation, setShowExplanation] = useState(false);
   const [achievements, setAchievements] = useState<string[]>([]);
+  const [lastPointsEarned, setLastPointsEarned] = useState<number | null>(null);
 
   const question = questions[currentQ];
+
+  const categoryColor = CATEGORIES.find(c => c.id === question?.category)?.color ?? "text-primary";
 
   const handleAnswer = useCallback((idx: number) => {
     if (answered) return;
@@ -33,10 +40,11 @@ export default function QuizPage({ playerName, onComplete, onAchievement }: Quiz
     setShowExplanation(true);
 
     const isCorrect = idx === question.correctIndex;
-    const timeBonus = Math.floor(timeLeft * 5);
-    const basePoints = isCorrect ? question.points : 0;
+    const timeBonus = isCorrect ? Math.floor(timeLeft * 4) : 0;
     const streakBonus = isCorrect && streak >= 2 ? 50 : 0;
-    const earned = basePoints + timeBonus + streakBonus;
+    const earned = isCorrect ? question.points + timeBonus + streakBonus : 0;
+
+    setLastPointsEarned(earned);
 
     if (isCorrect) {
       const newStreak = streak + 1;
@@ -52,7 +60,7 @@ export default function QuizPage({ playerName, onComplete, onAchievement }: Quiz
         setAchievements(a => [...a, "hot_streak"]);
         onAchievement("hot_streak", "Hot Streak!", "🔥");
       }
-      if (timeLeft >= 15 && !achievements.includes("quick_draw")) {
+      if (timeLeft >= 17 && !achievements.includes("quick_draw")) {
         setAchievements(a => [...a, "quick_draw"]);
         onAchievement("quick_draw", "Quick Draw!", "⚡");
       }
@@ -76,89 +84,106 @@ export default function QuizPage({ playerName, onComplete, onAchievement }: Quiz
     setAnswered(false);
     setSelectedAnswer(null);
     setShowExplanation(false);
+    setLastPointsEarned(null);
   }, [currentQ]);
 
   const handleNext = () => {
     if (currentQ + 1 >= questions.length) {
       const finalScore = score + (selectedAnswer === question.correctIndex ? 1 : 0);
-      const finalPoints = totalPoints;
       if (finalScore / questions.length >= 0.8) {
         onAchievement("expert", "Hisense Expert", "🏆");
       }
-      onComplete(finalScore, questions.length, finalPoints);
+      onComplete(finalScore, questions.length, totalPoints);
     } else {
       setCurrentQ(q => q + 1);
     }
   };
 
-  const timerColor = timeLeft > 10 ? "text-primary" : timeLeft > 5 ? "text-yellow-400" : "text-red-400";
-  const timerBg = timeLeft > 10 ? "bg-primary/20" : timeLeft > 5 ? "bg-yellow-400/20" : "bg-red-400/20";
+  const timerPct = (timeLeft / QUESTION_TIME) * 100;
+  const timerColor = timeLeft > 12 ? "text-primary" : timeLeft > 6 ? "text-yellow-400" : "text-red-400";
+  const timerRingColor = timeLeft > 12 ? "stroke-primary" : timeLeft > 6 ? "stroke-yellow-400" : "stroke-red-400";
 
   return (
     <div className="min-h-screen grid-bg p-4 flex flex-col">
-      {/* Header */}
+      {/* Header bar */}
       <div className="max-w-2xl mx-auto w-full">
-        <div className="flex items-center justify-between mb-6">
+        <div className="flex items-center justify-between mb-4">
           <div>
-            <div className="text-muted-foreground text-sm">Player</div>
-            <div className="font-bold text-white text-lg">{playerName}</div>
+            <div className="text-muted-foreground text-xs">Player</div>
+            <div className="font-bold text-white">{playerName}</div>
           </div>
           <div className="text-center">
-            <div className="font-display text-2xl font-black text-primary glow-text">{totalPoints}</div>
+            <div className="font-display text-2xl font-black text-primary glow-text">{totalPoints.toLocaleString()}</div>
             <div className="text-xs text-muted-foreground uppercase tracking-wider">Points</div>
           </div>
           <div className="text-right">
-            <div className="text-muted-foreground text-sm">Score</div>
-            <div className="font-bold text-white text-lg">{score}/{currentQ + (answered ? 1 : 0)}</div>
+            <div className="text-muted-foreground text-xs">Score</div>
+            <div className="font-bold text-white">{score}/{currentQ + (answered ? 1 : 0)}</div>
           </div>
         </div>
 
-        <ProgressBar current={currentQ} total={questions.length} label={`Question ${currentQ + 1} of ${questions.length}`} />
+        <ProgressBar current={currentQ + (answered ? 1 : 0)} total={questions.length} label={`Question ${currentQ + 1} of ${questions.length}`} />
 
         {streak >= 2 && (
-          <div className="mt-2 flex items-center gap-1 justify-end">
-            <Zap className="w-4 h-4 text-yellow-400" />
-            <span className="text-yellow-400 text-sm font-bold">{streak} Streak!</span>
+          <div className="mt-1 flex items-center gap-1 justify-end">
+            <Zap className="w-3 h-3 text-yellow-400" />
+            <span className="text-yellow-400 text-xs font-bold">{streak} Streak! +50pts bonus</span>
           </div>
         )}
       </div>
 
-      {/* Question card */}
-      <div className="flex-1 flex items-center justify-center py-6">
+      {/* Question area */}
+      <div className="flex-1 flex items-center justify-center py-4">
         <AnimatePresence mode="wait">
           <motion.div
             key={currentQ}
-            initial={{ opacity: 0, x: 50 }}
+            initial={{ opacity: 0, x: 40 }}
             animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -50 }}
-            transition={{ duration: 0.3 }}
+            exit={{ opacity: 0, x: -40 }}
+            transition={{ duration: 0.25 }}
             className="w-full max-w-2xl"
           >
-            {/* Category badge + timer */}
-            <div className="flex items-center justify-between mb-4">
-              <div className="bg-primary/10 border border-primary/30 rounded-full px-3 py-1 text-primary text-xs font-bold uppercase tracking-wider">
-                {question.category}
+            {/* Category + Timer row */}
+            <div className="flex items-center justify-between mb-3">
+              <div className={`flex items-center gap-1.5 bg-white/5 border border-white/10 rounded-full px-3 py-1 text-xs font-bold ${categoryColor}`}>
+                <span>{CATEGORIES.find(c => c.id === question?.category)?.icon}</span>
+                {question?.category}
               </div>
-              <div className={`flex items-center gap-2 ${timerBg} rounded-full px-3 py-1`}>
-                <Clock className={`w-4 h-4 ${timerColor}`} />
-                <span className={`font-display font-bold ${timerColor}`}>{timeLeft}s</span>
+
+              {/* Timer ring */}
+              <div className="relative w-12 h-12 flex items-center justify-center">
+                <svg className="absolute inset-0 -rotate-90" viewBox="0 0 36 36">
+                  <circle cx="18" cy="18" r="15" fill="none" strokeWidth="3" className="stroke-secondary" />
+                  <circle
+                    cx="18" cy="18" r="15" fill="none" strokeWidth="3"
+                    className={`${timerRingColor} transition-all duration-1000`}
+                    strokeDasharray={`${timerPct * 0.942} 94.2`}
+                    strokeLinecap="round"
+                  />
+                </svg>
+                <span className={`font-display font-black text-sm ${timerColor}`}>{timeLeft}</span>
               </div>
             </div>
 
             {/* Question */}
-            <div className="bg-card/80 border border-border rounded-2xl p-6 mb-4 backdrop-blur-sm">
-              <h2 className="text-xl font-bold text-white leading-relaxed">{question.question}</h2>
-              <div className="mt-2 text-xs text-primary font-semibold">+{question.points} pts base reward</div>
+            <div className="bg-card/80 border border-border rounded-2xl p-5 mb-4 backdrop-blur-sm">
+              <h2 className="text-lg font-bold text-white leading-snug">{question?.question}</h2>
+              <div className="mt-2 text-xs text-muted-foreground">
+                Base reward: <span className="text-primary font-bold">+{question?.points}pts</span>
+                {timeLeft > 0 && !answered && (
+                  <span className="ml-2">+ up to <span className="text-cyan-400 font-bold">{QUESTION_TIME * 4}pts</span> time bonus</span>
+                )}
+              </div>
             </div>
 
-            {/* Options */}
-            <div className="grid gap-3">
-              {question.options.map((opt, idx) => {
+            {/* Answer options */}
+            <div className="grid gap-2.5">
+              {question?.options.map((opt, idx) => {
                 let cls = "option-btn bg-card/60 border border-border text-white hover:border-primary/50";
                 if (answered) {
                   if (idx === question.correctIndex) cls = "correct-answer border-2";
-                  else if (idx === selectedAnswer && idx !== question.correctIndex) cls = "wrong-answer border-2";
-                  else cls = "bg-card/30 border border-border/30 text-muted-foreground";
+                  else if (idx === selectedAnswer) cls = "wrong-answer border-2";
+                  else cls = "bg-card/20 border border-border/30 text-muted-foreground";
                 }
                 return (
                   <button
@@ -166,18 +191,18 @@ export default function QuizPage({ playerName, onComplete, onAchievement }: Quiz
                     data-testid={`option-${idx}`}
                     onClick={() => handleAnswer(idx)}
                     disabled={answered}
-                    className={`${cls} rounded-xl p-4 text-left flex items-center gap-3 transition-all w-full backdrop-blur-sm`}
+                    className={`${cls} rounded-xl p-3.5 text-left flex items-center gap-3 transition-all w-full backdrop-blur-sm`}
                   >
-                    <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm shrink-0 ${
+                    <div className={`w-7 h-7 rounded-full flex items-center justify-center font-bold text-xs shrink-0 ${
                       answered && idx === question.correctIndex ? "bg-green-500 text-white" :
                       answered && idx === selectedAnswer ? "bg-red-500 text-white" :
                       "bg-secondary text-muted-foreground"
                     }`}>
-                      {answered && idx === question.correctIndex ? <CheckCircle className="w-5 h-5" /> :
-                       answered && idx === selectedAnswer ? <XCircle className="w-5 h-5" /> :
+                      {answered && idx === question.correctIndex ? <CheckCircle className="w-4 h-4" /> :
+                       answered && idx === selectedAnswer ? <XCircle className="w-4 h-4" /> :
                        String.fromCharCode(65 + idx)}
                     </div>
-                    <span className="font-medium">{opt}</span>
+                    <span className="font-medium text-sm">{opt}</span>
                   </button>
                 );
               })}
@@ -190,31 +215,38 @@ export default function QuizPage({ playerName, onComplete, onAchievement }: Quiz
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   className={`mt-4 rounded-xl p-4 border ${
-                    selectedAnswer === question.correctIndex
+                    selectedAnswer === question?.correctIndex
                       ? "bg-green-500/10 border-green-500/30"
                       : "bg-red-500/10 border-red-500/30"
                   }`}
                 >
                   <div className="flex items-start gap-3">
-                    {selectedAnswer === question.correctIndex ? (
+                    {selectedAnswer === question?.correctIndex ? (
                       <CheckCircle className="w-5 h-5 text-green-400 shrink-0 mt-0.5" />
                     ) : (
                       <XCircle className="w-5 h-5 text-red-400 shrink-0 mt-0.5" />
                     )}
-                    <div>
-                      <div className={`font-bold mb-1 ${selectedAnswer === question.correctIndex ? "text-green-400" : "text-red-400"}`}>
-                        {selectedAnswer === question.correctIndex ? "Correct!" : "Not quite..."}
+                    <div className="flex-1">
+                      <div className="flex items-center gap-3 mb-1">
+                        <span className={`font-bold text-sm ${selectedAnswer === question?.correctIndex ? "text-green-400" : "text-red-400"}`}>
+                          {selectedAnswer === question?.correctIndex ? "Correct!" : selectedAnswer === -1 ? "Time's up!" : "Not quite..."}
+                        </span>
+                        {lastPointsEarned !== null && lastPointsEarned > 0 && (
+                          <span className="text-xs bg-primary/20 text-primary rounded-full px-2 py-0.5 font-bold">
+                            +{lastPointsEarned}pts
+                          </span>
+                        )}
                       </div>
-                      <p className="text-sm text-muted-foreground">{question.explanation}</p>
+                      <p className="text-xs text-muted-foreground leading-relaxed">{question?.explanation}</p>
                     </div>
                   </div>
 
                   <button
                     data-testid="button-next-question"
                     onClick={handleNext}
-                    className="mt-4 w-full bg-gradient-to-r from-primary to-cyan-400 text-black font-bold py-3 rounded-xl flex items-center justify-center gap-2 hover:opacity-90 transition-all"
+                    className="mt-3 w-full bg-gradient-to-r from-primary to-cyan-400 text-black font-bold py-3 rounded-xl flex items-center justify-center gap-2 hover:opacity-90 transition-all text-sm"
                   >
-                    {currentQ + 1 >= questions.length ? "See Results" : "Next Question"}
+                    {currentQ + 1 >= questions.length ? "See Final Results" : "Next Question"}
                     <ArrowRight className="w-4 h-4" />
                   </button>
                 </motion.div>

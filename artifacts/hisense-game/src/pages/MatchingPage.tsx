@@ -18,6 +18,8 @@ interface Card {
   selected: boolean;
 }
 
+const PAIRS_TO_USE = 8;
+
 export default function MatchingPage({ playerName, onComplete, onAchievement }: MatchingPageProps) {
   const [cards, setCards] = useState<Card[]>([]);
   const [selected, setSelected] = useState<Card[]>([]);
@@ -28,10 +30,11 @@ export default function MatchingPage({ playerName, onComplete, onAchievement }: 
   const [timeElapsed, setTimeElapsed] = useState(0);
   const [completed, setCompleted] = useState(false);
   const [flashCards, setFlashCards] = useState<string[]>([]);
+  const [isLocked, setIsLocked] = useState(false);
 
   useEffect(() => {
-    const pairs = MATCH_PAIRS.slice(0, 6);
-    const featureCards: Card[] = pairs.map(p => ({
+    const shuffled = [...MATCH_PAIRS].sort(() => Math.random() - 0.5).slice(0, PAIRS_TO_USE);
+    const featureCards: Card[] = shuffled.map(p => ({
       id: `f-${p.id}`,
       text: p.feature,
       type: "feature",
@@ -39,7 +42,7 @@ export default function MatchingPage({ playerName, onComplete, onAchievement }: 
       matched: false,
       selected: false,
     }));
-    const benefitCards: Card[] = pairs.map(p => ({
+    const benefitCards: Card[] = shuffled.map(p => ({
       id: `b-${p.id}`,
       text: p.benefit,
       type: "benefit",
@@ -47,9 +50,7 @@ export default function MatchingPage({ playerName, onComplete, onAchievement }: 
       matched: false,
       selected: false,
     }));
-
-    const allCards = [...featureCards, ...benefitCards].sort(() => Math.random() - 0.5);
-    setCards(allCards);
+    setCards([...featureCards, ...benefitCards]);
   }, []);
 
   useEffect(() => {
@@ -61,7 +62,7 @@ export default function MatchingPage({ playerName, onComplete, onAchievement }: 
   }, [startTime, completed]);
 
   const handleCardClick = (card: Card) => {
-    if (card.matched || card.selected) return;
+    if (card.matched || card.selected || isLocked) return;
     if (selected.length >= 2) return;
 
     const newSelected = [...selected, card];
@@ -69,43 +70,37 @@ export default function MatchingPage({ playerName, onComplete, onAchievement }: 
     setSelected(newSelected);
 
     if (newSelected.length === 2) {
+      setIsLocked(true);
       const [first, second] = newSelected;
       if (first.pairId === second.pairId && first.type !== second.type) {
-        // Match!
+        setFlashCards([first.id, second.id]);
         setTimeout(() => {
-          setFlashCards([first.id, second.id]);
-          setTimeout(() => {
-            setCards(prev => prev.map(c =>
-              c.id === first.id || c.id === second.id
-                ? { ...c, matched: true, selected: false }
-                : c
-            ));
-            setSelected([]);
-            setFlashCards([]);
-            const newMatches = matches + 1;
-            setMatches(newMatches);
+          setCards(prev => prev.map(c =>
+            c.id === first.id || c.id === second.id
+              ? { ...c, matched: true, selected: false }
+              : c
+          ));
+          setSelected([]);
+          setFlashCards([]);
+          setIsLocked(false);
+          const newMatches = matches + 1;
+          setMatches(newMatches);
 
-            if (newMatches >= 6) {
-              setCompleted(true);
-              const timeTaken = Math.floor((Date.now() - startTime) / 1000);
-              const basePoints = 600;
-              const timeBonus = Math.max(0, 300 - timeTaken * 2);
-              const errorPenalty = errors * 20;
-              const finalPoints = Math.max(basePoints - errorPenalty + timeBonus, 100);
-
-              if (errors === 0) {
-                onAchievement("perfect", "Perfect Match!", "⭐");
-              }
-              onAchievement("master", "PureView Master", "👑");
-
-              setTimeout(() => {
-                onComplete(6 - errors, finalPoints);
-              }, 2000);
+          if (newMatches >= PAIRS_TO_USE) {
+            setCompleted(true);
+            const timeTaken = Math.floor((Date.now() - startTime) / 1000);
+            const basePoints = PAIRS_TO_USE * 100;
+            const timeBonus = Math.max(0, 400 - timeTaken * 2);
+            const errorPenalty = errors * 25;
+            const finalPoints = Math.max(basePoints - errorPenalty + timeBonus, 100);
+            if (errors === 0) {
+              onAchievement("perfect", "Perfect Match!", "⭐");
             }
-          }, 400);
-        }, 300);
+            onAchievement("master", "PureView Master", "👑");
+            setTimeout(() => onComplete(PAIRS_TO_USE - errors, finalPoints), 2000);
+          }
+        }, 500);
       } else {
-        // No match
         setErrors(e => e + 1);
         setShakeCards([first.id, second.id]);
         setTimeout(() => {
@@ -116,22 +111,22 @@ export default function MatchingPage({ playerName, onComplete, onAchievement }: 
           ));
           setSelected([]);
           setShakeCards([]);
-        }, 700);
+          setIsLocked(false);
+        }, 800);
       }
     }
   };
 
   const formatTime = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
+  const featureCards = cards.filter(c => c.type === "feature");
+  const benefitCards = cards.filter(c => c.type === "benefit");
+
   return (
     <div className="min-h-screen grid-bg p-4 pb-8">
       <div className="max-w-3xl mx-auto">
         {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-6"
-        >
+        <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="mb-5">
           <div className="flex items-center justify-between">
             <div>
               <div className="inline-flex items-center gap-2 bg-purple-400/10 border border-purple-400/30 rounded-full px-3 py-1 mb-2">
@@ -146,19 +141,17 @@ export default function MatchingPage({ playerName, onComplete, onAchievement }: 
                 <span className="font-display font-bold text-purple-400">{formatTime(timeElapsed)}</span>
               </div>
               <div className="text-xs text-muted-foreground">
-                {matches}/6 matched • {errors} errors
+                {matches}/{PAIRS_TO_USE} matched · {errors} error{errors !== 1 ? "s" : ""}
               </div>
             </div>
           </div>
 
-          {/* Match progress */}
-          <div className="mt-4 flex gap-2">
-            {Array.from({ length: 6 }).map((_, i) => (
+          {/* Match progress dots */}
+          <div className="mt-3 flex gap-1.5">
+            {Array.from({ length: PAIRS_TO_USE }).map((_, i) => (
               <div
                 key={i}
-                className={`flex-1 h-2 rounded-full transition-all duration-500 ${
-                  i < matches ? "bg-green-500" : "bg-secondary"
-                }`}
+                className={`flex-1 h-2 rounded-full transition-all duration-500 ${i < matches ? "bg-green-500" : "bg-secondary"}`}
               />
             ))}
           </div>
@@ -167,94 +160,102 @@ export default function MatchingPage({ playerName, onComplete, onAchievement }: 
         {/* Column headers */}
         <div className="grid grid-cols-2 gap-4 mb-3">
           <div className="text-center">
-            <span className="text-xs font-bold text-primary uppercase tracking-wider bg-primary/10 border border-primary/30 rounded-full px-3 py-1">Features</span>
+            <span className="text-xs font-bold text-primary uppercase tracking-wider bg-primary/10 border border-primary/30 rounded-full px-3 py-1">
+              PureView Feature
+            </span>
           </div>
           <div className="text-center">
-            <span className="text-xs font-bold text-yellow-400 uppercase tracking-wider bg-yellow-400/10 border border-yellow-400/30 rounded-full px-3 py-1">Customer Benefits</span>
+            <span className="text-xs font-bold text-yellow-400 uppercase tracking-wider bg-yellow-400/10 border border-yellow-400/30 rounded-full px-3 py-1">
+              Customer Benefit
+            </span>
           </div>
         </div>
 
-        {/* Cards grid - split into features and benefits */}
-        <div className="grid grid-cols-2 gap-4">
-          {/* Feature cards */}
+        {/* Cards */}
+        <div className="grid grid-cols-2 gap-3">
           <div className="space-y-2">
-            {cards.filter(c => c.type === "feature").map((card, i) => (
-              <motion.button
-                key={card.id}
-                data-testid={`match-card-${card.id}`}
-                initial={{ opacity: 0, x: -20 }}
-                animate={{
-                  opacity: 1,
-                  x: 0,
-                  scale: shakeCards.includes(card.id) ? [1, 1.05, 0.95, 1] : 1,
-                }}
-                transition={{ delay: i * 0.05 }}
-                onClick={() => handleCardClick(card)}
-                disabled={card.matched}
-                className={`w-full rounded-xl p-3 text-left text-sm font-semibold transition-all ${
-                  card.matched
-                    ? "bg-green-500/20 border-2 border-green-500/50 text-green-300 cursor-default"
-                    : flashCards.includes(card.id)
-                    ? "bg-green-500/40 border-2 border-green-500 text-white"
-                    : card.selected
-                    ? "bg-primary/20 border-2 border-primary text-white glow-primary"
-                    : shakeCards.includes(card.id)
-                    ? "bg-red-500/20 border-2 border-red-500 text-white"
-                    : "bg-card/60 border border-border text-white hover:border-primary/50 hover:bg-primary/10"
-                }`}
-              >
-                <div className="flex items-center gap-2">
-                  {card.matched && <CheckCircle className="w-4 h-4 text-green-400 shrink-0" />}
-                  <span>{card.text}</span>
-                </div>
-              </motion.button>
-            ))}
+            {featureCards.map((card, i) => {
+              const isShaking = shakeCards.includes(card.id);
+              const isFlashing = flashCards.includes(card.id);
+              return (
+                <motion.button
+                  key={card.id}
+                  data-testid={`match-card-${card.id}`}
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{
+                    opacity: 1,
+                    x: 0,
+                    scale: isShaking ? [1, 1.04, 0.96, 1] : 1,
+                  }}
+                  transition={{ delay: i * 0.05 }}
+                  onClick={() => handleCardClick(card)}
+                  disabled={card.matched || isLocked}
+                  className={`w-full rounded-xl p-3 text-left text-xs font-semibold transition-all leading-snug ${
+                    card.matched
+                      ? "bg-green-500/20 border-2 border-green-500/50 text-green-300 cursor-default"
+                      : isFlashing
+                      ? "bg-green-500/40 border-2 border-green-500 text-white"
+                      : card.selected
+                      ? "bg-primary/20 border-2 border-primary text-white glow-primary"
+                      : isShaking
+                      ? "bg-red-500/20 border-2 border-red-500 text-white"
+                      : "bg-card/60 border border-border text-white hover:border-primary/50 hover:bg-primary/10"
+                  }`}
+                >
+                  <div className="flex items-start gap-2">
+                    {card.matched && <CheckCircle className="w-3.5 h-3.5 text-green-400 shrink-0 mt-0.5" />}
+                    <span>{card.text}</span>
+                  </div>
+                </motion.button>
+              );
+            })}
           </div>
 
-          {/* Benefit cards */}
           <div className="space-y-2">
-            {cards.filter(c => c.type === "benefit").map((card, i) => (
-              <motion.button
-                key={card.id}
-                data-testid={`match-card-${card.id}`}
-                initial={{ opacity: 0, x: 20 }}
-                animate={{
-                  opacity: 1,
-                  x: 0,
-                  scale: shakeCards.includes(card.id) ? [1, 1.05, 0.95, 1] : 1,
-                }}
-                transition={{ delay: i * 0.05 }}
-                onClick={() => handleCardClick(card)}
-                disabled={card.matched}
-                className={`w-full rounded-xl p-3 text-left text-sm font-semibold transition-all ${
-                  card.matched
-                    ? "bg-green-500/20 border-2 border-green-500/50 text-green-300 cursor-default"
-                    : flashCards.includes(card.id)
-                    ? "bg-green-500/40 border-2 border-green-500 text-white"
-                    : card.selected
-                    ? "bg-yellow-400/20 border-2 border-yellow-400 text-white"
-                    : shakeCards.includes(card.id)
-                    ? "bg-red-500/20 border-2 border-red-500 text-white"
-                    : "bg-card/60 border border-border text-white hover:border-yellow-400/50 hover:bg-yellow-400/10"
-                }`}
-              >
-                <div className="flex items-center gap-2">
-                  {card.matched && <CheckCircle className="w-4 h-4 text-green-400 shrink-0" />}
-                  <span>{card.text}</span>
-                </div>
-              </motion.button>
-            ))}
+            {benefitCards.map((card, i) => {
+              const isShaking = shakeCards.includes(card.id);
+              const isFlashing = flashCards.includes(card.id);
+              return (
+                <motion.button
+                  key={card.id}
+                  data-testid={`match-card-${card.id}`}
+                  initial={{ opacity: 0, x: 20 }}
+                  animate={{
+                    opacity: 1,
+                    x: 0,
+                    scale: isShaking ? [1, 1.04, 0.96, 1] : 1,
+                  }}
+                  transition={{ delay: i * 0.05 }}
+                  onClick={() => handleCardClick(card)}
+                  disabled={card.matched || isLocked}
+                  className={`w-full rounded-xl p-3 text-left text-xs font-semibold transition-all leading-snug ${
+                    card.matched
+                      ? "bg-green-500/20 border-2 border-green-500/50 text-green-300 cursor-default"
+                      : isFlashing
+                      ? "bg-green-500/40 border-2 border-green-500 text-white"
+                      : card.selected
+                      ? "bg-yellow-400/20 border-2 border-yellow-400 text-white"
+                      : isShaking
+                      ? "bg-red-500/20 border-2 border-red-500 text-white"
+                      : "bg-card/60 border border-border text-white hover:border-yellow-400/50 hover:bg-yellow-400/10"
+                  }`}
+                >
+                  <div className="flex items-start gap-2">
+                    {card.matched && <CheckCircle className="w-3.5 h-3.5 text-green-400 shrink-0 mt-0.5" />}
+                    <span>{card.text}</span>
+                  </div>
+                </motion.button>
+              );
+            })}
           </div>
         </div>
 
-        {/* Instructions */}
         {!completed && (
-          <div className="mt-6 text-center text-muted-foreground text-sm">
-            Select one feature and one benefit that go together
+          <div className="mt-5 text-center text-muted-foreground text-sm">
+            Select one feature from the left, then its matching benefit on the right
           </div>
         )}
 
-        {/* Completion */}
         <AnimatePresence>
           {completed && (
             <motion.div
@@ -263,11 +264,11 @@ export default function MatchingPage({ playerName, onComplete, onAchievement }: 
               className="mt-6 text-center bg-gradient-to-r from-green-500/20 to-emerald-500/20 border border-green-500/30 rounded-2xl p-6"
             >
               <div className="text-5xl mb-3">🎉</div>
-              <h2 className="font-display text-2xl font-black text-white mb-2">All Matched!</h2>
-              <p className="text-green-400 font-bold text-lg">
-                {errors === 0 ? "Perfect score! No mistakes!" : `Completed with ${errors} error${errors === 1 ? "" : "s"}`}
+              <h2 className="font-display text-2xl font-black text-white mb-1">All Matched!</h2>
+              <p className={`font-bold text-lg ${errors === 0 ? "text-green-400" : "text-yellow-400"}`}>
+                {errors === 0 ? "Perfect — no mistakes!" : `Completed with ${errors} error${errors === 1 ? "" : "s"}`}
               </p>
-              <p className="text-muted-foreground text-sm mt-1">Loading final results...</p>
+              <p className="text-muted-foreground text-sm mt-1">Calculating your final results...</p>
             </motion.div>
           )}
         </AnimatePresence>

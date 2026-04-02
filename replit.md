@@ -4,6 +4,19 @@
 
 pnpm workspace monorepo using TypeScript. Each package manages its own dependencies.
 
+## Hisense PureView Training Game
+
+An interactive promoter training game for the Hisense PureView Refrigerator Series (model BCD-600W, 615L).
+
+**Features:**
+- 18-question quiz bank (12 randomly selected per game) across 5 Hisense categories: HiSmart, HiFresh, HiStyle, HiComfy, HiEco
+- Feature Explorer with all 16 PureView features, customer benefits, and promoter tips — filterable by category
+- Matching Challenge with 10 feature-benefit pairs (8 randomly used per game)
+- Points system with streak bonuses, time bonuses, and achievement badges
+- Rank system (Rookie → PureView Legend) with selling tips on results screen
+
+**Source data:** Based on official Hisense PureView Series training presentation (attached_assets/Hisense_PureView_*.pdf)
+
 ## Stack
 
 - **Monorepo tool**: pnpm workspaces
