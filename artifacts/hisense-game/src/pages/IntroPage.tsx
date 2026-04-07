@@ -48,12 +48,13 @@ const COUNTRIES_AR: Record<string, string> = {
   "Other": "أخرى",
 };
 
-type CategoryGroupDef = { type: ProductConfig["type"]; labelKey: "refrigerators" | "washingMachines" | "washerDryers"; icon: string; color: string; activeBg: string; border: string; startKey: "trainOnRefrigerators" | "trainOnWashingMachines" | "trainOnWasherDryers" };
+type CategoryGroupDef = { type: ProductConfig["type"]; labelKey: "refrigerators" | "washingMachines" | "washerDryers" | "gorenjeRange"; icon: string; color: string; activeBg: string; border: string; startKey: "trainOnRefrigerators" | "trainOnWashingMachines" | "trainOnWasherDryers" | "trainOnGorenje" };
 
 const CATEGORY_GROUPS: CategoryGroupDef[] = [
-  { type: "fridge", labelKey: "refrigerators", icon: "❄️", color: "text-cyan-400", activeBg: "bg-cyan-500/20 border-cyan-400/60", border: "border-cyan-400/20", startKey: "trainOnRefrigerators" },
-  { type: "washer", labelKey: "washingMachines", icon: "🫧", color: "text-blue-400", activeBg: "bg-blue-500/20 border-blue-400/60", border: "border-blue-400/20", startKey: "trainOnWashingMachines" },
-  { type: "washer-dryer", labelKey: "washerDryers", icon: "💨", color: "text-rose-400", activeBg: "bg-rose-500/20 border-rose-400/60", border: "border-rose-400/20", startKey: "trainOnWasherDryers" },
+  { type: "fridge",      labelKey: "refrigerators",  icon: "❄️", color: "text-cyan-400",   activeBg: "bg-cyan-500/20 border-cyan-400/60",   border: "border-cyan-400/20",   startKey: "trainOnRefrigerators"  },
+  { type: "washer",      labelKey: "washingMachines", icon: "🫧", color: "text-blue-400",   activeBg: "bg-blue-500/20 border-blue-400/60",   border: "border-blue-400/20",   startKey: "trainOnWashingMachines" },
+  { type: "washer-dryer",labelKey: "washerDryers",    icon: "💨", color: "text-rose-400",   activeBg: "bg-rose-500/20 border-rose-400/60",   border: "border-rose-400/20",   startKey: "trainOnWasherDryers"   },
+  { type: "full-range",  labelKey: "gorenjeRange",    icon: "🏠", color: "text-orange-400", activeBg: "bg-orange-500/20 border-orange-400/60", border: "border-orange-400/20", startKey: "trainOnGorenje"       },
 ];
 
 export default function IntroPage({ onStart, onAdmin }: IntroPageProps) {

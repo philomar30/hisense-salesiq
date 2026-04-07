@@ -82,7 +82,7 @@ export interface ProductConfig {
   seriesName: string;
   model: string;
   tagline: string;
-  type: "fridge" | "washer" | "washer-dryer";
+  type: "fridge" | "washer" | "washer-dryer" | "full-range";
   icon: string;
   color: string;
   heroImage?: string;

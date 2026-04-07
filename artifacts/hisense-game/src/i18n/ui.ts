@@ -115,7 +115,10 @@ export type UIKey =
   | "matchingResultGood"
   | "matchingResultOk"
   | "bonusPoints"
-  | "continueToResults";
+  | "continueToResults"
+  | "gorenjeRange"
+  | "trainOnGorenje"
+  | "gorenje";
 
 type TranslationMap = Record<UIKey, string>;
 
@@ -237,6 +240,9 @@ const en: TranslationMap = {
   matchingResultOk: "Good effort! Review the Feature Explorer and try again.",
   bonusPoints: "+{pts} bonus points",
   continueToResults: "Continue to Results",
+  gorenjeRange: "Gorenje Range",
+  trainOnGorenje: "Train on Gorenje",
+  gorenje: "Gorenje",
 };
 
 const ar: TranslationMap = {
@@ -357,6 +363,9 @@ const ar: TranslationMap = {
   matchingResultOk: "مجهود حلو! راجع استكشاف الميزات وحاول مرة ثانية.",
   bonusPoints: "+{pts} نقطة إضافية",
   continueToResults: "روح للنتائج",
+  gorenjeRange: "مجموعة غورينيه",
+  trainOnGorenje: "تدرّب على غورينيه",
+  gorenje: "غورينيه",
 };
 
 export const uiStrings: Record<"en" | "ar", TranslationMap> = { en, ar };

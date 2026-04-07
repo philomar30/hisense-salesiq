@@ -13,9 +13,10 @@ interface ProductSelectPageProps {
 }
 
 const TYPE_CONFIG = {
-  fridge: { labelKey: "refrigerators" as const, icon: "❄️", color: "text-cyan-400", border: "border-cyan-400/30", bg: "from-cyan-500/10", active: "bg-cyan-500/20 border-cyan-400/60" },
-  washer: { labelKey: "washingMachines" as const, icon: "🫧", color: "text-blue-400", border: "border-blue-400/30", bg: "from-blue-500/10", active: "bg-blue-500/20 border-blue-400/60" },
-  "washer-dryer": { labelKey: "washerDryers" as const, icon: "💨", color: "text-rose-400", border: "border-rose-400/30", bg: "from-rose-500/10", active: "bg-rose-500/20 border-rose-400/60" },
+  fridge:          { labelKey: "refrigerators"  as const, icon: "❄️", color: "text-cyan-400",   border: "border-cyan-400/30",   bg: "from-cyan-500/10",   active: "bg-cyan-500/20 border-cyan-400/60"   },
+  washer:          { labelKey: "washingMachines" as const, icon: "🫧", color: "text-blue-400",   border: "border-blue-400/30",   bg: "from-blue-500/10",   active: "bg-blue-500/20 border-blue-400/60"   },
+  "washer-dryer":  { labelKey: "washerDryers"    as const, icon: "💨", color: "text-rose-400",   border: "border-rose-400/30",   bg: "from-rose-500/10",   active: "bg-rose-500/20 border-rose-400/60"   },
+  "full-range":    { labelKey: "gorenjeRange"    as const, icon: "🏠", color: "text-orange-400", border: "border-orange-400/30", bg: "from-orange-500/10", active: "bg-orange-500/20 border-orange-400/60" },
 };
 
 type FilterType = ProductConfig["type"] | "all";
@@ -60,11 +61,12 @@ export default function ProductSelectPage({ playerName, initialCategory, onSelec
   const { t } = useLanguage();
   const [activeFilter, setActiveFilter] = useState<FilterType>(initialCategory ?? "all");
 
-  const FILTER_TABS: { value: FilterType; labelKey: "allProducts" | "fridges" | "washers" | "dryers"; icon: string }[] = [
-    { value: "all", labelKey: "allProducts", icon: "🏠" },
-    { value: "fridge", labelKey: "fridges", icon: "❄️" },
-    { value: "washer", labelKey: "washers", icon: "🫧" },
-    { value: "washer-dryer", labelKey: "dryers", icon: "💨" },
+  const FILTER_TABS: { value: FilterType; labelKey: "allProducts" | "fridges" | "washers" | "dryers" | "gorenje"; icon: string }[] = [
+    { value: "all",          labelKey: "allProducts", icon: "📦" },
+    { value: "fridge",       labelKey: "fridges",     icon: "❄️" },
+    { value: "washer",       labelKey: "washers",     icon: "🫧" },
+    { value: "washer-dryer", labelKey: "dryers",      icon: "💨" },
+    { value: "full-range",   labelKey: "gorenje",     icon: "🏠" },
   ];
 
   const filteredProducts = activeFilter === "all"
