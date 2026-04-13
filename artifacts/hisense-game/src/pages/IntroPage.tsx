@@ -16,37 +16,7 @@ interface IntroPageProps {
 const STAGE_ICONS = [BookOpen, Lightbulb, Puzzle];
 const STAGE_COLORS = ["text-cyan-400", "text-yellow-400", "text-purple-400"];
 
-const COUNTRIES = [
-  "UAE", "Saudi Arabia", "Qatar", "Kuwait", "Bahrain", "Oman",
-  "Egypt", "Libya", "Algeria", "Morocco", "Tunisia",
-  "South Africa", "Nigeria", "Ghana", "Kenya", "Tanzania", "Ethiopia",
-  "India", "Pakistan", "Bangladesh",
-  "Other",
-];
-
-const COUNTRIES_AR: Record<string, string> = {
-  "UAE": "الإمارات",
-  "Saudi Arabia": "السعودية",
-  "Qatar": "قطر",
-  "Kuwait": "الكويت",
-  "Bahrain": "البحرين",
-  "Oman": "عُمان",
-  "Egypt": "مصر",
-  "Libya": "ليبيا",
-  "Algeria": "الجزائر",
-  "Morocco": "المغرب",
-  "Tunisia": "تونس",
-  "South Africa": "جنوب أفريقيا",
-  "Nigeria": "نيجيريا",
-  "Ghana": "غانا",
-  "Kenya": "كينيا",
-  "Tanzania": "تنزانيا",
-  "Ethiopia": "إثيوبيا",
-  "India": "الهند",
-  "Pakistan": "باكستان",
-  "Bangladesh": "بنغلاديش",
-  "Other": "أخرى",
-};
+const COUNTRIES = ["UAE", "Oman", "Bahrain", "Qatar", "Kuwait"];
 
 type CategoryGroupDef = { type: ProductConfig["type"]; labelKey: "refrigerators" | "washingMachines" | "washerDryers" | "gorenjeRange"; icon: string; color: string; activeBg: string; border: string; startKey: "trainOnRefrigerators" | "trainOnWashingMachines" | "trainOnWasherDryers" | "trainOnGorenje" };
 
@@ -58,7 +28,7 @@ const CATEGORY_GROUPS: CategoryGroupDef[] = [
 ];
 
 export default function IntroPage({ onStart, onAdmin }: IntroPageProps) {
-  const { t, lang } = useLanguage();
+  const { t } = useLanguage();
   const [name, setName] = useState("");
   const [country, setCountry] = useState("");
   const [storeLocation, setStoreLocation] = useState("");
@@ -148,7 +118,7 @@ export default function IntroPage({ onStart, onAdmin }: IntroPageProps) {
 
             {previousScores.length > 0 && (
               <p className="text-xs text-white/40 mt-3">
-                {previousScores.length} {lang === "ar" ? "جلسة تدريب مكتملة" : `training session${previousScores.length !== 1 ? "s" : ""} completed`}
+                {previousScores.length} {`training session${previousScores.length !== 1 ? "s" : ""} completed`}
               </p>
             )}
           </motion.div>
@@ -163,7 +133,7 @@ export default function IntroPage({ onStart, onAdmin }: IntroPageProps) {
       >
         {/* Stats tagline */}
         <p className="text-center text-white/40 text-xs font-bold tracking-widest uppercase mb-5">
-          {ALL_PRODUCTS.length} {lang === "ar" ? "منتجات · كويز · استكشاف · تحدي المطابقة" : "Products · Quiz · Explorer · Matching Challenge"}
+          {ALL_PRODUCTS.length} Products · Quiz · Explorer · Matching Challenge
         </p>
 
         {/* Category quick-select */}
@@ -205,7 +175,7 @@ export default function IntroPage({ onStart, onAdmin }: IntroPageProps) {
               className="text-center text-xs text-primary mt-2"
             >
               {CATEGORY_GROUPS.find(g => g.type === selectedCategory)?.icon}{" "}
-              {t(CATEGORY_GROUPS.find(g => g.type === selectedCategory)!.labelKey)} — {lang === "ar" ? "انقر مرة ثانية للإلغاء" : "tap again to deselect"}
+              {t(CATEGORY_GROUPS.find(g => g.type === selectedCategory)!.labelKey)} — tap again to deselect
             </motion.p>
           )}
         </div>
@@ -268,7 +238,7 @@ export default function IntroPage({ onStart, onAdmin }: IntroPageProps) {
                   <option value="">{t("selectCountry")}</option>
                   {COUNTRIES.map(c => (
                     <option key={c} value={c}>
-                      {lang === "ar" ? (COUNTRIES_AR[c] ?? c) : c}
+                      {c}
                     </option>
                   ))}
                 </select>
