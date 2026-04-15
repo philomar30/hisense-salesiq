@@ -20,6 +20,9 @@ export interface ScoreEntry {
 }
 
 const STORAGE_KEY = "hisense_promoter_scores_v2";
+const API_BASE = "/api";
+
+// ─── Helpers ───────────────────────────────────────────────────────────────
 
 export function getRankLabel(points: number): string {
   if (points >= 3000) return "💎 Platinum";
@@ -27,48 +30,6 @@ export function getRankLabel(points: number): string {
   if (points >= 1600) return "🥈 Silver";
   if (points >= 1000) return "🥉 Bronze";
   return "📋 Trainee";
-}
-
-export function saveScore(entry: Omit<ScoreEntry, "id">): string {
-  const all = loadAllScores();
-  const existingIdx = all.findIndex(s => s.sessionId === entry.sessionId);
-  const id = existingIdx >= 0
-    ? all[existingIdx].id
-    : `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-
-  const newEntry: ScoreEntry = { ...entry, id };
-
-  if (existingIdx >= 0) {
-    all[existingIdx] = newEntry;
-  } else {
-    all.push(newEntry);
-  }
-
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
-  } catch {
-    // localStorage might be unavailable in some contexts
-  }
-
-  return id;
-}
-
-export function loadAllScores(): ScoreEntry[] {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return [];
-    return JSON.parse(raw) as ScoreEntry[];
-  } catch {
-    return [];
-  }
-}
-
-export function clearAllScores(): void {
-  try {
-    localStorage.removeItem(STORAGE_KEY);
-  } catch {
-    // ignore
-  }
 }
 
 function formatDate(d: Date): string {
@@ -81,6 +42,88 @@ function formatTime(d: Date): string {
   const h = String(d.getHours()).padStart(2, "0");
   const m = String(d.getMinutes()).padStart(2, "0");
   return `${h}:${m}`;
+}
+
+// ─── localStorage helpers (fallback + offline cache) ────────────────────────
+
+function localSave(entry: Omit<ScoreEntry, "id">): void {
+  try {
+    const all = localLoad();
+    const idx = all.findIndex(s => s.sessionId === entry.sessionId);
+    const newEntry: ScoreEntry = { ...entry, id: entry.sessionId };
+    if (idx >= 0) all[idx] = newEntry;
+    else all.push(newEntry);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
+  } catch { /* ignore */ }
+}
+
+function localLoad(): ScoreEntry[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? (JSON.parse(raw) as ScoreEntry[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+// ─── API helpers ─────────────────────────────────────────────────────────────
+
+async function apiSave(entry: Omit<ScoreEntry, "id">): Promise<void> {
+  const res = await fetch(`${API_BASE}/scores`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(entry),
+  });
+  if (!res.ok) throw new Error(`API save failed: ${res.status}`);
+}
+
+export async function apiLoadAllScores(): Promise<ScoreEntry[]> {
+  const res = await fetch(`${API_BASE}/scores`);
+  if (!res.ok) throw new Error(`API load failed: ${res.status}`);
+  const rows = await res.json() as Array<Record<string, unknown>>;
+  return rows.map(r => ({
+    id: String(r.id ?? r.sessionId),
+    sessionId: String(r.sessionId ?? r.session_id ?? ""),
+    playerName: String(r.playerName ?? r.player_name ?? ""),
+    country: String(r.country ?? ""),
+    storeLocation: String(r.storeLocation ?? r.store_location ?? ""),
+    productName: String(r.productName ?? r.product_name ?? ""),
+    date: String(r.date ?? ""),
+    time: String(r.time ?? ""),
+    quizScore: Number(r.quizScore ?? r.quiz_score ?? 0),
+    quizTotal: Number(r.quizTotal ?? r.quiz_total ?? 0),
+    quizAccuracy: String(r.quizAccuracy ?? r.quiz_accuracy ?? "0%"),
+    totalPoints: Number(r.totalPoints ?? r.total_points ?? 0),
+    rank: String(r.rank ?? "📋 Trainee"),
+    achievements: Array.isArray(r.achievements) ? r.achievements.map(String) : [],
+    sessionMinutes: Number(r.sessionMinutes ?? r.session_minutes ?? 0),
+    completed: Boolean(r.completed ?? false),
+  }));
+}
+
+export async function apiClearAllScores(): Promise<void> {
+  const res = await fetch(`${API_BASE}/scores`, { method: "DELETE" });
+  if (!res.ok) throw new Error(`API clear failed: ${res.status}`);
+}
+
+// ─── Public API ──────────────────────────────────────────────────────────────
+
+export async function saveScore(entry: Omit<ScoreEntry, "id">): Promise<void> {
+  localSave(entry); // always write locally first (instant, offline-safe)
+  try {
+    await apiSave(entry); // then persist to the database
+  } catch {
+    // API unreachable — localStorage already has the data
+  }
+}
+
+/** Synchronous load from localStorage — used as an offline fallback */
+export function loadAllScores(): ScoreEntry[] {
+  return localLoad();
+}
+
+export function clearAllScores(): void {
+  try { localStorage.removeItem(STORAGE_KEY); } catch { /* ignore */ }
 }
 
 export function buildScoreEntry(
@@ -141,20 +184,9 @@ export function downloadExcel(scores: ScoreEntry[]): void {
   const ws = utils.json_to_sheet(rows);
 
   ws["!cols"] = [
-    { wch: 4 },   // #
-    { wch: 22 },  // Name
-    { wch: 16 },  // Country
-    { wch: 24 },  // Store
-    { wch: 26 },  // Product
-    { wch: 14 },  // Date
-    { wch: 10 },  // Time
-    { wch: 12 },  // Quiz Score
-    { wch: 14 },  // Accuracy
-    { wch: 14 },  // Points
-    { wch: 14 },  // Cert
-    { wch: 18 },  // Complete
-    { wch: 40 },  // Badges
-    { wch: 18 },  // Time Spent
+    { wch: 4 }, { wch: 22 }, { wch: 16 }, { wch: 24 }, { wch: 26 },
+    { wch: 14 }, { wch: 10 }, { wch: 12 }, { wch: 14 }, { wch: 14 },
+    { wch: 14 }, { wch: 18 }, { wch: 40 }, { wch: 18 },
   ];
 
   utils.book_append_sheet(wb, ws, "Promoter Scores");
@@ -166,18 +198,10 @@ export function downloadExcel(scores: ScoreEntry[]): void {
 
   const rankCounts: Record<string, number> = {};
   scores.forEach(s => { rankCounts[s.rank] = (rankCounts[s.rank] ?? 0) + 1; });
-
   const productCounts: Record<string, number> = {};
-  scores.forEach(s => {
-    const p = s.productName ?? "Unknown";
-    productCounts[p] = (productCounts[p] ?? 0) + 1;
-  });
-
+  scores.forEach(s => { const p = s.productName ?? "Unknown"; productCounts[p] = (productCounts[p] ?? 0) + 1; });
   const countryCounts: Record<string, number> = {};
-  scores.forEach(s => {
-    const c = s.country || "Unknown";
-    countryCounts[c] = (countryCounts[c] ?? 0) + 1;
-  });
+  scores.forEach(s => { const c = s.country || "Unknown"; countryCounts[c] = (countryCounts[c] ?? 0) + 1; });
 
   const summaryRows = [
     { "Metric": "Total Promoters Trained", "Value": totalPlayers },

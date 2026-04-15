@@ -19,7 +19,10 @@ An interactive multi-product promoter training game covering 5 Hisense products 
 - `src/data/*Data.ts` — one file per product: 18 quiz questions, 12+ features, 10 match pairs, achievements, selling tips, specHighlights
 - `src/pages/ProductSelectPage.tsx` — grouped product card grid (Fridges / Washers / Washer-Dryers)
 - `src/App.tsx` — flow: intro → productSelect → quiz → explorer → matching → results; threads `selectedProduct: ProductConfig` to all child pages
-- `src/utils/scoreTracker.ts` — localStorage-backed scores with `productName` field; Excel export includes "Product Trained" column and "Products Trained" summary
+- `src/utils/scoreTracker.ts` — scores are saved to PostgreSQL via the API server (`POST /api/scores`) with localStorage as an instant/offline fallback; scores upserted by `sessionId` so partial (quiz-only) entries update to complete when the full session finishes; Excel export includes "Product Trained" and "Session Complete" columns
+- `artifacts/api-server/src/routes/scores.ts` — REST endpoints: `GET /api/scores`, `POST /api/scores` (upsert), `DELETE /api/scores`; backed by `promoter_scores` table in Replit PostgreSQL via drizzle-orm
+- `lib/db/src/schema/index.ts` — `promoterScoresTable` drizzle schema (run `pnpm --filter @workspace/db run push` after schema changes)
+- Keep-alive: `App.tsx` pings `GET /api/healthz` on mount and every 4 minutes so the server never idles
 
 **Bilingual support (English / GCC Arabic):**
 - `src/i18n/LanguageContext.tsx` — React context with `lang`, `setLang()`, `t()` helper, `isRTL` flag

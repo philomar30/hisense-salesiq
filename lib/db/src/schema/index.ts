@@ -1,20 +1,24 @@
-// Export your models here. Add one export per file
-// export * from "./posts";
-//
-// Each model/table should ideally be split into different files.
-// Each model/table should define a Drizzle table, insert schema, and types:
-//
-//   import { pgTable, text, serial } from "drizzle-orm/pg-core";
-//   import { createInsertSchema } from "drizzle-zod";
-//   import { z } from "zod/v4";
-//
-//   export const postsTable = pgTable("posts", {
-//     id: serial("id").primaryKey(),
-//     title: text("title").notNull(),
-//   });
-//
-//   export const insertPostSchema = createInsertSchema(postsTable).omit({ id: true });
-//   export type InsertPost = z.infer<typeof insertPostSchema>;
-//   export type Post = typeof postsTable.$inferSelect;
+import { pgTable, text, integer, boolean, timestamp, serial } from "drizzle-orm/pg-core";
 
-export {}
+export const promoterScoresTable = pgTable("promoter_scores", {
+  id: serial("id").primaryKey(),
+  sessionId: text("session_id").notNull().unique(),
+  playerName: text("player_name").notNull(),
+  country: text("country").notNull().default(""),
+  storeLocation: text("store_location").notNull().default(""),
+  productName: text("product_name").notNull().default(""),
+  date: text("date").notNull(),
+  time: text("time").notNull(),
+  quizScore: integer("quiz_score").notNull().default(0),
+  quizTotal: integer("quiz_total").notNull().default(0),
+  quizAccuracy: text("quiz_accuracy").notNull().default("0%"),
+  totalPoints: integer("total_points").notNull().default(0),
+  rank: text("rank").notNull().default("📋 Trainee"),
+  achievements: text("achievements").array().notNull().default([]),
+  sessionMinutes: integer("session_minutes").notNull().default(0),
+  completed: boolean("completed").notNull().default(false),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export type PromoterScore = typeof promoterScoresTable.$inferSelect;
+export type InsertPromoterScore = typeof promoterScoresTable.$inferInsert;

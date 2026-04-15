@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef } from "react";
+import { useState, useCallback, useRef, useEffect } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AnimatePresence } from "framer-motion";
 import IntroPage from "@/pages/IntroPage";
@@ -27,6 +27,14 @@ interface AchievementNotif {
 function Game() {
   const { isRTL } = useLanguage();
   const [stage, setStage] = useState<Stage>("intro");
+
+  // Keep-alive: ping the API server every 4 minutes so it never idles down
+  useEffect(() => {
+    const ping = () => fetch("/api/healthz", { method: "GET" }).catch(() => {});
+    ping(); // immediate first ping
+    const id = setInterval(ping, 4 * 60 * 1000);
+    return () => clearInterval(id);
+  }, []);
   const [playerName, setPlayerName] = useState("");
   const [promoterCountry, setPromoterCountry] = useState("");
   const [promoterStore, setPromoterStore] = useState("");

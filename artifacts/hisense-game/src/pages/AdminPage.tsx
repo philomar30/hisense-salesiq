@@ -1,7 +1,14 @@
-import { useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import { motion } from "framer-motion";
-import { Download, Trash2, LogOut, Search, ChevronUp, ChevronDown, RefreshCw } from "lucide-react";
-import { loadAllScores, downloadExcel, clearAllScores, type ScoreEntry } from "@/utils/scoreTracker";
+import { Download, Trash2, LogOut, Search, ChevronUp, ChevronDown, RefreshCw, Wifi, WifiOff } from "lucide-react";
+import {
+  apiLoadAllScores,
+  apiClearAllScores,
+  loadAllScores,
+  clearAllScores,
+  downloadExcel,
+  type ScoreEntry,
+} from "@/utils/scoreTracker";
 
 interface AdminPageProps {
   onLogout: () => void;
@@ -26,18 +33,36 @@ function certColor(rank: string) {
 }
 
 export default function AdminPage({ onLogout }: AdminPageProps) {
-  const [scores, setScores] = useState<ScoreEntry[]>(() => loadAllScores());
+  const [scores, setScores] = useState<ScoreEntry[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [source, setSource] = useState<"db" | "local" | "none">("none");
   const [search, setSearch] = useState("");
   const [countryFilter, setCountryFilter] = useState("All");
   const [productFilter, setProductFilter] = useState("All");
   const [sortKey, setSortKey] = useState<SortKey>("sessionId");
   const [sortDir, setSortDir] = useState<SortDir>("desc");
-  const [lastRefresh, setLastRefresh] = useState<Date>(() => new Date());
+  const [lastRefresh, setLastRefresh] = useState<Date>(new Date());
 
-  const handleRefresh = useCallback(() => {
-    setScores(loadAllScores());
-    setLastRefresh(new Date());
+  const fetchScores = useCallback(async () => {
+    setLoading(true);
+    try {
+      const rows = await apiLoadAllScores();
+      setScores(rows);
+      setSource("db");
+    } catch {
+      // Fallback to localStorage if API unreachable
+      const local = loadAllScores();
+      setScores(local);
+      setSource(local.length > 0 ? "local" : "none");
+    } finally {
+      setLoading(false);
+      setLastRefresh(new Date());
+    }
   }, []);
+
+  useEffect(() => {
+    fetchScores();
+  }, [fetchScores]);
 
   const countries = useMemo(() => {
     const set = new Set(scores.map(s => s.country || "Unknown"));
@@ -75,19 +100,17 @@ export default function AdminPage({ onLogout }: AdminPageProps) {
   }, [scores, search, countryFilter, productFilter, sortKey, sortDir]);
 
   const handleSort = (key: SortKey) => {
-    if (sortKey === key) {
-      setSortDir(d => d === "asc" ? "desc" : "asc");
-    } else {
-      setSortKey(key);
-      setSortDir("desc");
-    }
+    if (sortKey === key) setSortDir(d => d === "asc" ? "desc" : "asc");
+    else { setSortKey(key); setSortDir("desc"); }
   };
 
-  const handleClear = () => {
-    if (confirm("Delete ALL saved scores? This cannot be undone.")) {
-      clearAllScores();
-      setScores([]);
-    }
+  const handleClear = async () => {
+    if (!confirm("Delete ALL saved scores from the database? This cannot be undone.")) return;
+    try {
+      await apiClearAllScores();
+    } catch { /* ignore */ }
+    clearAllScores();
+    setScores([]);
   };
 
   const handleDownload = () => {
@@ -122,16 +145,24 @@ export default function AdminPage({ onLogout }: AdminPageProps) {
         >
           <div>
             <div className="font-display text-2xl font-black text-white">Admin Portal</div>
-            <p className="text-xs text-muted-foreground mt-0.5">Hisense Promoter Training · Score Management</p>
+            <div className="flex items-center gap-2 mt-0.5">
+              <p className="text-xs text-muted-foreground">Hisense Promoter Training · Score Management</p>
+              {!loading && (
+                <span className={`flex items-center gap-1 text-xs font-bold ${source === "db" ? "text-green-400" : source === "local" ? "text-yellow-400" : "text-red-400"}`}>
+                  {source === "db" ? <><Wifi className="w-3 h-3" /> Database</> : source === "local" ? <><WifiOff className="w-3 h-3" /> Offline cache</> : null}
+                </span>
+              )}
+            </div>
           </div>
           <div className="flex items-center gap-2">
             <button
-              onClick={handleRefresh}
+              onClick={fetchScores}
+              disabled={loading}
               title={`Last refreshed at ${refreshLabel}`}
-              className="flex items-center gap-2 text-xs text-muted-foreground hover:text-primary border border-border hover:border-primary/50 px-3 py-2 rounded-xl transition-all"
+              className="flex items-center gap-2 text-xs text-muted-foreground hover:text-primary border border-border hover:border-primary/50 px-3 py-2 rounded-xl transition-all disabled:opacity-50"
             >
-              <RefreshCw className="w-3.5 h-3.5" />
-              Refresh · {refreshLabel}
+              <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
+              {loading ? "Loading…" : `Refresh · ${refreshLabel}`}
             </button>
             <button
               onClick={onLogout}
@@ -159,7 +190,7 @@ export default function AdminPage({ onLogout }: AdminPageProps) {
             { label: "🥉 Bronze", value: stats.bronze, color: "text-amber-500" },
           ].map(stat => (
             <div key={stat.label} className="bg-card/60 border border-border rounded-xl p-3 text-center">
-              <div className={`font-display text-xl font-black ${stat.color}`}>{stat.value}</div>
+              <div className={`font-display text-xl font-black ${stat.color}`}>{loading ? "—" : stat.value}</div>
               <div className="text-xs text-muted-foreground">{stat.label}</div>
             </div>
           ))}
@@ -233,7 +264,12 @@ export default function AdminPage({ onLogout }: AdminPageProps) {
           transition={{ delay: 0.15 }}
           className="bg-card/60 border border-border rounded-2xl overflow-hidden"
         >
-          {filtered.length === 0 ? (
+          {loading ? (
+            <div className="p-12 text-center">
+              <RefreshCw className="w-8 h-8 animate-spin text-primary mx-auto mb-3" />
+              <p className="text-muted-foreground text-sm">Loading scores from database…</p>
+            </div>
+          ) : filtered.length === 0 ? (
             <div className="p-12 text-center">
               <div className="text-4xl mb-3">📋</div>
               <p className="text-muted-foreground text-sm">
@@ -242,7 +278,7 @@ export default function AdminPage({ onLogout }: AdminPageProps) {
                   : "No scores match your filters."}
               </p>
               <button
-                onClick={handleRefresh}
+                onClick={fetchScores}
                 className="mt-4 flex items-center gap-2 mx-auto text-xs text-primary hover:text-white border border-primary/40 hover:border-primary/80 px-4 py-2 rounded-xl transition-all"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
