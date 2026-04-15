@@ -20,18 +20,29 @@ import { AuthProvider, useAuth } from "@/context/AuthContext";
 
 const queryClient = new QueryClient();
 
-type Stage = "login" | "intro" | "productLibrary" | "joinCode" | "productSelect" | "quiz" | "quizReview" | "explorer" | "matching" | "results" | "admin";
-
-interface AchievementNotif {
-  id: string;
-  name: string;
-  icon: string;
+// Detect if the current URL ends with /admin or has #admin
+function isAdminUrl() {
+  return (
+    window.location.hash === "#admin" ||
+    window.location.pathname.endsWith("/admin")
+  );
 }
+
+type Stage =
+  | "intro" | "productLibrary" | "joinCode" | "productSelect"
+  | "quiz" | "quizReview" | "explorer" | "matching" | "results"
+  | "admin" | "admin-login";
+
+interface AchievementNotif { id: string; name: string; icon: string; }
 
 function Game() {
   const { isRTL } = useLanguage();
   const { user, loading: authLoading, logout } = useAuth();
-  const [stage, setStage] = useState<Stage>("login");
+
+  // Determine initial stage from URL
+  const [stage, setStage] = useState<Stage>(() =>
+    isAdminUrl() ? (localStorage.getItem("hq_auth_token") ? "admin" : "admin-login") : "intro"
+  );
 
   // Keep-alive: ping the API server every 4 minutes
   useEffect(() => {
@@ -41,67 +52,78 @@ function Game() {
     return () => clearInterval(id);
   }, []);
 
-  // Auth-based stage routing
+  // Sync URL hash with admin stage
   useEffect(() => {
-    if (authLoading) return;
-    if (!user) { setStage("login"); return; }
-    if (user.role === "developer_admin" || user.role === "trainer") {
-      setStage(s => s === "login" ? "intro" : s);
-    } else if (user.role === "promoter") {
-      setStage(s => s === "login" ? "productSelect" : s);
+    if (stage === "admin" || stage === "admin-login") {
+      window.location.hash = "admin";
+    } else {
+      // Clear the hash without adding to browser history
+      history.replaceState(null, "", window.location.pathname + window.location.search);
     }
-  }, [user, authLoading]);
+  }, [stage]);
 
-  const [playerName, setPlayerName]         = useState("");
+  // Listen for hashchange (e.g. user manually types /#admin)
+  useEffect(() => {
+    const onHash = () => {
+      if (isAdminUrl()) {
+        if (user) setStage("admin");
+        else setStage("admin-login");
+      }
+    };
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, [user]);
+
+  // When auth resolves from a stored token while on admin-login, go straight to admin
+  useEffect(() => {
+    if (!authLoading && user && stage === "admin-login") {
+      setStage("admin");
+    }
+  }, [authLoading, user, stage]);
+
+  const [playerName, setPlayerName]           = useState("");
   const [promoterCountry, setPromoterCountry] = useState("");
-  const [promoterStore, setPromoterStore]   = useState("");
+  const [promoterStore, setPromoterStore]     = useState("");
   const [initialCategory, setInitialCategory] = useState<ProductConfig["type"] | null>(null);
   const [selectedProduct, setSelectedProduct] = useState<ProductConfig | null>(null);
-  const [quizScore, setQuizScore]           = useState(0);
-  const [quizTotal, setQuizTotal]           = useState(0);
-  const [totalPoints, setTotalPoints]       = useState(0);
-  const [achievements, setAchievements]     = useState<string[]>([]);
-  const [notification, setNotification]     = useState<AchievementNotif | null>(null);
-  const [quizAnswers, setQuizAnswers]       = useState<QuizAnswerRecord[]>([]);
+  const [quizScore, setQuizScore]             = useState(0);
+  const [quizTotal, setQuizTotal]             = useState(0);
+  const [totalPoints, setTotalPoints]         = useState(0);
+  const [achievements, setAchievements]       = useState<string[]>([]);
+  const [notification, setNotification]       = useState<AchievementNotif | null>(null);
+  const [quizAnswers, setQuizAnswers]         = useState<QuizAnswerRecord[]>([]);
   const sessionStartRef = useRef<number>(Date.now());
 
-  // Stable refs
-  const playerNameRef    = useRef(playerName);
-  const countryRef       = useRef(promoterCountry);
-  const storeRef         = useRef(promoterStore);
-  const productRef       = useRef(selectedProduct);
-  const quizScoreRef     = useRef(quizScore);
-  const quizTotalRef     = useRef(quizTotal);
-  const totalPointsRef   = useRef(totalPoints);
-  const achievementsRef  = useRef(achievements);
+  const playerNameRef   = useRef(playerName);
+  const countryRef      = useRef(promoterCountry);
+  const storeRef        = useRef(promoterStore);
+  const productRef      = useRef(selectedProduct);
+  const quizScoreRef    = useRef(quizScore);
+  const quizTotalRef    = useRef(quizTotal);
+  const totalPointsRef  = useRef(totalPoints);
+  const achievementsRef = useRef(achievements);
 
   const handleStart = useCallback((name: string, country: string, storeLocation: string, category?: ProductConfig["type"] | null) => {
-    playerNameRef.current = name;
-    countryRef.current    = country;
-    storeRef.current      = storeLocation;
-    setPlayerName(name);
-    setPromoterCountry(country);
-    setPromoterStore(storeLocation);
+    playerNameRef.current = name; countryRef.current = country; storeRef.current = storeLocation;
+    setPlayerName(name); setPromoterCountry(country); setPromoterStore(storeLocation);
     setInitialCategory(category ?? null);
     sessionStartRef.current = Date.now();
     setStage("productSelect");
   }, []);
 
   const handleJoin = useCallback((name: string, country: string, store: string, _code: string, _division: string) => {
-    // Join code session — treat as starting training with all products
-    playerNameRef.current = name;
-    countryRef.current    = country;
-    storeRef.current      = store;
-    setPlayerName(name);
-    setPromoterCountry(country);
-    setPromoterStore(store);
+    playerNameRef.current = name; countryRef.current = country; storeRef.current = store;
+    setPlayerName(name); setPromoterCountry(country); setPromoterStore(store);
     setInitialCategory(null);
     sessionStartRef.current = Date.now();
     setStage("productSelect");
   }, []);
 
+  // Admin is only accessible via /#admin URL
   const handleAdmin = useCallback(() => {
-    if (user?.role === "developer_admin" || user?.role === "trainer") setStage("admin");
+    window.location.hash = "admin";
+    if (user) setStage("admin");
+    else setStage("admin-login");
   }, [user]);
 
   const handleCategorySelect = useCallback((categoryId: string) => {
@@ -109,17 +131,10 @@ function Game() {
   }, []);
 
   const handleProductSelect = useCallback((product: ProductConfig) => {
-    productRef.current     = product;
-    quizScoreRef.current   = 0;
-    quizTotalRef.current   = 0;
-    totalPointsRef.current = 0;
-    achievementsRef.current = [];
-    setSelectedProduct(product);
-    setQuizScore(0);
-    setQuizTotal(0);
-    setTotalPoints(0);
-    setAchievements([]);
-    setQuizAnswers([]);
+    productRef.current = product;
+    quizScoreRef.current = 0; quizTotalRef.current = 0; totalPointsRef.current = 0; achievementsRef.current = [];
+    setSelectedProduct(product); setQuizScore(0); setQuizTotal(0); setTotalPoints(0);
+    setAchievements([]); setQuizAnswers([]);
     setStage("quiz");
   }, []);
 
@@ -133,13 +148,8 @@ function Game() {
   }, []);
 
   const handleQuizComplete = useCallback((score: number, total: number, points: number, answers: QuizAnswerRecord[]) => {
-    quizScoreRef.current   = score;
-    quizTotalRef.current   = total;
-    totalPointsRef.current = points;
-    setQuizScore(score);
-    setQuizTotal(total);
-    setTotalPoints(points);
-    setQuizAnswers(answers);
+    quizScoreRef.current = score; quizTotalRef.current = total; totalPointsRef.current = points;
+    setQuizScore(score); setQuizTotal(total); setTotalPoints(points); setQuizAnswers(answers);
     setStage("quizReview");
   }, []);
 
@@ -186,16 +196,14 @@ function Game() {
   }, []);
 
   const handleBackToIntro = useCallback(() => { setStage("intro"); }, []);
-  const handleLogout = useCallback(() => { logout(); setStage("login"); }, [logout]);
+
+  const handleAdminLogout = useCallback(() => {
+    logout();
+    setStage("intro");
+  }, [logout]);
 
   const blockedStages: Stage[] = ["quiz", "quizReview", "explorer", "matching", "results"];
   if (!selectedProduct && blockedStages.includes(stage)) return null;
-
-  if (authLoading) return (
-    <div className="min-h-screen flex items-center justify-center" style={{ background: "#0F172A" }}>
-      <div className="text-sm font-semibold animate-pulse" style={{ color: "#00AEF0" }}>Loading…</div>
-    </div>
-  );
 
   return (
     <div className="relative" dir={isRTL ? "rtl" : "ltr"}>
@@ -204,13 +212,15 @@ function Game() {
       )}
 
       <AnimatePresence mode="wait">
-        {stage === "login" && (
+        {/* Admin login — only shown when navigating to /#admin without a session */}
+        {stage === "admin-login" && (
           <LoginPage
-            key="login"
-            onLoginSuccess={() => {}}
-            onGuestClick={() => setStage("joinCode")}
+            key="admin-login"
+            onLoginSuccess={() => setStage("admin")}
+            onGuestClick={() => setStage("intro")}
           />
         )}
+
         {stage === "intro" && (
           <IntroPage
             key="intro"
@@ -221,23 +231,19 @@ function Game() {
             onCategorySelect={handleCategorySelect}
           />
         )}
+
         {stage === "productLibrary" && (
-          <ProductLibraryPage
-            key="productLibrary"
-            onBack={handleBackToIntro}
-            onAdmin={handleAdmin}
-          />
+          <ProductLibraryPage key="productLibrary" onBack={handleBackToIntro} onAdmin={handleAdmin} />
         )}
+
         {stage === "joinCode" && (
-          <JoinPage
-            key="joinCode"
-            onJoin={handleJoin}
-            onBack={handleBackToIntro}
-          />
+          <JoinPage key="joinCode" onJoin={handleJoin} onBack={handleBackToIntro} />
         )}
+
         {stage === "admin" && (
-          <AdminPage key="admin" onLogout={handleLogout} />
+          <AdminPage key="admin" onLogout={handleAdminLogout} />
         )}
+
         {stage === "productSelect" && (
           <ProductSelectPage
             key="productSelect"
@@ -248,6 +254,7 @@ function Game() {
             onAdmin={handleAdmin}
           />
         )}
+
         {stage === "quiz" && selectedProduct && (
           <QuizPage key={`quiz-${selectedProduct.id}`} playerName={playerName} product={selectedProduct} onComplete={handleQuizComplete} onAchievement={handleAchievement} />
         )}

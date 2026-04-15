@@ -6,6 +6,7 @@ import { useAuth } from "@/context/AuthContext";
 interface LoginPageProps {
   onLoginSuccess: () => void;
   onGuestClick: () => void;
+  guestLabel?: string;
 }
 
 const ROLE_INFO = {
@@ -14,7 +15,7 @@ const ROLE_INFO = {
   promoter:        { label: "Promoter",         icon: <Users     className="w-4 h-4" />, color: "#00AEF0" },
 };
 
-export default function LoginPage({ onLoginSuccess, onGuestClick }: LoginPageProps) {
+export default function LoginPage({ onLoginSuccess, onGuestClick, guestLabel }: LoginPageProps) {
   const { login } = useAuth();
   const [email, setEmail]       = useState("");
   const [password, setPassword] = useState("");
@@ -129,14 +130,11 @@ export default function LoginPage({ onLoginSuccess, onGuestClick }: LoginPagePro
       {/* Guest entry */}
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }}
         className="mt-6 text-center">
-        <p className="text-sm" style={{ color: "#64748B" }}>
-          Joining a training session?{" "}
-          <button onClick={onGuestClick}
-            className="font-bold transition-colors hover:opacity-80"
-            style={{ color: "#00AEF0" }}>
-            Enter Join Code →
-          </button>
-        </p>
+        <button onClick={onGuestClick}
+          className="text-sm font-semibold transition-colors hover:opacity-70"
+          style={{ color: "#64748B" }}>
+          {guestLabel ?? "← Back to App"}
+        </button>
       </motion.div>
 
       {/* Footer */}
