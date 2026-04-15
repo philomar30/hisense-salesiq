@@ -12,7 +12,8 @@ export interface CoolingSpec {
   icon: string;
   colors: string[];
   specs: {
-    totalCapacity?: string;
+    grossCapacity?: string;     // L (from spec sheet)
+    netCapacity?: string;          // L (usable volume)
     fridgeCapacity?: string;
     freezerCapacity?: string;
     flexZone?: string;        // convertible/flex zone
@@ -49,7 +50,8 @@ export const MULTI_DOOR: CoolingSpec[] = [
     icon: "❄️",
     colors: ["Black", "Inox"],
     specs: {
-      totalCapacity: "615 L",
+      grossCapacity: "780 L",
+      netCapacity: "615 L",
       fridgeCapacity: "365 L",
       freezerCapacity: "121 L",
       flexZone: "129 L (My Fresh Choice)",
@@ -86,7 +88,8 @@ export const MULTI_DOOR: CoolingSpec[] = [
     icon: "❄️",
     colors: ["Black"],
     specs: {
-      totalCapacity: "521 L",
+      grossCapacity: "759 L",
+      netCapacity: "521 L",
       fridgeCapacity: "313 L",
       freezerCapacity: "102 L",
       flexZone: "102 L",
@@ -123,7 +126,8 @@ export const MULTI_DOOR: CoolingSpec[] = [
     icon: "❄️",
     colors: ["Black Glass"],
     specs: {
-      totalCapacity: "583 L",
+      grossCapacity: "728 L",
+      netCapacity: "583 L",
       fridgeCapacity: "392 L",
       freezerCapacity: "96 L",
       flexZone: "95 L",
@@ -158,7 +162,8 @@ export const MULTI_DOOR: CoolingSpec[] = [
     icon: "❄️",
     colors: ["Black Glass", "Inox", "Khaki Glass"],
     specs: {
-      totalCapacity: "457 L",
+      grossCapacity: "611 L",
+      netCapacity: "457 L",
       fridgeCapacity: "298 L",
       freezerCapacity: "77 L",
       flexZone: "82 L",
@@ -198,7 +203,8 @@ export const SIDE_BY_SIDE: CoolingSpec[] = [
     icon: "🧊",
     colors: ["Black"],
     specs: {
-      totalCapacity: "614 L",
+      grossCapacity: "819 L",
+      netCapacity: "614 L",
       fridgeCapacity: "399 L",
       freezerCapacity: "215 L",
       energyClass: "UAE 1 Star",
@@ -234,7 +240,8 @@ export const SIDE_BY_SIDE: CoolingSpec[] = [
     icon: "🧊",
     colors: ["Inox"],
     specs: {
-      totalCapacity: "629 L",
+      grossCapacity: "819 L",
+      netCapacity: "629 L",
       fridgeCapacity: "416 L",
       freezerCapacity: "213 L",
       energyClass: "UAE 1 Star",
@@ -270,7 +277,8 @@ export const SIDE_BY_SIDE: CoolingSpec[] = [
     icon: "🧊",
     colors: ["Inox"],
     specs: {
-      totalCapacity: "637 L",
+      grossCapacity: "869 L",
+      netCapacity: "637 L",
       fridgeCapacity: "416 L",
       freezerCapacity: "221 L",
       energyClass: "UAE 1 Star",
@@ -305,7 +313,8 @@ export const SIDE_BY_SIDE: CoolingSpec[] = [
     icon: "🧊",
     colors: ["Inox"],
     specs: {
-      totalCapacity: "637 L",
+      grossCapacity: "869 L",
+      netCapacity: "637 L",
       fridgeCapacity: "416 L",
       freezerCapacity: "221 L",
       energyClass: "UAE 1 Star",
@@ -339,7 +348,8 @@ export const SIDE_BY_SIDE: CoolingSpec[] = [
     icon: "🧊",
     colors: ["Inox"],
     specs: {
-      totalCapacity: "550 L",
+      grossCapacity: "725 L",
+      netCapacity: "550 L",
       fridgeCapacity: "350 L",
       freezerCapacity: "200 L",
       energyClass: "UAE 1 Star",
@@ -375,7 +385,8 @@ export const SIDE_BY_SIDE: CoolingSpec[] = [
     icon: "🧊",
     colors: ["Inox"],
     specs: {
-      totalCapacity: "550 L",
+      grossCapacity: "725 L",
+      netCapacity: "550 L",
       fridgeCapacity: "350 L",
       freezerCapacity: "200 L",
       energyClass: "UAE 1 Star",
@@ -410,7 +421,8 @@ export const SIDE_BY_SIDE: CoolingSpec[] = [
     icon: "🧊",
     colors: ["Black Glass"],
     specs: {
-      totalCapacity: "550 L",
+      grossCapacity: "725 L",
+      netCapacity: "550 L",
       fridgeCapacity: "350 L",
       freezerCapacity: "200 L",
       energyClass: "UAE 1 Star",
@@ -451,7 +463,8 @@ export const TOP_MOUNT: CoolingSpec[] = [
     icon: "🍱",
     colors: ["Inox"],
     specs: {
-      totalCapacity: "635 L",
+      grossCapacity: "826 L",
+      netCapacity: "635 L",
       fridgeCapacity: "492 L",
       freezerCapacity: "143 L",
       energyClass: "UAE 1 Star",
@@ -483,7 +496,8 @@ export const TOP_MOUNT: CoolingSpec[] = [
     icon: "🍱",
     colors: ["Inox"],
     specs: {
-      totalCapacity: "548 L",
+      grossCapacity: "729 L",
+      netCapacity: "548 L",
       fridgeCapacity: "431 L",
       freezerCapacity: "117 L",
       energyClass: "UAE 1 Star",
@@ -515,7 +529,8 @@ export const TOP_MOUNT: CoolingSpec[] = [
     icon: "🍱",
     colors: ["Black"],
     specs: {
-      totalCapacity: "557 L",
+      grossCapacity: "728 L",
+      netCapacity: "557 L",
       fridgeCapacity: "440 L",
       freezerCapacity: "117 L",
       energyClass: "UAE 1 Star",
@@ -547,7 +562,8 @@ export const TOP_MOUNT: CoolingSpec[] = [
     icon: "🍱",
     colors: ["Inox"],
     specs: {
-      totalCapacity: "466 L",
+      grossCapacity: "599 L",
+      netCapacity: "466 L",
       fridgeCapacity: "366 L",
       freezerCapacity: "100 L",
       energyClass: "UAE 1 Star",
@@ -579,7 +595,7 @@ export const TOP_MOUNT: CoolingSpec[] = [
     icon: "🍱",
     colors: ["Inox"],
     specs: {
-      totalCapacity: "424 L",
+      netCapacity: "424 L",
       fridgeCapacity: "323 L",
       freezerCapacity: "101 L",
       energyClass: "UAE 1 Star",
@@ -610,7 +626,7 @@ export const TOP_MOUNT: CoolingSpec[] = [
     icon: "🍱",
     colors: ["Silver"],
     specs: {
-      totalCapacity: "375 L",
+      netCapacity: "375 L",
       fridgeCapacity: "286 L",
       freezerCapacity: "89 L",
       energyClass: "UAE 1 Star",
@@ -641,7 +657,7 @@ export const TOP_MOUNT: CoolingSpec[] = [
     icon: "🍱",
     colors: ["Inox"],
     specs: {
-      totalCapacity: "326 L",
+      netCapacity: "326 L",
       fridgeCapacity: "253 L",
       freezerCapacity: "76 L",
       energyClass: "UAE 1 Star",
@@ -677,7 +693,8 @@ export const BOTTOM_MOUNT: CoolingSpec[] = [
     icon: "🗄️",
     colors: ["Inox"],
     specs: {
-      totalCapacity: "304 L",
+      grossCapacity: "390 L",
+      netCapacity: "304 L",
       fridgeCapacity: "207 L",
       freezerCapacity: "97 L",
       energyClass: "UAE 1 Star",
@@ -715,7 +732,8 @@ export const SINGLE_DOOR: CoolingSpec[] = [
     icon: "🚪",
     colors: ["Black"],
     specs: {
-      totalCapacity: "310 L",
+      grossCapacity: "400 L",
+      netCapacity: "310 L",
       fridgeCapacity: "310 L (convertible)",
       freezerCapacity: "310 L (convertible)",
       energyClass: "UAE 1 Star",
@@ -748,7 +766,8 @@ export const SINGLE_DOOR: CoolingSpec[] = [
     icon: "🚪",
     colors: ["Black"],
     specs: {
-      totalCapacity: "370 L",
+      grossCapacity: "480 L",
+      netCapacity: "370 L",
       fridgeCapacity: "370 L",
       energyClass: "UAE 1 Star",
       climateClass: "SN/N/ST/T",
@@ -778,7 +797,8 @@ export const SINGLE_DOOR: CoolingSpec[] = [
     icon: "🚪",
     colors: ["Inox"],
     specs: {
-      totalCapacity: "592 L",
+      grossCapacity: "769 L",
+      netCapacity: "592 L",
       fridgeCapacity: "592 L (convertible)",
       freezerCapacity: "260 L (when set to freezer)",
       energyClass: "UAE 1 Star",
@@ -810,7 +830,8 @@ export const SINGLE_DOOR: CoolingSpec[] = [
     icon: "🚪",
     colors: ["Inox"],
     specs: {
-      totalCapacity: "385 L",
+      grossCapacity: "509 L",
+      netCapacity: "385 L",
       fridgeCapacity: "385 L (convertible)",
       energyClass: "UAE 1 Star",
       annualEnergy: "356 kWh/year",
@@ -847,7 +868,8 @@ export const CHEST_FREEZERS: CoolingSpec[] = [
     icon: "📦",
     colors: ["White"],
     specs: {
-      totalCapacity: "136 L",
+      grossCapacity: "190 L",
+      netCapacity: "136 L",
       freezerCapacity: "136 L",
       energyClass: "UAE 1 Star",
       annualEnergy: "226 kWh/year",
@@ -868,7 +890,8 @@ export const CHEST_FREEZERS: CoolingSpec[] = [
     icon: "📦",
     colors: ["White"],
     specs: {
-      totalCapacity: "189 L",
+      grossCapacity: "260 L",
+      netCapacity: "189 L",
       freezerCapacity: "189 L",
       energyClass: "UAE 1 Star",
       annualEnergy: "246 kWh/year",
@@ -888,7 +911,8 @@ export const CHEST_FREEZERS: CoolingSpec[] = [
     icon: "📦",
     colors: ["White"],
     specs: {
-      totalCapacity: "240 L",
+      grossCapacity: "330 L",
+      netCapacity: "240 L",
       freezerCapacity: "240 L",
       energyClass: "UAE 1 Star",
       annualEnergy: "266 kWh/year",
@@ -908,7 +932,8 @@ export const CHEST_FREEZERS: CoolingSpec[] = [
     icon: "📦",
     colors: ["White"],
     specs: {
-      totalCapacity: "286 L",
+      grossCapacity: "400 L",
+      netCapacity: "286 L",
       freezerCapacity: "286 L",
       energyClass: "UAE 1 Star",
       annualEnergy: "285 kWh/year",
@@ -928,7 +953,8 @@ export const CHEST_FREEZERS: CoolingSpec[] = [
     icon: "📦",
     colors: ["White"],
     specs: {
-      totalCapacity: "420 L",
+      grossCapacity: "550 L",
+      netCapacity: "420 L",
       freezerCapacity: "420 L",
       energyClass: "UAE 1 Star",
       annualEnergy: "337 kWh/year",
@@ -948,7 +974,8 @@ export const CHEST_FREEZERS: CoolingSpec[] = [
     icon: "📦",
     colors: ["White"],
     specs: {
-      totalCapacity: "500 L",
+      grossCapacity: "650 L",
+      netCapacity: "500 L",
       freezerCapacity: "500 L",
       energyClass: "UAE 1 Star",
       annualEnergy: "369 kWh/year",
@@ -973,7 +1000,7 @@ export const BEVERAGE_COOLERS: CoolingSpec[] = [
     icon: "🥤",
     colors: ["Black door / White body"],
     specs: {
-      totalCapacity: "620 L",
+      netCapacity: "620 L",
       energyClass: "—",
       temperatureRange: "0°C to 10°C",
       dimensions: "1000 × 610 × 1980 mm",
@@ -991,7 +1018,7 @@ export const BEVERAGE_COOLERS: CoolingSpec[] = [
     icon: "🥤",
     colors: ["Black door / White body"],
     specs: {
-      totalCapacity: "397 L",
+      netCapacity: "397 L",
       energyClass: "—",
       temperatureRange: "0°C to 10°C",
       dimensions: "660 × 675 × 2135 mm",
@@ -1009,7 +1036,7 @@ export const BEVERAGE_COOLERS: CoolingSpec[] = [
     icon: "🥤",
     colors: ["Black door / White body"],
     specs: {
-      totalCapacity: "366 L",
+      netCapacity: "366 L",
       energyClass: "—",
       temperatureRange: "0°C to 10°C",
       dimensions: "600 × 665 × 2110 mm",
@@ -1027,7 +1054,7 @@ export const BEVERAGE_COOLERS: CoolingSpec[] = [
     icon: "🥤",
     colors: ["White door / White body"],
     specs: {
-      totalCapacity: "320 L",
+      netCapacity: "320 L",
       energyClass: "—",
       temperatureRange: "0°C to 10°C",
       dimensions: "600 × 675 × 1853 mm",
@@ -1045,7 +1072,7 @@ export const BEVERAGE_COOLERS: CoolingSpec[] = [
     icon: "🥤",
     colors: ["Black door / Black body"],
     specs: {
-      totalCapacity: "249 L",
+      netCapacity: "249 L",
       energyClass: "—",
       temperatureRange: "0°C to 10°C",
       dimensions: "549 × 524 × 1910 mm",

@@ -93,7 +93,7 @@ function CoolingCard({ product }: { product: CoolingSpec }) {
           </div>
           <div className="text-xs font-mono font-bold mb-1.5" style={{ color: ge }}>{product.model}</div>
           <div className="flex flex-wrap gap-1.5">
-            {product.specs.totalCapacity && <span className="text-xs font-semibold px-2 py-0.5 rounded-full flex items-center gap-1" style={{ backgroundColor: "#EFF8FF", color: "#0077B6" }}><Thermometer className="w-3 h-3" />{product.specs.totalCapacity}</span>}
+            {product.specs.netCapacity && <span className="text-xs font-semibold px-2 py-0.5 rounded-full flex items-center gap-1" style={{ backgroundColor: "#EFF8FF", color: "#0077B6" }}><Thermometer className="w-3 h-3" />Net: {product.specs.netCapacity}</span>}
             {product.specs.annualEnergy && <span className="text-xs font-semibold px-2 py-0.5 rounded-full flex items-center gap-1" style={{ backgroundColor: "#F0FDF4", color: "#166534" }}><Zap className="w-3 h-3" />{product.specs.annualEnergy}</span>}
             {product.colors.map(c => <span key={c} className="text-xs px-2 py-0.5 rounded-full border font-medium" style={{ borderColor: "#E2E8F0", color: "#64748B" }}>{c}</span>)}
           </div>
@@ -109,7 +109,8 @@ function CoolingCard({ product }: { product: CoolingSpec }) {
                 <div className="rounded-xl border px-4" style={{ borderColor: "#E2E8F0" }}>
                   <SpecRow label="Customer Model" value={product.model} />
                   <SpecRow label="Factory Model" value={product.factoryModel} />
-                  <SpecRow label="Total Capacity" value={product.specs.totalCapacity} />
+                  <SpecRow label="Gross Capacity" value={product.specs.grossCapacity} />
+                  <SpecRow label="Net Capacity" value={product.specs.netCapacity} />
                   <SpecRow label="Fridge Capacity" value={product.specs.fridgeCapacity} />
                   <SpecRow label="Freezer Capacity" value={product.specs.freezerCapacity} />
                   {product.specs.flexZone && <SpecRow label="Flex Zone" value={product.specs.flexZone} />}
