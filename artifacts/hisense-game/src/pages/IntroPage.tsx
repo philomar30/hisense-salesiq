@@ -149,28 +149,6 @@ export default function IntroPage({ onStart, onAdmin, onProductLibrary, onJoinCo
             </button>
           </motion.div>
 
-          {/* Product showcase strip */}
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}
-            className="mt-10 flex gap-3 overflow-x-auto pb-2 justify-center flex-wrap"
-          >
-            {ALL_PRODUCTS.map((p, i) => (
-              <motion.button
-                key={p.id}
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: 0.35 + i * 0.06 }}
-                onClick={scrollToForm}
-                className="flex-shrink-0 flex items-center gap-2.5 px-3 py-2.5 rounded-xl border transition-all hover:scale-105"
-                style={{ backgroundColor: "rgba(255,255,255,0.06)", borderColor: "rgba(255,255,255,0.12)" }}
-              >
-                <span className="text-2xl">{p.icon}</span>
-                <div className="text-start">
-                  <div className="text-xs font-bold text-white">{p.name}</div>
-                  <div className="text-xs font-mono" style={{ color: "#00AEF0" }}>{p.model}</div>
-                </div>
-              </motion.button>
-            ))}
-          </motion.div>
         </div>
       </section>
 
