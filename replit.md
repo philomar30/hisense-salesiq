@@ -4,33 +4,34 @@
 
 pnpm workspace monorepo using TypeScript. Each package manages its own dependencies.
 
-## Hisense Promoter Training Game
+## Hisense Quiztastic
 
-An interactive multi-product promoter training game covering 5 Hisense products across 3 categories.
+Branded name: **Hisense Quiztastic** — an interactive promoter training game covering 6 products (5 Hisense + Gorenje 2026 range). GCC countries only (UAE, Oman, Bahrain, Qatar, Kuwait). English only.
 
-**Products:**
+**Products (6 total):**
 - Refrigerators: PureView Series (BCD-600W) and PureFlat Smart Series (BCD-628W)
 - Washing Machines: Series 1i and Series 5i (WF5I1245BWR)
 - Washer-Dryers: X-zone Master Series
+- Full Range (Gorenje): Gorenje G-Series 2026
 
 **Architecture:**
 - `src/data/types.ts` — `ProductConfig` interface (the single source of truth for product shape)
-- `src/data/productRegistry.ts` — `ALL_PRODUCTS` array used to drive product selection and intro screen
+- `src/data/productRegistry.ts` — `ALL_PRODUCTS` array (6 products) used to drive product selection and intro screen
 - `src/data/*Data.ts` — one file per product: 18 quiz questions, 12+ features, 10 match pairs, achievements, selling tips, specHighlights
-- `src/pages/ProductSelectPage.tsx` — grouped product card grid (Fridges / Washers / Washer-Dryers)
-- `src/App.tsx` — flow: intro → productSelect → quiz → explorer → matching → results; threads `selectedProduct: ProductConfig` to all child pages
-- `src/utils/scoreTracker.ts` — scores are saved to PostgreSQL via the API server (`POST /api/scores`) with localStorage as an instant/offline fallback; scores upserted by `sessionId` so partial (quiz-only) entries update to complete when the full session finishes; Excel export includes "Product Trained" and "Session Complete" columns
-- `artifacts/api-server/src/routes/scores.ts` — REST endpoints: `GET /api/scores`, `POST /api/scores` (upsert), `DELETE /api/scores`; backed by `promoter_scores` table in Replit PostgreSQL via drizzle-orm
-- `lib/db/src/schema/index.ts` — `promoterScoresTable` drizzle schema (run `pnpm --filter @workspace/db run push` after schema changes)
-- Keep-alive: `App.tsx` pings `GET /api/healthz` on mount and every 4 minutes so the server never idles
+- `src/pages/ProductSelectPage.tsx` — grouped product card grid (Fridges / Washers / Washer-Dryers / Gorenje)
+- `src/App.tsx` — flow: intro → productSelect → quiz → quizReview → explorer → matching → results; threads `selectedProduct: ProductConfig` to all child pages
+- `src/hooks/useProductContent.ts` — hook that fetches content from DB (`/api/content/:productId`) and falls back to static product data if DB is empty
+- `src/utils/scoreTracker.ts` — scores saved to PostgreSQL via API (`POST /api/scores`) with localStorage fallback; upserted by `sessionId`; Excel export includes Session Complete column
+- `artifacts/api-server/src/routes/scores.ts` — REST: `GET/POST/DELETE /api/scores`; backed by `promoter_scores` table
+- `artifacts/api-server/src/routes/content.ts` — CMS CRUD: `GET /api/content/:productId`, `POST /api/content/:productId/seed`, `POST/PUT/DELETE /api/questions/:id`, `POST/PUT/DELETE /api/features/:id`, `POST/PUT/DELETE /api/matches/:id`
+- `lib/db/src/schema/index.ts` — drizzle schema: `promoterScoresTable`, `quizQuestionsTable`, `productFeaturesTable`, `matchPairsTable`
+- Keep-alive: `App.tsx` pings `GET /api/healthz` every 4 minutes
 
-**Bilingual support (English / GCC Arabic):**
-- `src/i18n/LanguageContext.tsx` — React context with `lang`, `setLang()`, `t()` helper, `isRTL` flag
-- `src/i18n/ui.ts` — ~90 UI string keys in English and Arabic (UIKey type-safe union)
-- `src/i18n/arabicTranslations.ts` — all 90 quiz questions × 5 products in Arabic (keyed by productId + questionId)
-- Floating language toggle button (top-right in LTR, auto-flips to top-left in RTL) visible on all screens
-- `dir="rtl/ltr"` applied to root container; CSS logical properties (`text-start`, `ms-`, `me-`, `end-`) used throughout
-- Arabic quiz content fallback: if no Arabic translation exists, English question is shown instead
+**Admin Portal (password: Hisense@Admin):**
+- Tab 1: Score Tracker — live DB scores, sort/filter, Excel export, clear
+- Tab 2: Content Library — Wayground-inspired CMS; select a product → manage Questions / Features / Match Pairs; Add/Edit/Delete with modals; "Load Defaults" seeds from static data
+
+**Certification ranks:** Trainee → 🥉 Bronze (1000+) → 🥈 Silver (1600+) → 🥇 Gold (2200+) → 💎 Platinum (3000+)
 
 **Game features per product:**
 - 18-question quiz bank (12 randomly selected per session) with category-specific questions

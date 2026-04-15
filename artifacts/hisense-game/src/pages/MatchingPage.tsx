@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { CheckCircle, Timer } from "lucide-react";
 import type { ProductConfig } from "@/data/types";
 import { useLanguage } from "@/i18n/LanguageContext";
+import { useProductContent } from "@/hooks/useProductContent";
 
 interface MatchingPageProps {
   playerName: string;
@@ -24,6 +25,7 @@ const PAIRS_TO_USE = 8;
 
 export default function MatchingPage({ playerName, product, onComplete, onAchievement }: MatchingPageProps) {
   const { t } = useLanguage();
+  const { matchPairs: dbMatchPairs } = useProductContent(product);
   const [cards, setCards] = useState<Card[]>([]);
   const [selected, setSelected] = useState<Card[]>([]);
   const [matches, setMatches] = useState(0);
@@ -36,7 +38,8 @@ export default function MatchingPage({ playerName, product, onComplete, onAchiev
   const [isLocked, setIsLocked] = useState(false);
 
   useEffect(() => {
-    const shuffled = [...product.matchPairs].sort(() => Math.random() - 0.5).slice(0, PAIRS_TO_USE);
+    const source = dbMatchPairs.length > 0 ? dbMatchPairs : product.matchPairs;
+    const shuffled = [...source].sort(() => Math.random() - 0.5).slice(0, PAIRS_TO_USE);
     const featureCards: Card[] = shuffled.map(p => ({
       id: `f-${p.id}`,
       text: p.feature,
@@ -54,7 +57,7 @@ export default function MatchingPage({ playerName, product, onComplete, onAchiev
       selected: false,
     }));
     setCards([...featureCards, ...benefitCards]);
-  }, []);
+  }, [dbMatchPairs, product.matchPairs]);
 
   useEffect(() => {
     if (completed) return;

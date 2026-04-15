@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ChevronRight, CheckCircle, Info, Star, Lightbulb, X, Trophy } from "lucide-react";
 import type { ProductConfig } from "@/data/types";
 import { useLanguage } from "@/i18n/LanguageContext";
+import { useProductContent } from "@/hooks/useProductContent";
 
 interface ExplorerPageProps {
   playerName: string;
@@ -12,7 +13,9 @@ interface ExplorerPageProps {
 
 export default function ExplorerPage({ playerName, product, onComplete }: ExplorerPageProps) {
   const { t } = useLanguage();
-  const { features: FEATURES, categoryMeta: CATEGORIES, spec: PRODUCT_SPEC, specHighlights, competitorComparison } = product;
+  const { features: dbFeatures } = useProductContent(product);
+  const FEATURES = dbFeatures.length > 0 ? dbFeatures : product.features;
+  const { categoryMeta: CATEGORIES, spec: PRODUCT_SPEC, specHighlights, competitorComparison } = product;
 
   const [selectedFeature, setSelectedFeature] = useState<string | null>(null);
   const [viewed, setViewed] = useState<Set<string>>(new Set());

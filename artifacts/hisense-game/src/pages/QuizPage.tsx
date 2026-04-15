@@ -5,6 +5,7 @@ import type { ProductConfig, QuizAnswerRecord } from "@/data/types";
 import { ProgressBar } from "@/components/ProgressBar";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { arabicQuizTranslations } from "@/i18n/arabicTranslations";
+import { useProductContent } from "@/hooks/useProductContent";
 
 interface QuizPageProps {
   playerName: string;
@@ -21,10 +22,12 @@ const KAHOOT_LABELS = ["A", "B", "C", "D"];
 
 export default function QuizPage({ playerName, product, onComplete, onAchievement }: QuizPageProps) {
   const { t, lang } = useLanguage();
+  const { questions: dbQuestions, loading: contentLoading } = useProductContent(product);
 
   const questions = useMemo(() => {
-    return [...product.quizQuestions].sort(() => Math.random() - 0.5).slice(0, Math.min(12, product.quizQuestions.length));
-  }, [product]);
+    if (dbQuestions.length === 0) return [];
+    return [...dbQuestions].sort(() => Math.random() - 0.5).slice(0, Math.min(12, dbQuestions.length));
+  }, [dbQuestions]);
 
   const [currentQ, setCurrentQ] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);

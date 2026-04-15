@@ -1,6 +1,6 @@
 import { useState, useMemo, useCallback, useEffect } from "react";
 import { motion } from "framer-motion";
-import { Download, Trash2, LogOut, Search, ChevronUp, ChevronDown, RefreshCw, Wifi, WifiOff } from "lucide-react";
+import { Download, Trash2, LogOut, Search, ChevronUp, ChevronDown, RefreshCw, Wifi, WifiOff, BarChart3, BookOpen } from "lucide-react";
 import {
   apiLoadAllScores,
   apiClearAllScores,
@@ -9,6 +9,7 @@ import {
   downloadExcel,
   type ScoreEntry,
 } from "@/utils/scoreTracker";
+import ContentLibraryTab from "./ContentLibraryTab";
 
 interface AdminPageProps {
   onLogout: () => void;
@@ -16,6 +17,7 @@ interface AdminPageProps {
 
 type SortKey = keyof ScoreEntry;
 type SortDir = "asc" | "desc";
+type AdminTab = "scores" | "content";
 
 const CERT_COLOR: Record<string, string> = {
   Platinum: "text-cyan-300",
@@ -33,6 +35,7 @@ function certColor(rank: string) {
 }
 
 export default function AdminPage({ onLogout }: AdminPageProps) {
+  const [adminTab, setAdminTab] = useState<AdminTab>("scores");
   const [scores, setScores] = useState<ScoreEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [source, setSource] = useState<"db" | "local" | "none">("none");
@@ -146,7 +149,7 @@ export default function AdminPage({ onLogout }: AdminPageProps) {
           <div>
             <div className="font-display text-2xl font-black text-white">Admin Portal</div>
             <div className="flex items-center gap-2 mt-0.5">
-              <p className="text-xs text-muted-foreground">Hisense Promoter Training · Score Management</p>
+              <p className="text-xs text-muted-foreground">Hisense Quiztastic</p>
               {!loading && (
                 <span className={`flex items-center gap-1 text-xs font-bold ${source === "db" ? "text-green-400" : source === "local" ? "text-yellow-400" : "text-red-400"}`}>
                   {source === "db" ? <><Wifi className="w-3 h-3" /> Database</> : source === "local" ? <><WifiOff className="w-3 h-3" /> Offline cache</> : null}
@@ -173,6 +176,34 @@ export default function AdminPage({ onLogout }: AdminPageProps) {
             </button>
           </div>
         </motion.div>
+
+        {/* Admin tab switcher */}
+        <div className="flex gap-1 mb-5 bg-secondary/30 border border-border rounded-xl p-1">
+          <button
+            onClick={() => setAdminTab("scores")}
+            className={`flex-1 flex items-center justify-center gap-2 text-sm font-bold px-4 py-2 rounded-lg transition-all ${adminTab === "scores" ? "bg-primary text-black" : "text-muted-foreground hover:text-white"}`}
+          >
+            <BarChart3 className="w-3.5 h-3.5" />
+            Score Tracker
+          </button>
+          <button
+            onClick={() => setAdminTab("content")}
+            className={`flex-1 flex items-center justify-center gap-2 text-sm font-bold px-4 py-2 rounded-lg transition-all ${adminTab === "content" ? "bg-primary text-black" : "text-muted-foreground hover:text-white"}`}
+          >
+            <BookOpen className="w-3.5 h-3.5" />
+            Content Library
+          </button>
+        </div>
+
+        {/* Content Library tab */}
+        {adminTab === "content" && (
+          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
+            <ContentLibraryTab />
+          </motion.div>
+        )}
+
+        {/* Score Tracker tab */}
+        {adminTab === "scores" && <div>
 
         {/* Stats strip */}
         <motion.div
@@ -350,6 +381,7 @@ export default function AdminPage({ onLogout }: AdminPageProps) {
             Showing {filtered.length} of {scores.length} sessions · Sorted by {String(sortKey)} {sortDir}
           </p>
         )}
+        </div>}
       </div>
     </div>
   );

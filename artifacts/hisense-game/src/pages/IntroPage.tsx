@@ -99,14 +99,19 @@ export default function IntroPage({ onStart, onAdmin }: IntroPageProps) {
             animate={{ scale: 1, opacity: 1 }}
             transition={{ duration: 0.4 }}
           >
-            {/* Hisense brand name in official blue */}
+            {/* Hisense Quiztastic branding */}
             <h1
-              className="font-display text-6xl font-black leading-none tracking-tight mb-2"
+              className="font-display text-6xl font-black leading-none tracking-tight mb-1"
               style={{ color: "#00AEF0", textShadow: "0 0 30px rgba(0,174,240,0.5), 0 0 60px rgba(0,174,240,0.2)" }}
             >
               {t("appTitle")}
             </h1>
-            <h2 className="font-display text-xl font-black text-white mb-3 tracking-wide">{t("appSubtitle")}</h2>
+            <h2
+              className="font-display text-4xl font-black mb-3 tracking-widest uppercase"
+              style={{ color: "#ffffff", letterSpacing: "0.15em" }}
+            >
+              {t("appSubtitle")}
+            </h2>
 
             {/* Badge */}
             <div className="flex items-center justify-center">

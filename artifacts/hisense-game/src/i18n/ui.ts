@@ -124,7 +124,7 @@ type TranslationMap = Record<UIKey, string>;
 
 const en: TranslationMap = {
   appTitle: "HISENSE",
-  appSubtitle: "Promoter Training Game",
+  appSubtitle: "Quiztastic",
   appTagline: "{count} Products · Quiz · Explorer · Matching Challenge",
   trainingSessionsCompleted: "{count} training session{s} completed so far",
   chooseCategoryLabel: "Choose a category to train on",
