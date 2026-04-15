@@ -1,12 +1,13 @@
 import { useState, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { ChevronRight, BookOpen, Lightbulb, Puzzle } from "lucide-react";
 import { loadAllScores } from "@/utils/scoreTracker";
 import { ALL_PRODUCTS } from "@/data/productRegistry";
 import type { ProductConfig } from "@/data/types";
 import { useLanguage } from "@/i18n/LanguageContext";
 import AppNav from "@/components/AppNav";
-import { useCategories, type TrainingCategory } from "@/hooks/useCategories";
+import { useCategories } from "@/hooks/useCategories";
+import HeroGallery from "@/components/HeroGallery";
 
 interface IntroPageProps {
   onStart: (name: string, country: string, storeLocation: string, initialCategory?: ProductConfig["type"] | null) => void;
@@ -24,26 +25,6 @@ const STAGE_ITEMS = [
   { icon: Puzzle,    color: "#8B5CF6", bg: "rgba(139,92,246,0.1)", label: "Matching Challenge",  desc: "Match features to benefits"  },
 ];
 
-const DIVISION_CONFIG = {
-  HA: {
-    label: "Home Appliances",
-    abbr: "HA",
-    icon: "🏠",
-    gradient: "linear-gradient(135deg, #0077B6 0%, #023E8A 100%)",
-    lightBg: "#EFF8FF",
-    border: "#BAE0FD",
-    desc: "Refrigerators, Washing Machines, Dishwashers & more",
-  },
-  TV: {
-    label: "TV & Audio",
-    abbr: "TV",
-    icon: "📺",
-    gradient: "linear-gradient(135deg, #3D405B 0%, #1a1a2e 100%)",
-    lightBg: "#F5F3FF",
-    border: "#DDD6FE",
-    desc: "TVs, Laser TVs, Audio & Toshiba products",
-  },
-};
 
 export default function IntroPage({ onStart, onAdmin, onProductLibrary, onJoinCode, onCategorySelect }: IntroPageProps) {
   const { t } = useLanguage();
@@ -52,23 +33,12 @@ export default function IntroPage({ onStart, onAdmin, onProductLibrary, onJoinCo
   const [country, setCountry]           = useState("");
   const [storeLocation, setStoreLocation] = useState("");
   const [error, setError]               = useState("");
-  const [activeDivision, setActiveDivision] = useState<"HA" | "TV" | null>(null);
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
   const formRef   = useRef<HTMLDivElement>(null);
   const prevScores = loadAllScores();
 
   const scrollToForm = () =>
     formRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-
-  const handleDivisionClick = (div: "HA" | "TV") => {
-    setActiveDivision(prev => (prev === div ? null : div));
-    setSelectedCategoryId(null);
-  };
-
-  const handleCategoryClick = (cat: TrainingCategory) => {
-    setSelectedCategoryId(prev => (prev === cat.id ? null : cat.id));
-    setTimeout(scrollToForm, 120);
-  };
 
   const handleStart = () => {
     if (!name.trim())        { setError(t("nameRequired"));    formRef.current?.scrollIntoView({ behavior: "smooth" }); return; }
@@ -81,10 +51,6 @@ export default function IntroPage({ onStart, onAdmin, onProductLibrary, onJoinCo
 
   const allCategories = [...haCategories, ...tvCategories];
   const selectedCat   = allCategories.find(c => c.id === selectedCategoryId);
-  const activeCategories = activeDivision === "HA" ? haCategories : tvCategories;
-
-  const productsForCategory = (catId: string) =>
-    ALL_PRODUCTS.filter(p => p.type === catId);
 
   return (
     <div className="wg-shell">
@@ -152,126 +118,21 @@ export default function IntroPage({ onStart, onAdmin, onProductLibrary, onJoinCo
         </div>
       </section>
 
-      {/* ── Division Cards ────────────────────────────────── */}
-      <section id="browse-section" className="py-12 px-4 sm:px-6" style={{ backgroundColor: "#F8FAFC" }}>
+      {/* ── Hero Gallery ──────────────────────────────────── */}
+      <section id="browse-section" className="py-10 px-4 sm:px-6" style={{ backgroundColor: "#F8FAFC" }}>
         <div className="max-w-4xl mx-auto">
-          <h2 className="font-bold text-2xl mb-1" style={{ color: "#0F172A" }}>Choose Your Division</h2>
-          <p className="text-sm mb-6" style={{ color: "#64748B" }}>Select a product division to see its training categories</p>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
-            {(["HA", "TV"] as const).map(div => {
-              const cfg = DIVISION_CONFIG[div];
-              const isActive = activeDivision === div;
-              const cats = div === "HA" ? haCategories : tvCategories;
-              const productCount = ALL_PRODUCTS.filter(p => cats.some(c => c.id === p.type)).length;
-              return (
-                <motion.button
-                  key={div}
-                  onClick={() => handleDivisionClick(div)}
-                  className="group text-start rounded-2xl overflow-hidden transition-all"
-                  style={{
-                    boxShadow: isActive
-                      ? `0 0 0 3px #00AEF0, 0 8px 24px rgba(0,174,240,0.2)`
-                      : "0 2px 12px rgba(0,0,0,0.08)",
-                    backgroundColor: "#ffffff",
-                  }}
-                >
-                  {/* Gradient header */}
-                  <div className="h-32 flex items-center gap-5 px-6 relative overflow-hidden" style={{ background: cfg.gradient }}>
-                    {isActive && (
-                      <div className="absolute top-3 right-3 w-6 h-6 rounded-full flex items-center justify-center bg-white/20 backdrop-blur-sm">
-                        <span className="text-white text-xs font-bold">✓</span>
-                      </div>
-                    )}
-                    <span className="text-5xl">{cfg.icon}</span>
-                    <div>
-                      <div className="text-white/70 text-xs font-bold tracking-widest uppercase">{cfg.abbr}</div>
-                      <div className="text-white font-black text-2xl leading-tight">{cfg.label}</div>
-                    </div>
-                  </div>
-                  {/* Body */}
-                  <div className="px-5 py-4">
-                    <p className="text-sm mb-3" style={{ color: "#64748B" }}>{cfg.desc}</p>
-                    <div className="flex items-center justify-between">
-                      <div className="flex gap-1.5">
-                        {cats.slice(0, 4).map(c => (
-                          <span key={c.id} className="text-xs rounded-full px-2 py-0.5 font-medium border" style={{ backgroundColor: cfg.lightBg, borderColor: cfg.border, color: "#374151" }}>
-                            {c.icon} {c.label}
-                          </span>
-                        ))}
-                        {cats.length > 4 && <span className="text-xs text-gray-400">+{cats.length - 4}</span>}
-                      </div>
-                      <span className="text-xs font-semibold" style={{ color: "#94A3B8" }}>{productCount} products</span>
-                    </div>
-                  </div>
-                </motion.button>
-              );
-            })}
+          <div className="flex items-end justify-between mb-4">
+            <div>
+              <h2 className="font-bold text-2xl mb-0.5" style={{ color: "#0F172A" }}>Featured Products</h2>
+              <p className="text-sm" style={{ color: "#64748B" }}>Premium & upcoming Hisense models — click to explore</p>
+            </div>
+            <span className="hidden sm:block text-xs font-semibold px-3 py-1 rounded-full border"
+              style={{ color: "#00AEF0", borderColor: "rgba(0,174,240,0.25)", backgroundColor: "rgba(0,174,240,0.06)" }}>
+              {ALL_PRODUCTS.length} products in training
+            </span>
           </div>
 
-          {/* Expandable subcategory grid */}
-          <AnimatePresence>
-            {activeDivision && (
-              <motion.div
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: "auto" }}
-                exit={{ opacity: 0, height: 0 }}
-                transition={{ duration: 0.25 }}
-                className="overflow-hidden"
-              >
-                <h3 className="font-bold text-base mb-4 flex items-center gap-2" style={{ color: "#0F172A" }}>
-                  <span>{DIVISION_CONFIG[activeDivision].icon}</span>
-                  {DIVISION_CONFIG[activeDivision].label} — Categories
-                </h3>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-2">
-                  {activeCategories.map((cat, gi) => {
-                    const prods = productsForCategory(cat.id);
-                    const isSelected = selectedCategoryId === cat.id;
-                    return (
-                      <motion.button
-                        key={cat.id}
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: gi * 0.05 }}
-                        onClick={() => handleCategoryClick(cat)}
-                        className="group text-start rounded-2xl overflow-hidden transition-all hover:-translate-y-0.5"
-                        style={{
-                          backgroundColor: "#ffffff",
-                          boxShadow: isSelected
-                            ? `0 0 0 2px #00AEF0, 0 4px 16px rgba(0,174,240,0.2)`
-                            : "0 1px 8px rgba(0,0,0,0.06)",
-                          border: `1px solid ${isSelected ? "#00AEF0" : "#E2E8F0"}`,
-                        }}
-                      >
-                        <div className="h-20 flex items-center justify-center relative" style={{ background: `linear-gradient(135deg, ${cat.gradientStart}, ${cat.gradientEnd})` }}>
-                          {isSelected && (
-                            <div className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-white/20 flex items-center justify-center">
-                              <span className="text-white text-xs">✓</span>
-                            </div>
-                          )}
-                          <span className="text-4xl group-hover:scale-110 transition-transform">{cat.icon}</span>
-                        </div>
-                        <div className="p-2.5">
-                          <div className="font-bold text-xs leading-tight mb-0.5" style={{ color: "#0F172A" }}>{cat.label}</div>
-                          {prods.length > 0 ? (
-                            <div className="text-xs" style={{ color: "#64748B" }}>{prods.length} product{prods.length !== 1 ? "s" : ""}</div>
-                          ) : (
-                            <div className="text-xs" style={{ color: "#94A3B8" }}>Coming soon</div>
-                          )}
-                        </div>
-                      </motion.button>
-                    );
-                  })}
-                </div>
-                {selectedCat && (
-                  <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-xs mt-2" style={{ color: "#00AEF0" }}>
-                    {selectedCat.icon} <strong>{selectedCat.label}</strong> selected —{" "}
-                    <button className="underline" style={{ color: "#64748B" }} onClick={() => setSelectedCategoryId(null)}>clear</button>
-                  </motion.p>
-                )}
-              </motion.div>
-            )}
-          </AnimatePresence>
+          <HeroGallery onSlideClick={scrollToForm} />
         </div>
       </section>
 
