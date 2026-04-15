@@ -86,3 +86,20 @@ export const trainingCategoriesTable = pgTable("training_categories", {
 
 export type TrainingCategory = typeof trainingCategoriesTable.$inferSelect;
 export type InsertTrainingCategory = typeof trainingCategoriesTable.$inferInsert;
+
+// ─── Session codes (promoter join codes) ──────────────────────────────────────
+
+export const sessionCodesTable = pgTable("session_codes", {
+  id: serial("id").primaryKey(),
+  code: text("code").notNull().unique(),
+  name: text("name").notNull(),          // e.g. "UAE Training Day 1"
+  division: text("division").notNull().default("all"), // "HA", "TV", or "all"
+  createdBy: text("created_by").notNull().default("Admin"),
+  isActive: boolean("is_active").notNull().default(true),
+  usageCount: integer("usage_count").notNull().default(0),
+  expiresAt: timestamp("expires_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export type SessionCode = typeof sessionCodesTable.$inferSelect;
+export type InsertSessionCode = typeof sessionCodesTable.$inferInsert;

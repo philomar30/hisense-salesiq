@@ -3,6 +3,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AnimatePresence } from "framer-motion";
 import IntroPage from "@/pages/IntroPage";
 import ProductSelectPage from "@/pages/ProductSelectPage";
+import ProductLibraryPage from "@/pages/ProductLibraryPage";
+import JoinPage from "@/pages/JoinPage";
 import QuizPage from "@/pages/QuizPage";
 import QuizReviewPage from "@/pages/QuizReviewPage";
 import ExplorerPage from "@/pages/ExplorerPage";
@@ -16,7 +18,7 @@ import { LanguageProvider, useLanguage } from "@/i18n/LanguageContext";
 
 const queryClient = new QueryClient();
 
-type Stage = "intro" | "productSelect" | "quiz" | "quizReview" | "explorer" | "matching" | "results" | "admin";
+type Stage = "intro" | "productLibrary" | "joinCode" | "productSelect" | "quiz" | "quizReview" | "explorer" | "matching" | "results" | "admin";
 
 interface AchievementNotif {
   id: string;
@@ -28,40 +30,41 @@ function Game() {
   const { isRTL } = useLanguage();
   const [stage, setStage] = useState<Stage>("intro");
 
-  // Keep-alive: ping the API server every 4 minutes so it never idles down
+  // Keep-alive: ping the API server every 4 minutes
   useEffect(() => {
     const ping = () => fetch("/api/healthz", { method: "GET" }).catch(() => {});
-    ping(); // immediate first ping
+    ping();
     const id = setInterval(ping, 4 * 60 * 1000);
     return () => clearInterval(id);
   }, []);
-  const [playerName, setPlayerName] = useState("");
+
+  const [playerName, setPlayerName]         = useState("");
   const [promoterCountry, setPromoterCountry] = useState("");
-  const [promoterStore, setPromoterStore] = useState("");
+  const [promoterStore, setPromoterStore]   = useState("");
   const [initialCategory, setInitialCategory] = useState<ProductConfig["type"] | null>(null);
   const [selectedProduct, setSelectedProduct] = useState<ProductConfig | null>(null);
-  const [quizScore, setQuizScore] = useState(0);
-  const [quizTotal, setQuizTotal] = useState(0);
-  const [totalPoints, setTotalPoints] = useState(0);
-  const [achievements, setAchievements] = useState<string[]>([]);
-  const [notification, setNotification] = useState<AchievementNotif | null>(null);
-  const [quizAnswers, setQuizAnswers] = useState<QuizAnswerRecord[]>([]);
+  const [quizScore, setQuizScore]           = useState(0);
+  const [quizTotal, setQuizTotal]           = useState(0);
+  const [totalPoints, setTotalPoints]       = useState(0);
+  const [achievements, setAchievements]     = useState<string[]>([]);
+  const [notification, setNotification]     = useState<AchievementNotif | null>(null);
+  const [quizAnswers, setQuizAnswers]       = useState<QuizAnswerRecord[]>([]);
   const sessionStartRef = useRef<number>(Date.now());
 
-  // Stable refs so callbacks always have the latest values without stale closures
-  const playerNameRef = useRef(playerName);
-  const countryRef = useRef(promoterCountry);
-  const storeRef = useRef(promoterStore);
-  const productRef = useRef(selectedProduct);
-  const quizScoreRef = useRef(quizScore);
-  const quizTotalRef = useRef(quizTotal);
-  const totalPointsRef = useRef(totalPoints);
-  const achievementsRef = useRef(achievements);
+  // Stable refs
+  const playerNameRef    = useRef(playerName);
+  const countryRef       = useRef(promoterCountry);
+  const storeRef         = useRef(promoterStore);
+  const productRef       = useRef(selectedProduct);
+  const quizScoreRef     = useRef(quizScore);
+  const quizTotalRef     = useRef(quizTotal);
+  const totalPointsRef   = useRef(totalPoints);
+  const achievementsRef  = useRef(achievements);
 
   const handleStart = useCallback((name: string, country: string, storeLocation: string, category?: ProductConfig["type"] | null) => {
     playerNameRef.current = name;
-    countryRef.current = country;
-    storeRef.current = storeLocation;
+    countryRef.current    = country;
+    storeRef.current      = storeLocation;
     setPlayerName(name);
     setPromoterCountry(country);
     setPromoterStore(storeLocation);
@@ -70,14 +73,29 @@ function Game() {
     setStage("productSelect");
   }, []);
 
-  const handleAdmin = useCallback(() => {
-    setStage("admin");
+  const handleJoin = useCallback((name: string, country: string, store: string, _code: string, _division: string) => {
+    // Join code session — treat as starting training with all products
+    playerNameRef.current = name;
+    countryRef.current    = country;
+    storeRef.current      = store;
+    setPlayerName(name);
+    setPromoterCountry(country);
+    setPromoterStore(store);
+    setInitialCategory(null);
+    sessionStartRef.current = Date.now();
+    setStage("productSelect");
+  }, []);
+
+  const handleAdmin = useCallback(() => { setStage("admin"); }, []);
+
+  const handleCategorySelect = useCallback((categoryId: string) => {
+    setInitialCategory(categoryId as ProductConfig["type"]);
   }, []);
 
   const handleProductSelect = useCallback((product: ProductConfig) => {
-    productRef.current = product;
-    quizScoreRef.current = 0;
-    quizTotalRef.current = 0;
+    productRef.current     = product;
+    quizScoreRef.current   = 0;
+    quizTotalRef.current   = 0;
     totalPointsRef.current = 0;
     achievementsRef.current = [];
     setSelectedProduct(product);
@@ -99,8 +117,8 @@ function Game() {
   }, []);
 
   const handleQuizComplete = useCallback((score: number, total: number, points: number, answers: QuizAnswerRecord[]) => {
-    quizScoreRef.current = score;
-    quizTotalRef.current = total;
+    quizScoreRef.current   = score;
+    quizTotalRef.current   = total;
     totalPointsRef.current = points;
     setQuizScore(score);
     setQuizTotal(total);
@@ -109,24 +127,14 @@ function Game() {
     setStage("quizReview");
   }, []);
 
-  // Save a PRELIMINARY score as soon as the quiz review is seen —
-  // this ensures something is always recorded even if the user quits early.
   const handleQuizReviewComplete = useCallback(() => {
     const product = productRef.current;
     if (product) {
       const sessionId = String(sessionStartRef.current);
       const entry = buildScoreEntry(
-        playerNameRef.current,
-        countryRef.current,
-        storeRef.current,
-        quizScoreRef.current,
-        quizTotalRef.current,
-        totalPointsRef.current,
-        achievementsRef.current,
-        sessionStartRef.current,
-        product.name,
-        sessionId,
-        false // not yet fully completed
+        playerNameRef.current, countryRef.current, storeRef.current,
+        quizScoreRef.current, quizTotalRef.current, totalPointsRef.current,
+        achievementsRef.current, sessionStartRef.current, product.name, sessionId, false,
       );
       saveScore(entry);
     }
@@ -134,78 +142,68 @@ function Game() {
   }, []);
 
   const handleExplorerComplete = useCallback(() => {
-    setTotalPoints(prev => {
-      totalPointsRef.current = prev + 500;
-      return prev + 500;
-    });
+    setTotalPoints(prev => { totalPointsRef.current = prev + 500; return prev + 500; });
     setStage("matching");
   }, []);
 
   const handleMatchingComplete = useCallback((_score: number, points: number) => {
-    setTotalPoints(prev => {
-      totalPointsRef.current = prev + points;
-      return prev + points;
-    });
+    setTotalPoints(prev => { totalPointsRef.current = prev + points; return prev + points; });
     setStage("results");
   }, []);
 
-  // Called from ResultsPage — updates the same session entry with final data + completed=true
   const handleSaveScore = useCallback((finalPoints: number, finalAchievements: string[]) => {
     const product = productRef.current;
     if (!product) return;
     const sessionId = String(sessionStartRef.current);
     const entry = buildScoreEntry(
-      playerNameRef.current,
-      countryRef.current,
-      storeRef.current,
-      quizScoreRef.current,
-      quizTotalRef.current,
-      finalPoints,
-      finalAchievements,
-      sessionStartRef.current,
-      product.name,
-      sessionId,
-      true // fully completed
+      playerNameRef.current, countryRef.current, storeRef.current,
+      quizScoreRef.current, quizTotalRef.current, finalPoints,
+      finalAchievements, sessionStartRef.current, product.name, sessionId, true,
     );
     saveScore(entry);
   }, []);
 
   const handleRestart = useCallback(() => {
     setStage("productSelect");
-    setQuizScore(0);
-    setQuizTotal(0);
-    setTotalPoints(0);
-    setAchievements([]);
-    setQuizAnswers([]);
-    setNotification(null);
-    quizScoreRef.current = 0;
-    quizTotalRef.current = 0;
-    totalPointsRef.current = 0;
-    achievementsRef.current = [];
+    setQuizScore(0); setQuizTotal(0); setTotalPoints(0); setAchievements([]); setQuizAnswers([]); setNotification(null);
+    quizScoreRef.current = 0; quizTotalRef.current = 0; totalPointsRef.current = 0; achievementsRef.current = [];
   }, []);
 
-  const handleBackToIntro = useCallback(() => {
-    setStage("intro");
-  }, []);
+  const handleBackToIntro = useCallback(() => { setStage("intro"); }, []);
 
   const blockedStages: Stage[] = ["quiz", "quizReview", "explorer", "matching", "results"];
-  if (!selectedProduct && blockedStages.includes(stage)) {
-    return null;
-  }
+  if (!selectedProduct && blockedStages.includes(stage)) return null;
 
   return (
     <div className="relative" dir={isRTL ? "rtl" : "ltr"}>
       {notification && (
-        <AchievementToast
-          name={notification.name}
-          icon={notification.icon}
-          onDone={() => setNotification(null)}
-        />
+        <AchievementToast name={notification.name} icon={notification.icon} onDone={() => setNotification(null)} />
       )}
 
       <AnimatePresence mode="wait">
         {stage === "intro" && (
-          <IntroPage key="intro" onStart={handleStart} onAdmin={handleAdmin} />
+          <IntroPage
+            key="intro"
+            onStart={handleStart}
+            onAdmin={handleAdmin}
+            onProductLibrary={() => setStage("productLibrary")}
+            onJoinCode={() => setStage("joinCode")}
+            onCategorySelect={handleCategorySelect}
+          />
+        )}
+        {stage === "productLibrary" && (
+          <ProductLibraryPage
+            key="productLibrary"
+            onBack={handleBackToIntro}
+            onAdmin={handleAdmin}
+          />
+        )}
+        {stage === "joinCode" && (
+          <JoinPage
+            key="joinCode"
+            onJoin={handleJoin}
+            onBack={handleBackToIntro}
+          />
         )}
         {stage === "admin" && (
           <AdminPage key="admin" onLogout={() => setStage("intro")} />
@@ -221,53 +219,19 @@ function Game() {
           />
         )}
         {stage === "quiz" && selectedProduct && (
-          <QuizPage
-            key={`quiz-${selectedProduct.id}`}
-            playerName={playerName}
-            product={selectedProduct}
-            onComplete={handleQuizComplete}
-            onAchievement={handleAchievement}
-          />
+          <QuizPage key={`quiz-${selectedProduct.id}`} playerName={playerName} product={selectedProduct} onComplete={handleQuizComplete} onAchievement={handleAchievement} />
         )}
         {stage === "quizReview" && selectedProduct && (
-          <QuizReviewPage
-            key={`quizReview-${selectedProduct.id}`}
-            playerName={playerName}
-            product={selectedProduct}
-            answers={quizAnswers}
-            totalPoints={totalPoints}
-            onContinue={handleQuizReviewComplete}
-          />
+          <QuizReviewPage key={`quizReview-${selectedProduct.id}`} playerName={playerName} product={selectedProduct} answers={quizAnswers} totalPoints={totalPoints} onContinue={handleQuizReviewComplete} />
         )}
         {stage === "explorer" && selectedProduct && (
-          <ExplorerPage
-            key={`explorer-${selectedProduct.id}`}
-            playerName={playerName}
-            product={selectedProduct}
-            onComplete={handleExplorerComplete}
-          />
+          <ExplorerPage key={`explorer-${selectedProduct.id}`} playerName={playerName} product={selectedProduct} onComplete={handleExplorerComplete} />
         )}
         {stage === "matching" && selectedProduct && (
-          <MatchingPage
-            key={`matching-${selectedProduct.id}`}
-            playerName={playerName}
-            product={selectedProduct}
-            onComplete={handleMatchingComplete}
-            onAchievement={handleAchievement}
-          />
+          <MatchingPage key={`matching-${selectedProduct.id}`} playerName={playerName} product={selectedProduct} onComplete={handleMatchingComplete} onAchievement={handleAchievement} />
         )}
         {stage === "results" && selectedProduct && (
-          <ResultsPage
-            key={`results-${selectedProduct.id}`}
-            playerName={playerName}
-            product={selectedProduct}
-            quizScore={quizScore}
-            quizTotal={quizTotal}
-            totalPoints={totalPoints}
-            achievements={achievements}
-            onSaveScore={handleSaveScore}
-            onRestart={handleRestart}
-          />
+          <ResultsPage key={`results-${selectedProduct.id}`} playerName={playerName} product={selectedProduct} quizScore={quizScore} quizTotal={quizTotal} totalPoints={totalPoints} achievements={achievements} onSaveScore={handleSaveScore} onRestart={handleRestart} />
         )}
       </AnimatePresence>
     </div>

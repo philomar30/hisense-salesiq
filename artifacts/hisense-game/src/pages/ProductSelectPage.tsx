@@ -101,7 +101,7 @@ export default function ProductSelectPage({ playerName, initialCategory, onSelec
 
   return (
     <div className="wg-shell">
-      <AppNav variant="light" playerName={playerName} onAdminClick={onAdmin} onHomeClick={onBack} />
+      <AppNav variant="light" playerName={playerName} onAdminClick={onAdmin} onHomeClick={onBack} onCategorySelect={id => setActiveCategoryId(id)} />
 
       {/* Header */}
       <div className="border-b py-8 px-4 sm:px-6" style={{ background: "linear-gradient(180deg, #F0F9FF 0%, #F8FAFC 100%)", borderColor: "#E2E8F0" }}>

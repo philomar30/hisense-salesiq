@@ -27,6 +27,23 @@ Branded name: **Hisense Quiztastic** — an interactive promoter training game c
 - `lib/db/src/schema/index.ts` — drizzle schema: `promoterScoresTable`, `quizQuestionsTable`, `productFeaturesTable`, `matchPairsTable`
 - Keep-alive: `App.tsx` pings `GET /api/healthz` every 4 minutes
 
+**Join Code System:**
+- `JoinPage.tsx` — Wayground-style dark join page: promoters enter `HQ-XXXX-XXXX` code, fill in name/country/store, start training
+- `artifacts/api-server/src/routes/codes.ts` — `GET/POST/PATCH/DELETE /api/codes` + `GET /api/codes/validate/:code`
+- `lib/db/src/schema/index.ts` — `sessionCodesTable` with code, name, division, isActive, usageCount, expiresAt
+- Admin "Join Codes" tab — generate codes (with session name + HA/TV/All filter), copy to clipboard, toggle active/inactive, delete
+- Code format: `HQ-XXXX-XXXX` (auto-generated), increments usage count on each validation
+
+**Product Library:**
+- `ProductLibraryPage.tsx` — full specs page: division filter pills, search, expandable product cards with specs table + feature categories + key features, "Upcoming Technologies" section
+
+**AppNav enhancements:**
+- "Training Home" nav item now has a dropdown with HA and TV quiz categories (clicking navigates directly to that category)
+- "Product Library" link navigates to the full specs page
+- "Enter Code" link opens the join code page
+- Hero now has three CTAs: Start Your Training, Enter Join Code, Product Library
+- Hero product showcase strip shows all 6 products with model numbers
+
 **Division structure (HA / TV):**
 - `src/hooks/useCategories.ts` — fetches categories from `/api/categories`, returns `haCategories` + `tvCategories`; static fallback included
 - `artifacts/api-server/src/routes/categories.ts` — `GET/POST/PUT/DELETE /api/categories`; 7 built-in categories (HA: fridge, washer, washer-dryer, full-range; TV: tv, laser-tv, audio); custom categories stored in `training_categories` DB table

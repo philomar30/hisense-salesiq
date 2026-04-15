@@ -11,6 +11,9 @@ import { useCategories, type TrainingCategory } from "@/hooks/useCategories";
 interface IntroPageProps {
   onStart: (name: string, country: string, storeLocation: string, initialCategory?: ProductConfig["type"] | null) => void;
   onAdmin: () => void;
+  onProductLibrary?: () => void;
+  onJoinCode?: () => void;
+  onCategorySelect?: (categoryId: string) => void;
 }
 
 const COUNTRIES = ["UAE", "Oman", "Bahrain", "Qatar", "Kuwait"];
@@ -42,7 +45,7 @@ const DIVISION_CONFIG = {
   },
 };
 
-export default function IntroPage({ onStart, onAdmin }: IntroPageProps) {
+export default function IntroPage({ onStart, onAdmin, onProductLibrary, onJoinCode, onCategorySelect }: IntroPageProps) {
   const { t } = useLanguage();
   const { haCategories, tvCategories } = useCategories();
   const [name, setName]                 = useState("");
@@ -85,7 +88,14 @@ export default function IntroPage({ onStart, onAdmin }: IntroPageProps) {
 
   return (
     <div className="wg-shell">
-      <AppNav variant="light" onAdminClick={onAdmin} onStartClick={scrollToForm} />
+      <AppNav
+        variant="light"
+        onAdminClick={onAdmin}
+        onStartClick={scrollToForm}
+        onProductLibraryClick={onProductLibrary}
+        onJoinCodeClick={onJoinCode}
+        onCategorySelect={cat => { onCategorySelect?.(cat); scrollToForm(); }}
+      />
 
       {/* ── Hero ─────────────────────────────────────────── */}
       <section style={{ background: "linear-gradient(135deg, #0B1F3A 0%, #0F2D4A 50%, #0A1E38 100%)", position: "relative", overflow: "hidden" }}>
@@ -125,12 +135,41 @@ export default function IntroPage({ onStart, onAdmin }: IntroPageProps) {
             >
               Start Your Training <ChevronRight className="w-5 h-5" />
             </button>
-            <button onClick={() => { setActiveDivision(null); setTimeout(() => document.getElementById("browse-section")?.scrollIntoView({ behavior: "smooth" }), 50); }}
+            <button onClick={onJoinCode}
               className="flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl font-bold text-sm transition-all hover:bg-white/10 border"
               style={{ color: "rgba(255,255,255,0.8)", borderColor: "rgba(255,255,255,0.2)" }}
             >
-              Browse Products
+              🔑 Enter Join Code
             </button>
+            <button onClick={onProductLibrary}
+              className="flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-bold text-sm transition-all hover:bg-white/10 border"
+              style={{ color: "rgba(255,255,255,0.6)", borderColor: "rgba(255,255,255,0.12)" }}
+            >
+              Product Library
+            </button>
+          </motion.div>
+
+          {/* Product showcase strip */}
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}
+            className="mt-10 flex gap-3 overflow-x-auto pb-2 justify-center flex-wrap"
+          >
+            {ALL_PRODUCTS.map((p, i) => (
+              <motion.button
+                key={p.id}
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: 0.35 + i * 0.06 }}
+                onClick={scrollToForm}
+                className="flex-shrink-0 flex items-center gap-2.5 px-3 py-2.5 rounded-xl border transition-all hover:scale-105"
+                style={{ backgroundColor: "rgba(255,255,255,0.06)", borderColor: "rgba(255,255,255,0.12)" }}
+              >
+                <span className="text-2xl">{p.icon}</span>
+                <div className="text-start">
+                  <div className="text-xs font-bold text-white">{p.name}</div>
+                  <div className="text-xs font-mono" style={{ color: "#00AEF0" }}>{p.model}</div>
+                </div>
+              </motion.button>
+            ))}
           </motion.div>
         </div>
       </section>
