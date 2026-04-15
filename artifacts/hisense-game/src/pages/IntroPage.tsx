@@ -133,7 +133,7 @@ export default function IntroPage({ onStart, onAdmin, onProductLibrary, onJoinCo
               className="flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl font-bold text-white text-base transition-all hover:opacity-90 active:scale-95 shadow-lg"
               style={{ backgroundColor: "#00AEF0" }}
             >
-              Start Your Training <ChevronRight className="w-5 h-5" />
+              Start Your Quiz <ChevronRight className="w-5 h-5" />
             </button>
             <button onClick={onJoinCode}
               className="flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl font-bold text-sm transition-all hover:bg-white/10 border"
