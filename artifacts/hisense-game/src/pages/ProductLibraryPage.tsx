@@ -560,12 +560,14 @@ export default function ProductLibraryPage({ onBack, onAdmin }: ProductLibraryPa
                 const filtered = gorType
                   ? ALL_GORENJE_PRODUCTS.filter(p => p.category === gorType)
                   : ALL_GORENJE_PRODUCTS;
+                // ProductListView groups by p.type — map category → type so grouping works
+                const mapped = filtered.map(p => ({ ...p, type: p.category }));
                 const cats = gorType
                   ? GORENJE_CATEGORIES.filter(c => c.type === gorType)
                   : GORENJE_CATEGORIES;
                 return (
                   <ProductListView
-                    allProducts={filtered}
+                    allProducts={mapped}
                     categories={cats.map(c => ({ ...c, count: filtered.filter(p => p.category === c.type).length }))}
                     renderCard={p => <GorenjeCard key={p.id} product={p} />}
                     accent={brand.accent}
