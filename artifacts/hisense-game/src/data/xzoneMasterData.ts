@@ -7,6 +7,8 @@ export const xzoneMasterProduct: ProductConfig = {
   model: "X-in-One Washer Dryer",
   tagline: "Your Laundry, Your Rules.",
   type: "washer-dryer",
+  division: "HA" as const,
+  brand: "Hisense" as const,
   icon: "💨",
   color: "from-rose-500 to-orange-600",
   spec: {

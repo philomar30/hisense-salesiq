@@ -1,6 +1,7 @@
 import { useState, useMemo, useCallback, useEffect } from "react";
 import { motion } from "framer-motion";
-import { Download, Trash2, LogOut, Search, ChevronUp, ChevronDown, RefreshCw, Wifi, WifiOff, BarChart3, BookOpen } from "lucide-react";
+import { Download, Trash2, LogOut, Search, ChevronUp, ChevronDown, RefreshCw, Wifi, WifiOff, BarChart3, BookOpen, Layers } from "lucide-react";
+import CategoriesTab from "./CategoriesTab";
 import {
   apiLoadAllScores,
   apiClearAllScores,
@@ -17,7 +18,7 @@ interface AdminPageProps {
 
 type SortKey = keyof ScoreEntry;
 type SortDir = "asc" | "desc";
-type AdminTab = "scores" | "content";
+type AdminTab = "scores" | "content" | "categories";
 
 const CERT_COLOR: Record<string, string> = {
   Platinum: "text-cyan-300",
@@ -195,7 +196,21 @@ export default function AdminPage({ onLogout }: AdminPageProps) {
             <BookOpen className="w-3.5 h-3.5" />
             Content Library
           </button>
+          <button
+            onClick={() => setAdminTab("categories")}
+            className={`flex-1 flex items-center justify-center gap-2 text-sm font-bold px-4 py-2 rounded-lg transition-all ${adminTab === "categories" ? "bg-primary text-black" : "text-muted-foreground hover:text-white"}`}
+          >
+            <Layers className="w-3.5 h-3.5" />
+            Categories
+          </button>
         </div>
+
+        {/* Categories tab */}
+        {adminTab === "categories" && (
+          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
+            <CategoriesTab />
+          </motion.div>
+        )}
 
         {/* Content Library tab */}
         {adminTab === "content" && (

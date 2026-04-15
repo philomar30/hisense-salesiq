@@ -7,6 +7,8 @@ export const washer5iProduct: ProductConfig = {
   model: "infinite5i — 10kg (UAE)",
   tagline: "Refine Cleanliness — iPlay™, iJet™ & iFit™ technology.",
   type: "washer",
+  division: "HA" as const,
+  brand: "Hisense" as const,
   icon: "🌊",
   color: "from-violet-500 to-indigo-600",
   spec: {

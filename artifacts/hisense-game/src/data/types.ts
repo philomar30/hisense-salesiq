@@ -83,6 +83,8 @@ export interface ProductConfig {
   model: string;
   tagline: string;
   type: "fridge" | "washer" | "washer-dryer" | "full-range";
+  division: "HA" | "TV";
+  brand: "Hisense" | "Gorenje" | "Toshiba";
   icon: string;
   color: string;
   heroImage?: string;

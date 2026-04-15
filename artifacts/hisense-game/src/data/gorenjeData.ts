@@ -7,6 +7,8 @@ export const gorenjeProduct: ProductConfig = {
   model: "Full Range 2026",
   tagline: "European Design. Intelligent Living.",
   type: "full-range",
+  division: "HA" as const,
+  brand: "Gorenje" as const,
   icon: "🏠",
   color: "from-orange-500 to-red-600",
   spec: {

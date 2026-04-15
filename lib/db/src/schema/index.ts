@@ -1,4 +1,4 @@
-import { pgTable, text, integer, boolean, timestamp, serial, uniqueIndex } from "drizzle-orm/pg-core";
+import { pgTable, text, integer, boolean, timestamp, serial } from "drizzle-orm/pg-core";
 
 export const promoterScoresTable = pgTable("promoter_scores", {
   id: serial("id").primaryKey(),
@@ -69,3 +69,20 @@ export type ProductFeature = typeof productFeaturesTable.$inferSelect;
 export type InsertProductFeature = typeof productFeaturesTable.$inferInsert;
 export type MatchPair = typeof matchPairsTable.$inferSelect;
 export type InsertMatchPair = typeof matchPairsTable.$inferInsert;
+
+// ─── Dynamic training categories ──────────────────────────────────────────────
+
+export const trainingCategoriesTable = pgTable("training_categories", {
+  id: text("id").primaryKey(),            // slug: e.g. "dishwasher", "tv"
+  division: text("division").notNull(),   // "HA" or "TV"
+  label: text("label").notNull(),         // "Dishwashers"
+  icon: text("icon").notNull().default("📦"),
+  gradientStart: text("gradient_start").notNull().default("#00AEF0"),
+  gradientEnd: text("gradient_end").notNull().default("#0077B6"),
+  isBuiltIn: boolean("is_built_in").notNull().default(false),
+  sortOrder: integer("sort_order").notNull().default(0),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export type TrainingCategory = typeof trainingCategoriesTable.$inferSelect;
+export type InsertTrainingCategory = typeof trainingCategoriesTable.$inferInsert;

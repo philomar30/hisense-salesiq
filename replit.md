@@ -27,9 +27,17 @@ Branded name: **Hisense Quiztastic** — an interactive promoter training game c
 - `lib/db/src/schema/index.ts` — drizzle schema: `promoterScoresTable`, `quizQuestionsTable`, `productFeaturesTable`, `matchPairsTable`
 - Keep-alive: `App.tsx` pings `GET /api/healthz` every 4 minutes
 
+**Division structure (HA / TV):**
+- `src/hooks/useCategories.ts` — fetches categories from `/api/categories`, returns `haCategories` + `tvCategories`; static fallback included
+- `artifacts/api-server/src/routes/categories.ts` — `GET/POST/PUT/DELETE /api/categories`; 7 built-in categories (HA: fridge, washer, washer-dryer, full-range; TV: tv, laser-tv, audio); custom categories stored in `training_categories` DB table
+- `lib/db/src/schema/index.ts` — `trainingCategoriesTable` with id, division, label, icon, gradientStart, gradientEnd, isBuiltIn, sortOrder
+- `IntroPage.tsx` — two division cards (HA/TV) that expand to show subcategory cards; selecting a category pre-selects it for training
+- `ProductSelectPage.tsx` — division tabs (All / HA / TV) + category sub-pills; grouped view by category; "Coming soon" for empty TV
+
 **Admin Portal (password: Hisense@Admin):**
 - Tab 1: Score Tracker — live DB scores, sort/filter, Excel export, clear
 - Tab 2: Content Library — Wayground-inspired CMS; select a product → manage Questions / Features / Match Pairs; Add/Edit/Delete with modals; "Load Defaults" seeds from static data
+- Tab 3: Categories — view all HA/TV categories; add custom categories (name, icon emoji, gradient color); delete custom (not built-in) categories
 
 **Certification ranks:** Trainee → 🥉 Bronze (1000+) → 🥈 Silver (1600+) → 🥇 Gold (2200+) → 💎 Platinum (3000+)
 

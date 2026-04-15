@@ -7,6 +7,8 @@ export const pureviewProduct: ProductConfig = {
   model: "BCD-600W",
   tagline: "See Inside, Think Ahead.",
   type: "fridge",
+  division: "HA" as const,
+  brand: "Hisense" as const,
   icon: "❄️",
   color: "from-cyan-500 to-blue-600",
   heroImage: "pureview_hero.jpg",

@@ -7,6 +7,8 @@ export const pureflatProduct: ProductConfig = {
   model: "BCD-628W",
   tagline: "Experience the Smart & Connected Life.",
   type: "fridge",
+  division: "HA" as const,
+  brand: "Hisense" as const,
   icon: "🖥️",
   color: "from-indigo-500 to-purple-600",
   spec: {

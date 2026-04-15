@@ -7,6 +7,8 @@ export const washer1iProduct: ProductConfig = {
   model: "WF1I (6–13kg)",
   tagline: "Pure Performance, Smart Laundry.",
   type: "washer",
+  division: "HA" as const,
+  brand: "Hisense" as const,
   icon: "🫧",
   color: "from-blue-500 to-cyan-600",
   spec: {
