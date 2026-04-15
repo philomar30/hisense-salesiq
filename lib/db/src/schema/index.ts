@@ -87,6 +87,24 @@ export const trainingCategoriesTable = pgTable("training_categories", {
 export type TrainingCategory = typeof trainingCategoriesTable.$inferSelect;
 export type InsertTrainingCategory = typeof trainingCategoriesTable.$inferInsert;
 
+// ─── Users (auth) ─────────────────────────────────────────────────────────────
+
+export const usersTable = pgTable("users", {
+  id: serial("id").primaryKey(),
+  email: text("email").notNull().unique(),
+  passwordHash: text("password_hash").notNull(),
+  name: text("name").notNull(),
+  role: text("role").notNull().default("promoter"), // developer_admin | trainer | promoter
+  country: text("country").notNull().default("all"), // UAE | Oman | Bahrain | Qatar | Kuwait | all
+  active: boolean("active").notNull().default(true),
+  createdBy: text("created_by").notNull().default("system"),
+  lastLoginAt: timestamp("last_login_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export type User = typeof usersTable.$inferSelect;
+export type InsertUser = typeof usersTable.$inferInsert;
+
 // ─── Session codes (promoter join codes) ──────────────────────────────────────
 
 export const sessionCodesTable = pgTable("session_codes", {

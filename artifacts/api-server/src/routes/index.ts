@@ -4,6 +4,8 @@ import scoresRouter from "./scores";
 import contentRouter from "./content";
 import categoriesRouter from "./categories";
 import codesRouter from "./codes";
+import authRouter from "./auth";
+import usersRouter from "./users";
 
 const router: IRouter = Router();
 
@@ -12,5 +14,7 @@ router.use(scoresRouter);
 router.use(contentRouter);
 router.use(categoriesRouter);
 router.use(codesRouter);
+router.use("/auth", authRouter);
+router.use(usersRouter);
 
 export default router;

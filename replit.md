@@ -14,6 +14,15 @@ Branded name: **Hisense Quiztastic** — an interactive promoter training game c
 - Washer-Dryers: X-zone Master Series
 - Full Range (Gorenje): Gorenje G-Series 2026
 
+**Auth System (JWT-based, 7-day tokens, stored in localStorage):**
+- Roles: `developer_admin` (full access, all countries), `trainer` (per-country, manages promoters + views scores), `promoter` (goes straight to quiz on login)
+- Seed credentials: `dev@hisense-gcc.com` / `DevAdmin2026!` (developer_admin, country=all)
+- Routes: `POST /api/auth/login`, `GET /api/auth/me`, `POST /api/auth/logout`
+- User CRUD: `GET|POST /api/users`, `PUT|DELETE /api/users/:id` (role-gated)
+- Frontend: `AuthContext.tsx` provides `useAuth()` hook; `LoginPage.tsx` is the entry point; `UserManagementPage.tsx` is embedded in Admin panel under "Users" tab
+- AppNav handles logout internally (calls `useAuth().logout()` + auth effect redirects to login stage)
+- `Game` component routes based on auth state: not-logged-in → login, developer_admin/trainer → intro, promoter → productSelect
+
 **Architecture:**
 - `src/data/types.ts` — `ProductConfig` interface (the single source of truth for product shape)
 - `src/data/productRegistry.ts` — `ALL_PRODUCTS` array (6 products) used to drive product selection and intro screen

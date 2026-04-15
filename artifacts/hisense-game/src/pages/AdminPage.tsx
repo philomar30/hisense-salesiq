@@ -1,8 +1,9 @@
 import { useState, useMemo, useCallback, useEffect } from "react";
 import { motion } from "framer-motion";
-import { Download, Trash2, LogOut, Search, ChevronUp, ChevronDown, RefreshCw, Wifi, WifiOff, BarChart3, BookOpen, Layers, KeyRound } from "lucide-react";
+import { Download, Trash2, LogOut, Search, ChevronUp, ChevronDown, RefreshCw, Wifi, WifiOff, BarChart3, BookOpen, Layers, KeyRound, Users } from "lucide-react";
 import CategoriesTab from "./CategoriesTab";
 import SessionCodesTab from "./SessionCodesTab";
+import UserManagementPage from "./UserManagementPage";
 import {
   apiLoadAllScores,
   apiClearAllScores,
@@ -19,7 +20,7 @@ interface AdminPageProps {
 
 type SortKey = keyof ScoreEntry;
 type SortDir = "asc" | "desc";
-type AdminTab = "scores" | "content" | "categories" | "codes";
+type AdminTab = "scores" | "content" | "categories" | "codes" | "users";
 
 const CERT_COLOR: Record<string, string> = {
   Platinum: "text-cyan-300",
@@ -211,7 +212,21 @@ export default function AdminPage({ onLogout }: AdminPageProps) {
             <KeyRound className="w-3.5 h-3.5" />
             Join Codes
           </button>
+          <button
+            onClick={() => setAdminTab("users")}
+            className={`flex-1 flex items-center justify-center gap-2 text-sm font-bold px-4 py-2 rounded-lg transition-all ${adminTab === "users" ? "bg-primary text-black" : "text-muted-foreground hover:text-white"}`}
+          >
+            <Users className="w-3.5 h-3.5" />
+            Users
+          </button>
         </div>
+
+        {/* Users tab */}
+        {adminTab === "users" && (
+          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
+            <UserManagementPage />
+          </motion.div>
+        )}
 
         {/* Session Codes tab */}
         {adminTab === "codes" && (

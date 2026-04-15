@@ -11,14 +11,16 @@ import ExplorerPage from "@/pages/ExplorerPage";
 import MatchingPage from "@/pages/MatchingPage";
 import ResultsPage from "@/pages/ResultsPage";
 import AdminPage from "@/pages/AdminPage";
+import LoginPage from "@/pages/LoginPage";
 import { AchievementToast } from "@/components/AchievementToast";
 import { saveScore, buildScoreEntry } from "@/utils/scoreTracker";
 import type { ProductConfig, QuizAnswerRecord } from "@/data/types";
 import { LanguageProvider, useLanguage } from "@/i18n/LanguageContext";
+import { AuthProvider, useAuth } from "@/context/AuthContext";
 
 const queryClient = new QueryClient();
 
-type Stage = "intro" | "productLibrary" | "joinCode" | "productSelect" | "quiz" | "quizReview" | "explorer" | "matching" | "results" | "admin";
+type Stage = "login" | "intro" | "productLibrary" | "joinCode" | "productSelect" | "quiz" | "quizReview" | "explorer" | "matching" | "results" | "admin";
 
 interface AchievementNotif {
   id: string;
@@ -28,7 +30,8 @@ interface AchievementNotif {
 
 function Game() {
   const { isRTL } = useLanguage();
-  const [stage, setStage] = useState<Stage>("intro");
+  const { user, loading: authLoading, logout } = useAuth();
+  const [stage, setStage] = useState<Stage>("login");
 
   // Keep-alive: ping the API server every 4 minutes
   useEffect(() => {
@@ -37,6 +40,17 @@ function Game() {
     const id = setInterval(ping, 4 * 60 * 1000);
     return () => clearInterval(id);
   }, []);
+
+  // Auth-based stage routing
+  useEffect(() => {
+    if (authLoading) return;
+    if (!user) { setStage("login"); return; }
+    if (user.role === "developer_admin" || user.role === "trainer") {
+      setStage(s => s === "login" ? "intro" : s);
+    } else if (user.role === "promoter") {
+      setStage(s => s === "login" ? "productSelect" : s);
+    }
+  }, [user, authLoading]);
 
   const [playerName, setPlayerName]         = useState("");
   const [promoterCountry, setPromoterCountry] = useState("");
@@ -86,7 +100,9 @@ function Game() {
     setStage("productSelect");
   }, []);
 
-  const handleAdmin = useCallback(() => { setStage("admin"); }, []);
+  const handleAdmin = useCallback(() => {
+    if (user?.role === "developer_admin" || user?.role === "trainer") setStage("admin");
+  }, [user]);
 
   const handleCategorySelect = useCallback((categoryId: string) => {
     setInitialCategory(categoryId as ProductConfig["type"]);
@@ -170,9 +186,16 @@ function Game() {
   }, []);
 
   const handleBackToIntro = useCallback(() => { setStage("intro"); }, []);
+  const handleLogout = useCallback(() => { logout(); setStage("login"); }, [logout]);
 
   const blockedStages: Stage[] = ["quiz", "quizReview", "explorer", "matching", "results"];
   if (!selectedProduct && blockedStages.includes(stage)) return null;
+
+  if (authLoading) return (
+    <div className="min-h-screen flex items-center justify-center" style={{ background: "#0F172A" }}>
+      <div className="text-sm font-semibold animate-pulse" style={{ color: "#00AEF0" }}>Loading…</div>
+    </div>
+  );
 
   return (
     <div className="relative" dir={isRTL ? "rtl" : "ltr"}>
@@ -181,6 +204,13 @@ function Game() {
       )}
 
       <AnimatePresence mode="wait">
+        {stage === "login" && (
+          <LoginPage
+            key="login"
+            onLoginSuccess={() => {}}
+            onGuestClick={() => setStage("joinCode")}
+          />
+        )}
         {stage === "intro" && (
           <IntroPage
             key="intro"
@@ -206,7 +236,7 @@ function Game() {
           />
         )}
         {stage === "admin" && (
-          <AdminPage key="admin" onLogout={() => setStage("intro")} />
+          <AdminPage key="admin" onLogout={handleLogout} />
         )}
         {stage === "productSelect" && (
           <ProductSelectPage
@@ -241,9 +271,11 @@ function Game() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <LanguageProvider>
-        <Game />
-      </LanguageProvider>
+      <AuthProvider>
+        <LanguageProvider>
+          <Game />
+        </LanguageProvider>
+      </AuthProvider>
     </QueryClientProvider>
   );
 }
