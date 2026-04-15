@@ -4,6 +4,7 @@ import { Download, Trash2, LogOut, Search, ChevronUp, ChevronDown, RefreshCw, Wi
 import CategoriesTab from "./CategoriesTab";
 import SessionCodesTab from "./SessionCodesTab";
 import UserManagementPage from "./UserManagementPage";
+import TrainerDashboard from "./TrainerDashboard";
 import {
   apiLoadAllScores,
   apiClearAllScores,
@@ -13,6 +14,7 @@ import {
   type ScoreEntry,
 } from "@/utils/scoreTracker";
 import ContentLibraryTab from "./ContentLibraryTab";
+import { useAuth } from "@/context/AuthContext";
 
 interface AdminPageProps {
   onLogout: () => void;
@@ -38,6 +40,7 @@ function certColor(rank: string) {
 }
 
 export default function AdminPage({ onLogout }: AdminPageProps) {
+  const { isRole } = useAuth();
   const [adminTab, setAdminTab] = useState<AdminTab>("scores");
   const [scores, setScores] = useState<ScoreEntry[]>([]);
   const [loading, setLoading] = useState(true);
@@ -139,6 +142,11 @@ export default function AdminPage({ onLogout }: AdminPageProps) {
 
   const refreshLabel = `${String(lastRefresh.getHours()).padStart(2,"0")}:${String(lastRefresh.getMinutes()).padStart(2,"0")}:${String(lastRefresh.getSeconds()).padStart(2,"0")}`;
 
+  // Trainers get their own focused dashboard
+  if (!isRole("developer_admin")) {
+    return <TrainerDashboard onLogout={onLogout} />;
+  }
+
   return (
     <div className="min-h-screen grid-bg pb-10">
       {/* Admin nav bar */}
@@ -149,7 +157,7 @@ export default function AdminPage({ onLogout }: AdminPageProps) {
             <div>
               <span className="font-black text-sm text-white">HISENSE </span>
               <span className="font-black text-sm" style={{ color: "#00AEF0" }}>QUIZTASTIC</span>
-              <span className="ml-2 text-xs font-bold px-2 py-0.5 rounded-full" style={{ backgroundColor: "rgba(0,174,240,0.15)", color: "#00AEF0" }}>Admin Portal</span>
+              <span className="ml-2 text-xs font-bold px-2 py-0.5 rounded-full" style={{ backgroundColor: "rgba(0,255,150,0.12)", color: "#4ADE80" }}>Developer Admin</span>
             </div>
           </div>
           <div className="flex items-center gap-2">
