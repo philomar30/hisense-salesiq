@@ -30,13 +30,21 @@ const BRAND_CATEGORIES: Record<BrandId, ProductCategory[]> = {
     { id: "dishwashers",      label: "Dishwashers",      icon: "🍽️",  available: false },
   ],
   gorenje: [
-    { id: "washing-machines", label: "Washing Machines", icon: "🫧",  available: true  },
-    { id: "dryers",           label: "Heat Pump Dryers", icon: "💨",  available: true  },
-    { id: "washer-dryers",    label: "Washer-Dryers",    icon: "🌀",  available: true  },
-    { id: "refrigerators",    label: "Refrigerators",    icon: "🧊",  available: true  },
-    { id: "chest-freezers",   label: "Chest Freezers",   icon: "❄️",  available: true  },
-    { id: "dishwashers",      label: "Dishwashers",      icon: "🍽️",  available: true  },
-    { id: "cooking",          label: "Cooking",          icon: "🍳",  available: false },
+    { id: "washing-machines", label: "Washing Machines",      icon: "🫧",  available: true  },
+    { id: "washer-dryers",    label: "Washer-Dryers",          icon: "🌀",  available: true  },
+    { id: "dryers",           label: "Heat Pump Dryers",       icon: "💨",  available: true  },
+    { id: "top-load-washers", label: "Top Load Washers",       icon: "🫧",  available: true  },
+    { id: "twin-tubs",        label: "Twin Tub Washers",       icon: "🫧",  available: true  },
+    { id: "refrigerators",   label: "Refrigerators",           icon: "🧊",  available: true  },
+    { id: "chest-freezers",  label: "Chest Freezers",          icon: "❄️",  available: true  },
+    { id: "dishwashers",     label: "Dishwashers",             icon: "🍽️",  available: true  },
+    { id: "hobs",            label: "Hobs",                    icon: "🔥",  available: true  },
+    { id: "hoods",           label: "Hoods",                   icon: "💨",  available: true  },
+    { id: "cookers",         label: "Free-standing Cookers",   icon: "🍳",  available: true  },
+    { id: "ovens",           label: "Built-in Ovens",          icon: "🫕",  available: true  },
+    { id: "microwaves",      label: "Microwaves",              icon: "📡",  available: true  },
+    { id: "coffee-machines", label: "Coffee Machines",         icon: "☕",  available: true  },
+    { id: "warming-drawers", label: "Warming Drawers",         icon: "🌡️",  available: true  },
   ],
 };
 
@@ -278,6 +286,11 @@ function GorenjeCard({ product }: { product: GorenjeSpec }) {
             {product.features.wifi && <span className="flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-full" style={{ backgroundColor: "#EFF8FF", color: "#0077B6" }}><Wifi className="w-3 h-3" />WiFi</span>}
             {product.features.heatPump && <span className="text-xs font-bold px-2 py-0.5 rounded-full" style={{ backgroundColor: "#FFF7ED", color: "#C2410C" }}>Heat Pump</span>}
             {product.features.tftDisplay && <span className="text-xs font-bold px-2 py-0.5 rounded-full" style={{ backgroundColor: "#F5F3FF", color: "#6D28D9" }}>TFT</span>}
+            {product.features.induction && <span className="text-xs font-bold px-2 py-0.5 rounded-full" style={{ backgroundColor: "#EFF6FF", color: "#1D4ED8" }}>Induction</span>}
+            {product.features.airFry && <span className="text-xs font-bold px-2 py-0.5 rounded-full" style={{ backgroundColor: "#FFF7ED", color: "#EA580C" }}>AirFry</span>}
+            {product.features.pyrolysis && <span className="text-xs font-bold px-2 py-0.5 rounded-full" style={{ backgroundColor: "#FEF2F2", color: "#B91C1C" }}>Pyrolysis</span>}
+            {product.features.fullSteam && <span className="text-xs font-bold px-2 py-0.5 rounded-full" style={{ backgroundColor: "#F0FDF4", color: "#15803D" }}>FullSteam</span>}
+            {product.features.touchControl && <span className="text-xs font-bold px-2 py-0.5 rounded-full" style={{ backgroundColor: "#F8FAFC", color: "#475569" }}>Touch</span>}
           </div>
           <p className="text-xs mb-1.5 leading-relaxed" style={{ color: "#64748B" }}>{product.description}</p>
           <div className="flex flex-wrap gap-1.5">
@@ -311,6 +324,14 @@ function GorenjeCard({ product }: { product: GorenjeSpec }) {
                   {product.features.waterDispenser !== undefined && <FeatureBadge on={product.features.waterDispenser} label="Water Dispenser" />}
                   {product.features.convertActive !== undefined && <FeatureBadge on={product.features.convertActive} label="ConvertActive" />}
                   {product.features.airDry !== undefined && <FeatureBadge on={product.features.airDry} label="AirDry" />}
+                  {product.features.airFry !== undefined && <FeatureBadge on={product.features.airFry} label="AirFry" />}
+                  {product.features.pyrolysis !== undefined && <FeatureBadge on={product.features.pyrolysis} label="Pyrolysis" />}
+                  {product.features.selfClean !== undefined && <FeatureBadge on={product.features.selfClean} label="Self-Clean" />}
+                  {product.features.pizzaMode !== undefined && <FeatureBadge on={product.features.pizzaMode} label="Pizza Mode" />}
+                  {product.features.touchControl !== undefined && <FeatureBadge on={product.features.touchControl} label="Touch Control" />}
+                  {product.features.induction !== undefined && <FeatureBadge on={product.features.induction} label="Induction" />}
+                  {product.features.fullSteam !== undefined && <FeatureBadge on={product.features.fullSteam} label="FullSteam" />}
+                  {product.features.softClose !== undefined && <FeatureBadge on={product.features.softClose} label="SoftClose Door" />}
                 </div>
                 <p className="text-xs font-bold uppercase tracking-wider mb-2" style={{ color: "#94A3B8" }}>Highlights</p>
                 <div className="space-y-1">
@@ -522,9 +543,18 @@ export default function ProductLibraryPage({ onBack, onAdmin }: ProductLibraryPa
                   "washing-machines": "washing-machine",
                   "washer-dryers":    "washer-dryer",
                   "dryers":           "dryer",
+                  "top-load-washers": "top-load-washer",
+                  "twin-tubs":        "twin-tub",
                   "refrigerators":    "refrigerator",
                   "chest-freezers":   "chest-freezer",
                   "dishwashers":      "dishwasher",
+                  "hobs":             "hob",
+                  "hoods":            "hood",
+                  "cookers":          "cooker",
+                  "ovens":            "oven",
+                  "microwaves":       "microwave",
+                  "coffee-machines":  "coffee-machine",
+                  "warming-drawers":  "warming-drawer",
                 };
                 const gorType = catMap[catId];
                 const filtered = gorType
