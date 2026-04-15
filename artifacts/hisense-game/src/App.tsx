@@ -40,7 +40,20 @@ function Game() {
   const [quizAnswers, setQuizAnswers] = useState<QuizAnswerRecord[]>([]);
   const sessionStartRef = useRef<number>(Date.now());
 
+  // Stable refs so callbacks always have the latest values without stale closures
+  const playerNameRef = useRef(playerName);
+  const countryRef = useRef(promoterCountry);
+  const storeRef = useRef(promoterStore);
+  const productRef = useRef(selectedProduct);
+  const quizScoreRef = useRef(quizScore);
+  const quizTotalRef = useRef(quizTotal);
+  const totalPointsRef = useRef(totalPoints);
+  const achievementsRef = useRef(achievements);
+
   const handleStart = useCallback((name: string, country: string, storeLocation: string, category?: ProductConfig["type"] | null) => {
+    playerNameRef.current = name;
+    countryRef.current = country;
+    storeRef.current = storeLocation;
     setPlayerName(name);
     setPromoterCountry(country);
     setPromoterStore(storeLocation);
@@ -54,6 +67,11 @@ function Game() {
   }, []);
 
   const handleProductSelect = useCallback((product: ProductConfig) => {
+    productRef.current = product;
+    quizScoreRef.current = 0;
+    quizTotalRef.current = 0;
+    totalPointsRef.current = 0;
+    achievementsRef.current = [];
     setSelectedProduct(product);
     setQuizScore(0);
     setQuizTotal(0);
@@ -66,48 +84,83 @@ function Game() {
   const handleAchievement = useCallback((id: string, name: string, icon: string) => {
     setAchievements(prev => {
       if (prev.includes(id)) return prev;
+      achievementsRef.current = [...prev, id];
       setNotification({ id, name, icon });
-      return [...prev, id];
+      return achievementsRef.current;
     });
   }, []);
 
   const handleQuizComplete = useCallback((score: number, total: number, points: number, answers: QuizAnswerRecord[]) => {
+    quizScoreRef.current = score;
+    quizTotalRef.current = total;
+    totalPointsRef.current = points;
     setQuizScore(score);
     setQuizTotal(total);
-    setTotalPoints(prev => prev + points);
+    setTotalPoints(points);
     setQuizAnswers(answers);
     setStage("quizReview");
   }, []);
 
+  // Save a PRELIMINARY score as soon as the quiz review is seen —
+  // this ensures something is always recorded even if the user quits early.
   const handleQuizReviewComplete = useCallback(() => {
+    const product = productRef.current;
+    if (product) {
+      const sessionId = String(sessionStartRef.current);
+      const entry = buildScoreEntry(
+        playerNameRef.current,
+        countryRef.current,
+        storeRef.current,
+        quizScoreRef.current,
+        quizTotalRef.current,
+        totalPointsRef.current,
+        achievementsRef.current,
+        sessionStartRef.current,
+        product.name,
+        sessionId,
+        false // not yet fully completed
+      );
+      saveScore(entry);
+    }
     setStage("explorer");
   }, []);
 
   const handleExplorerComplete = useCallback(() => {
-    setTotalPoints(prev => prev + 500);
+    setTotalPoints(prev => {
+      totalPointsRef.current = prev + 500;
+      return prev + 500;
+    });
     setStage("matching");
   }, []);
 
   const handleMatchingComplete = useCallback((_score: number, points: number) => {
-    setTotalPoints(prev => prev + points);
+    setTotalPoints(prev => {
+      totalPointsRef.current = prev + points;
+      return prev + points;
+    });
     setStage("results");
   }, []);
 
+  // Called from ResultsPage — updates the same session entry with final data + completed=true
   const handleSaveScore = useCallback((finalPoints: number, finalAchievements: string[]) => {
-    if (!selectedProduct) return;
+    const product = productRef.current;
+    if (!product) return;
+    const sessionId = String(sessionStartRef.current);
     const entry = buildScoreEntry(
-      playerName,
-      promoterCountry,
-      promoterStore,
-      quizScore,
-      quizTotal,
+      playerNameRef.current,
+      countryRef.current,
+      storeRef.current,
+      quizScoreRef.current,
+      quizTotalRef.current,
       finalPoints,
       finalAchievements,
       sessionStartRef.current,
-      selectedProduct.name
+      product.name,
+      sessionId,
+      true // fully completed
     );
     saveScore(entry);
-  }, [playerName, promoterCountry, promoterStore, quizScore, quizTotal, selectedProduct]);
+  }, []);
 
   const handleRestart = useCallback(() => {
     setStage("productSelect");
@@ -117,6 +170,10 @@ function Game() {
     setAchievements([]);
     setQuizAnswers([]);
     setNotification(null);
+    quizScoreRef.current = 0;
+    quizTotalRef.current = 0;
+    totalPointsRef.current = 0;
+    achievementsRef.current = [];
   }, []);
 
   const handleBackToIntro = useCallback(() => {

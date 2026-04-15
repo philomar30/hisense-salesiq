@@ -2,6 +2,7 @@ import { utils, writeFile } from "xlsx";
 
 export interface ScoreEntry {
   id: string;
+  sessionId: string;
   playerName: string;
   country: string;
   storeLocation: string;
@@ -15,11 +16,12 @@ export interface ScoreEntry {
   rank: string;
   achievements: string[];
   sessionMinutes: number;
+  completed: boolean;
 }
 
 const STORAGE_KEY = "hisense_promoter_scores_v2";
 
-function getRankLabel(points: number): string {
+export function getRankLabel(points: number): string {
   if (points >= 3000) return "💎 Platinum";
   if (points >= 2200) return "🥇 Gold";
   if (points >= 1600) return "🥈 Silver";
@@ -27,15 +29,28 @@ function getRankLabel(points: number): string {
   return "📋 Trainee";
 }
 
-export function saveScore(entry: Omit<ScoreEntry, "id">): void {
+export function saveScore(entry: Omit<ScoreEntry, "id">): string {
   const all = loadAllScores();
-  const newEntry: ScoreEntry = { ...entry, id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}` };
-  all.push(newEntry);
+  const existingIdx = all.findIndex(s => s.sessionId === entry.sessionId);
+  const id = existingIdx >= 0
+    ? all[existingIdx].id
+    : `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+
+  const newEntry: ScoreEntry = { ...entry, id };
+
+  if (existingIdx >= 0) {
+    all[existingIdx] = newEntry;
+  } else {
+    all.push(newEntry);
+  }
+
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
   } catch {
     // localStorage might be unavailable in some contexts
   }
+
+  return id;
 }
 
 export function loadAllScores(): ScoreEntry[] {
@@ -56,6 +71,18 @@ export function clearAllScores(): void {
   }
 }
 
+function formatDate(d: Date): string {
+  const day = String(d.getDate()).padStart(2, "0");
+  const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  return `${day} ${months[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+function formatTime(d: Date): string {
+  const h = String(d.getHours()).padStart(2, "0");
+  const m = String(d.getMinutes()).padStart(2, "0");
+  return `${h}:${m}`;
+}
+
 export function buildScoreEntry(
   playerName: string,
   country: string,
@@ -65,17 +92,20 @@ export function buildScoreEntry(
   totalPoints: number,
   achievements: string[],
   sessionStartTime: number,
-  productName: string
+  productName: string,
+  sessionId: string,
+  completed: boolean = false
 ): Omit<ScoreEntry, "id"> {
   const now = new Date();
   const sessionMinutes = Math.round((Date.now() - sessionStartTime) / 60000);
   return {
+    sessionId,
     playerName,
     country,
     storeLocation,
     productName,
-    date: now.toLocaleDateString("en-ZA", { day: "2-digit", month: "short", year: "numeric" }),
-    time: now.toLocaleTimeString("en-ZA", { hour: "2-digit", minute: "2-digit" }),
+    date: formatDate(now),
+    time: formatTime(now),
     quizScore,
     quizTotal,
     quizAccuracy: `${Math.round((quizScore / Math.max(quizTotal, 1)) * 100)}%`,
@@ -83,6 +113,7 @@ export function buildScoreEntry(
     rank: getRankLabel(totalPoints),
     achievements,
     sessionMinutes,
+    completed,
   };
 }
 
@@ -101,6 +132,7 @@ export function downloadExcel(scores: ScoreEntry[]): void {
     "Quiz Accuracy": s.quizAccuracy,
     "Total Points": s.totalPoints,
     "Certification": s.rank,
+    "Session Complete": s.completed ? "Yes" : "Partial",
     "Badges Earned": s.achievements.join(", "),
     "Time Spent (mins)": s.sessionMinutes,
   }));
@@ -120,13 +152,13 @@ export function downloadExcel(scores: ScoreEntry[]): void {
     { wch: 14 },  // Accuracy
     { wch: 14 },  // Points
     { wch: 14 },  // Cert
+    { wch: 18 },  // Complete
     { wch: 40 },  // Badges
     { wch: 18 },  // Time Spent
   ];
 
   utils.book_append_sheet(wb, ws, "Promoter Scores");
 
-  // Summary sheet
   const totalPlayers = scores.length;
   const avgPoints = Math.round(scores.reduce((a, s) => a + s.totalPoints, 0) / totalPlayers);
   const topScore = Math.max(...scores.map(s => s.totalPoints));

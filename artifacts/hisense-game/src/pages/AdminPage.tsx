@@ -1,6 +1,6 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useCallback } from "react";
 import { motion } from "framer-motion";
-import { Download, Trash2, LogOut, Search, ChevronUp, ChevronDown } from "lucide-react";
+import { Download, Trash2, LogOut, Search, ChevronUp, ChevronDown, RefreshCw } from "lucide-react";
 import { loadAllScores, downloadExcel, clearAllScores, type ScoreEntry } from "@/utils/scoreTracker";
 
 interface AdminPageProps {
@@ -30,8 +30,14 @@ export default function AdminPage({ onLogout }: AdminPageProps) {
   const [search, setSearch] = useState("");
   const [countryFilter, setCountryFilter] = useState("All");
   const [productFilter, setProductFilter] = useState("All");
-  const [sortKey, setSortKey] = useState<SortKey>("totalPoints");
+  const [sortKey, setSortKey] = useState<SortKey>("sessionId");
   const [sortDir, setSortDir] = useState<SortDir>("desc");
+  const [lastRefresh, setLastRefresh] = useState<Date>(() => new Date());
+
+  const handleRefresh = useCallback(() => {
+    setScores(loadAllScores());
+    setLastRefresh(new Date());
+  }, []);
 
   const countries = useMemo(() => {
     const set = new Set(scores.map(s => s.country || "Unknown"));
@@ -56,8 +62,8 @@ export default function AdminPage({ onLogout }: AdminPageProps) {
     if (countryFilter !== "All") list = list.filter(s => (s.country || "Unknown") === countryFilter);
     if (productFilter !== "All") list = list.filter(s => (s.productName || "Unknown") === productFilter);
     list.sort((a, b) => {
-      const av = a[sortKey] as string | number;
-      const bv = b[sortKey] as string | number;
+      const av = a[sortKey] as string | number | boolean;
+      const bv = b[sortKey] as string | number | boolean;
       if (typeof av === "number" && typeof bv === "number") {
         return sortDir === "asc" ? av - bv : bv - av;
       }
@@ -102,6 +108,8 @@ export default function AdminPage({ onLogout }: AdminPageProps) {
     bronze: scores.filter(s => s.rank.includes("Bronze")).length,
   }), [scores]);
 
+  const refreshLabel = `${String(lastRefresh.getHours()).padStart(2,"0")}:${String(lastRefresh.getMinutes()).padStart(2,"0")}:${String(lastRefresh.getSeconds()).padStart(2,"0")}`;
+
   return (
     <div className="min-h-screen grid-bg p-4 pb-10">
       <div className="max-w-5xl mx-auto">
@@ -116,13 +124,23 @@ export default function AdminPage({ onLogout }: AdminPageProps) {
             <div className="font-display text-2xl font-black text-white">Admin Portal</div>
             <p className="text-xs text-muted-foreground mt-0.5">Hisense Promoter Training · Score Management</p>
           </div>
-          <button
-            onClick={onLogout}
-            className="flex items-center gap-2 text-xs text-muted-foreground hover:text-white border border-border hover:border-white/30 px-3 py-2 rounded-xl transition-all"
-          >
-            <LogOut className="w-3.5 h-3.5" />
-            Log Out
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={handleRefresh}
+              title={`Last refreshed at ${refreshLabel}`}
+              className="flex items-center gap-2 text-xs text-muted-foreground hover:text-primary border border-border hover:border-primary/50 px-3 py-2 rounded-xl transition-all"
+            >
+              <RefreshCw className="w-3.5 h-3.5" />
+              Refresh · {refreshLabel}
+            </button>
+            <button
+              onClick={onLogout}
+              className="flex items-center gap-2 text-xs text-muted-foreground hover:text-white border border-border hover:border-white/30 px-3 py-2 rounded-xl transition-all"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              Log Out
+            </button>
+          </div>
         </motion.div>
 
         {/* Stats strip */}
@@ -219,8 +237,17 @@ export default function AdminPage({ onLogout }: AdminPageProps) {
             <div className="p-12 text-center">
               <div className="text-4xl mb-3">📋</div>
               <p className="text-muted-foreground text-sm">
-                {scores.length === 0 ? "No scores saved yet. Complete a training session to see results here." : "No scores match your filters."}
+                {scores.length === 0
+                  ? "No scores saved yet. Complete a training session to see results here."
+                  : "No scores match your filters."}
               </p>
+              <button
+                onClick={handleRefresh}
+                className="mt-4 flex items-center gap-2 mx-auto text-xs text-primary hover:text-white border border-primary/40 hover:border-primary/80 px-4 py-2 rounded-xl transition-all"
+              >
+                <RefreshCw className="w-3.5 h-3.5" />
+                Refresh scores
+              </button>
             </div>
           ) : (
             <div className="overflow-x-auto">
@@ -229,15 +256,17 @@ export default function AdminPage({ onLogout }: AdminPageProps) {
                   <tr className="border-b border-border bg-secondary/30">
                     {(
                       [
-                        { key: "playerName", label: "Name" },
-                        { key: "country", label: "Country" },
+                        { key: "playerName",    label: "Name" },
+                        { key: "country",       label: "Country" },
                         { key: "storeLocation", label: "Store / Location" },
-                        { key: "productName", label: "Product" },
-                        { key: "date", label: "Date" },
-                        { key: "quizAccuracy", label: "Accuracy" },
-                        { key: "totalPoints", label: "Points" },
-                        { key: "rank", label: "Certification" },
-                        { key: "sessionMinutes", label: "Mins" },
+                        { key: "productName",   label: "Product" },
+                        { key: "date",          label: "Date" },
+                        { key: "time",          label: "Time" },
+                        { key: "quizAccuracy",  label: "Accuracy" },
+                        { key: "totalPoints",   label: "Points" },
+                        { key: "rank",          label: "Certification" },
+                        { key: "completed",     label: "Status" },
+                        { key: "sessionMinutes",label: "Mins" },
                       ] as { key: SortKey; label: string }[]
                     ).map(col => (
                       <th
@@ -261,9 +290,16 @@ export default function AdminPage({ onLogout }: AdminPageProps) {
                       <td className="px-3 py-2.5 text-muted-foreground whitespace-nowrap">{s.storeLocation || "—"}</td>
                       <td className="px-3 py-2.5 text-muted-foreground whitespace-nowrap">{s.productName || "—"}</td>
                       <td className="px-3 py-2.5 text-muted-foreground whitespace-nowrap">{s.date}</td>
+                      <td className="px-3 py-2.5 text-muted-foreground whitespace-nowrap">{s.time}</td>
                       <td className="px-3 py-2.5 text-white font-bold whitespace-nowrap">{s.quizAccuracy}</td>
                       <td className="px-3 py-2.5 text-primary font-display font-black whitespace-nowrap">{s.totalPoints.toLocaleString()}</td>
                       <td className={`px-3 py-2.5 font-bold whitespace-nowrap ${certColor(s.rank)}`}>{s.rank}</td>
+                      <td className="px-3 py-2.5 whitespace-nowrap">
+                        {s.completed
+                          ? <span className="text-xs font-bold text-green-400">✓ Complete</span>
+                          : <span className="text-xs font-bold text-yellow-400">⏳ Partial</span>
+                        }
+                      </td>
                       <td className="px-3 py-2.5 text-muted-foreground whitespace-nowrap">{s.sessionMinutes}m</td>
                     </tr>
                   ))}
@@ -275,7 +311,7 @@ export default function AdminPage({ onLogout }: AdminPageProps) {
 
         {filtered.length > 0 && (
           <p className="text-center text-xs text-muted-foreground mt-3">
-            Showing {filtered.length} of {scores.length} sessions · Sorted by {sortKey} {sortDir}
+            Showing {filtered.length} of {scores.length} sessions · Sorted by {String(sortKey)} {sortDir}
           </p>
         )}
       </div>
