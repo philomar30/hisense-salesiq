@@ -137,46 +137,48 @@ export default function AdminPage({ onLogout }: AdminPageProps) {
   const refreshLabel = `${String(lastRefresh.getHours()).padStart(2,"0")}:${String(lastRefresh.getMinutes()).padStart(2,"0")}:${String(lastRefresh.getSeconds()).padStart(2,"0")}`;
 
   return (
-    <div className="min-h-screen grid-bg p-4 pb-10">
-      <div className="max-w-5xl mx-auto">
-
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="flex items-center justify-between mb-6 pt-2"
-        >
-          <div>
-            <div className="font-display text-2xl font-black text-white">Admin Portal</div>
-            <div className="flex items-center gap-2 mt-0.5">
-              <p className="text-xs text-muted-foreground">Hisense Quiztastic</p>
-              {!loading && (
-                <span className={`flex items-center gap-1 text-xs font-bold ${source === "db" ? "text-green-400" : source === "local" ? "text-yellow-400" : "text-red-400"}`}>
-                  {source === "db" ? <><Wifi className="w-3 h-3" /> Database</> : source === "local" ? <><WifiOff className="w-3 h-3" /> Offline cache</> : null}
-                </span>
-              )}
+    <div className="min-h-screen grid-bg pb-10">
+      {/* Admin nav bar */}
+      <nav style={{ backgroundColor: "#0B1F3A", borderBottom: "1px solid rgba(0,174,240,0.2)", position: "sticky", top: 0, zIndex: 40 }}>
+        <div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-xl flex items-center justify-center font-black text-base text-white" style={{ background: "linear-gradient(135deg, #00AEF0, #0077B6)" }}>H</div>
+            <div>
+              <span className="font-black text-sm text-white">HISENSE </span>
+              <span className="font-black text-sm" style={{ color: "#00AEF0" }}>QUIZTASTIC</span>
+              <span className="ml-2 text-xs font-bold px-2 py-0.5 rounded-full" style={{ backgroundColor: "rgba(0,174,240,0.15)", color: "#00AEF0" }}>Admin Portal</span>
             </div>
           </div>
           <div className="flex items-center gap-2">
+            {!loading && (
+              <span className={`flex items-center gap-1 text-xs font-bold ${source === "db" ? "text-green-400" : source === "local" ? "text-yellow-400" : "text-red-400"}`}>
+                {source === "db" ? <><Wifi className="w-3 h-3" /> DB</> : source === "local" ? <><WifiOff className="w-3 h-3" /> Local</> : null}
+              </span>
+            )}
             <button
               onClick={fetchScores}
               disabled={loading}
               title={`Last refreshed at ${refreshLabel}`}
-              className="flex items-center gap-2 text-xs text-muted-foreground hover:text-primary border border-border hover:border-primary/50 px-3 py-2 rounded-xl transition-all disabled:opacity-50"
+              className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary border border-border hover:border-primary/50 px-3 py-2 rounded-xl transition-all disabled:opacity-50"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
-              {loading ? "Loading…" : `Refresh · ${refreshLabel}`}
+              {loading ? "Loading…" : refreshLabel}
             </button>
             <button
               onClick={onLogout}
-              className="flex items-center gap-2 text-xs text-muted-foreground hover:text-white border border-border hover:border-white/30 px-3 py-2 rounded-xl transition-all"
+              className="flex items-center gap-1.5 text-xs border px-3 py-2 rounded-xl transition-all"
+              style={{ color: "#94A3B8", borderColor: "rgba(255,255,255,0.1)" }}
+              onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.color = "#ffffff"; (e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(255,255,255,0.3)"; }}
+              onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.color = "#94A3B8"; (e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(255,255,255,0.1)"; }}
             >
               <LogOut className="w-3.5 h-3.5" />
               Log Out
             </button>
           </div>
-        </motion.div>
+        </div>
+      </nav>
 
+      <div className="max-w-5xl mx-auto px-4 pt-6">
         {/* Admin tab switcher */}
         <div className="flex gap-1 mb-5 bg-secondary/30 border border-border rounded-xl p-1">
           <button

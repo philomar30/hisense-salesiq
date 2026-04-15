@@ -217,6 +217,7 @@ function Game() {
             initialCategory={initialCategory}
             onSelect={handleProductSelect}
             onBack={handleBackToIntro}
+            onAdmin={handleAdmin}
           />
         )}
         {stage === "quiz" && selectedProduct && (
