@@ -4,6 +4,7 @@ import { ChevronDown, ChevronUp, ArrowLeft, Search, Zap, Thermometer, Wind, Chec
 import AppNav from "@/components/AppNav";
 import { ALL_COOLING_PRODUCTS, COOLING_CATEGORIES, type CoolingSpec } from "@/data/coolingSpecData";
 import { ALL_WM_PRODUCTS, WM_CATEGORIES, type WmSpec } from "@/data/wmSpecData";
+import { ALL_GORENJE_PRODUCTS, GORENJE_CATEGORIES, type GorenjeSpec } from "@/data/gorenjeSpecData";
 
 interface ProductLibraryPageProps {
   onBack: () => void;
@@ -29,9 +30,12 @@ const BRAND_CATEGORIES: Record<BrandId, ProductCategory[]> = {
     { id: "dishwashers",      label: "Dishwashers",      icon: "🍽️",  available: false },
   ],
   gorenje: [
-    { id: "refrigerators",    label: "Refrigerators",    icon: "❄️",  available: false },
-    { id: "washing-machines", label: "Washing Machines", icon: "🫧",  available: false },
-    { id: "dishwashers",      label: "Dishwashers",      icon: "🍽️",  available: false },
+    { id: "washing-machines", label: "Washing Machines", icon: "🫧",  available: true  },
+    { id: "dryers",           label: "Heat Pump Dryers", icon: "💨",  available: true  },
+    { id: "washer-dryers",    label: "Washer-Dryers",    icon: "🌀",  available: true  },
+    { id: "refrigerators",    label: "Refrigerators",    icon: "🧊",  available: true  },
+    { id: "chest-freezers",   label: "Chest Freezers",   icon: "❄️",  available: true  },
+    { id: "dishwashers",      label: "Dishwashers",      icon: "🍽️",  available: true  },
     { id: "cooking",          label: "Cooking",          icon: "🍳",  available: false },
   ],
 };
@@ -233,6 +237,94 @@ function WmCard({ product }: { product: WmSpec }) {
   );
 }
 
+// ─── Gorenje product card ──────────────────────────────────────────────────────
+
+const GORENJE_ACCENT = "#E63329";
+
+const STATUS_LABEL: Record<string, string> = {
+  live: "Live",
+  "phase-in": "Phase In",
+  "phase-out": "Phase Out",
+};
+const STATUS_COLOR: Record<string, string> = {
+  live: "#166534",
+  "phase-in": "#0077B6",
+  "phase-out": "#94A3B8",
+};
+const STATUS_BG: Record<string, string> = {
+  live: "#F0FDF4",
+  "phase-in": "#EFF8FF",
+  "phase-out": "#F1F5F9",
+};
+
+function GorenjeCard({ product }: { product: GorenjeSpec }) {
+  const [open, setOpen] = useState(false);
+  const cat = GORENJE_CATEGORIES.find(c => c.type === product.category)!;
+  const [gs, ge] = cat ? cat.gradient : ["#E63329", "#991B1B"];
+  const accent = GORENJE_ACCENT;
+  return (
+    <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
+      className="rounded-2xl overflow-hidden" style={{ backgroundColor: "#fff", border: "1px solid #E2E8F0", boxShadow: "0 2px 12px rgba(0,0,0,0.05)" }}>
+      <div className="h-1" style={{ background: `linear-gradient(90deg,${gs},${ge})` }} />
+      <button onClick={() => setOpen(p => !p)} className="w-full text-start p-4 flex items-start gap-3 hover:bg-gray-50/50 transition-colors">
+        <div className="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shrink-0" style={{ background: `linear-gradient(135deg,${gs},${ge})` }}>{product.icon}</div>
+        <div className="flex-1 min-w-0">
+          <div className="flex flex-wrap items-center gap-2 mb-0.5">
+            <span className="font-bold text-sm" style={{ color: "#0F172A" }}>{product.model}</span>
+            <span className="text-xs font-bold px-2 py-0.5 rounded-full" style={{ backgroundColor: gs+"22", color: ge }}>{product.line}</span>
+            <span className="text-xs font-bold px-2 py-0.5 rounded-full" style={{ backgroundColor: STATUS_BG[product.status], color: STATUS_COLOR[product.status] }}>
+              {STATUS_LABEL[product.status]}
+            </span>
+            {product.features.wifi && <span className="flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-full" style={{ backgroundColor: "#EFF8FF", color: "#0077B6" }}><Wifi className="w-3 h-3" />WiFi</span>}
+            {product.features.heatPump && <span className="text-xs font-bold px-2 py-0.5 rounded-full" style={{ backgroundColor: "#FFF7ED", color: "#C2410C" }}>Heat Pump</span>}
+            {product.features.tftDisplay && <span className="text-xs font-bold px-2 py-0.5 rounded-full" style={{ backgroundColor: "#F5F3FF", color: "#6D28D9" }}>TFT</span>}
+          </div>
+          <p className="text-xs mb-1.5 leading-relaxed" style={{ color: "#64748B" }}>{product.description}</p>
+          <div className="flex flex-wrap gap-1.5">
+            {product.colors.map(c => <span key={c} className="text-xs px-2 py-0.5 rounded-full border font-medium" style={{ borderColor: "#E2E8F0", color: "#64748B" }}>{c}</span>)}
+          </div>
+        </div>
+        <div className="shrink-0 mt-1">{open ? <ChevronUp className="w-4 h-4" style={{ color: ge }} /> : <ChevronDown className="w-4 h-4" style={{ color: "#94A3B8" }} />}</div>
+      </button>
+      <AnimatePresence>
+        {open && (
+          <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.2 }} className="overflow-hidden">
+            <div className="px-4 pb-5 grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider mb-2" style={{ color: "#94A3B8" }}>Specifications</p>
+                <div className="rounded-xl border px-4" style={{ borderColor: "#E2E8F0" }}>
+                  {Object.entries(product.specs).map(([k, v]) =>
+                    v !== undefined ? <SpecRow key={k} label={k} value={String(v)} /> : null
+                  )}
+                </div>
+              </div>
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider mb-2" style={{ color: "#94A3B8" }}>Features</p>
+                <div className="flex flex-wrap gap-1.5 mb-4">
+                  {product.features.inverter !== undefined && <FeatureBadge on={product.features.inverter} label="Inverter" />}
+                  {product.features.wifi !== undefined && <FeatureBadge on={product.features.wifi} label="WiFi" />}
+                  {product.features.steam !== undefined && <FeatureBadge on={product.features.steam} label="Steam" />}
+                  {product.features.heatPump !== undefined && <FeatureBadge on={product.features.heatPump} label="Heat Pump" />}
+                  {product.features.noFrost !== undefined && <FeatureBadge on={product.features.noFrost} label="NoFrost" />}
+                  {product.features.tftDisplay !== undefined && <FeatureBadge on={product.features.tftDisplay} label="TFT Display" />}
+                  {product.features.iceWaterDispenser !== undefined && <FeatureBadge on={product.features.iceWaterDispenser} label="Ice & Water" />}
+                  {product.features.waterDispenser !== undefined && <FeatureBadge on={product.features.waterDispenser} label="Water Dispenser" />}
+                  {product.features.convertActive !== undefined && <FeatureBadge on={product.features.convertActive} label="ConvertActive" />}
+                  {product.features.airDry !== undefined && <FeatureBadge on={product.features.airDry} label="AirDry" />}
+                </div>
+                <p className="text-xs font-bold uppercase tracking-wider mb-2" style={{ color: "#94A3B8" }}>Highlights</p>
+                <div className="space-y-1">
+                  {product.highlights.map(h => <div key={h} className="flex gap-2 text-xs" style={{ color: "#374151" }}><span style={{ color: accent }}>✓</span>{h}</div>)}
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.div>
+  );
+}
+
 // ─── Product list view (generic) ───────────────────────────────────────────────
 
 function ProductListView<T extends { type: string }>({
@@ -423,7 +515,42 @@ export default function ProductLibraryPage({ onBack, onAdmin }: ProductLibraryPa
                 />
               )}
 
-              {(!["refrigerators", "washing-machines"].includes(catId) || brandId === "gorenje") && (
+              {/* ── Gorenje categories ─── */}
+              {brandId === "gorenje" && category.available && (() => {
+                // Map page catId → Gorenje product category type
+                const catMap: Record<string, string> = {
+                  "washing-machines": "washing-machine",
+                  "washer-dryers":    "washer-dryer",
+                  "dryers":           "dryer",
+                  "refrigerators":    "refrigerator",
+                  "chest-freezers":   "chest-freezer",
+                  "dishwashers":      "dishwasher",
+                };
+                const gorType = catMap[catId];
+                const filtered = gorType
+                  ? ALL_GORENJE_PRODUCTS.filter(p => p.category === gorType)
+                  : ALL_GORENJE_PRODUCTS;
+                const cats = gorType
+                  ? GORENJE_CATEGORIES.filter(c => c.type === gorType)
+                  : GORENJE_CATEGORIES;
+                return (
+                  <ProductListView
+                    allProducts={filtered}
+                    categories={cats.map(c => ({ ...c, count: filtered.filter(p => p.category === c.type).length }))}
+                    renderCard={p => <GorenjeCard key={p.id} product={p} />}
+                    accent={brand.accent}
+                    source="Gorenje GCC Listing 2026"
+                  />
+                );
+              })()}
+
+              {/* ── Hisense coming soon ─── */}
+              {brandId === "hisense" && !["refrigerators", "washing-machines"].includes(catId) && (
+                <ComingSoonPanel category={category} brand={brand} />
+              )}
+
+              {/* ── Gorenje coming soon ─── */}
+              {brandId === "gorenje" && !category.available && (
                 <ComingSoonPanel category={category} brand={brand} />
               )}
 
@@ -433,9 +560,13 @@ export default function ProductLibraryPage({ onBack, onAdmin }: ProductLibraryPa
       </div>
 
       <div className="text-center py-6 border-t" style={{ borderColor: "#E2E8F0" }}>
-        <div className="font-display text-sm font-black tracking-widest" style={{ color: "#00AEF0" }}>HISENSE</div>
-        <div className="text-xs mt-0.5" style={{ color: "#94A3B8" }}>
-          {totalAvailable} of {categories.length} categories loaded · Go Tech and Beyond
+        <div className="flex items-center justify-center gap-4">
+          <div className="font-display text-sm font-black tracking-widest" style={{ color: "#00AEF0" }}>HISENSE</div>
+          <div className="w-px h-4" style={{ backgroundColor: "#E2E8F0" }} />
+          <div className="font-display text-sm font-black tracking-widest" style={{ color: "#E63329" }}>GORENJE</div>
+        </div>
+        <div className="text-xs mt-1" style={{ color: "#94A3B8" }}>
+          {totalAvailable} of {categories.length} {brandId} categories loaded
         </div>
       </div>
     </div>
