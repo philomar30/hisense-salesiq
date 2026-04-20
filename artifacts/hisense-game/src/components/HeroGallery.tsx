@@ -33,13 +33,14 @@ export const DEFAULT_SLIDES: GallerySlide[] = [
     tag: "Ultra Short Throw",
   },
   {
-    id: "rfbsbs",
-    gradient: "linear-gradient(135deg, #0F2027 0%, #203A43 50%, #2C5364 100%)",
+    id: "pureview",
+    image: "/pureview-door.jpg",
+    gradient: "linear-gradient(135deg, #0F2027 0%, #1a2e38 50%, #203A43 100%)",
     badge: "Home Appliances",
     badgeColor: "#4ADE80",
-    headline: "Hisense Side-by-Side Refrigerator",
-    sub: "NoFrost · Wi-Fi Smart Control · Twin Cooling · 615L",
-    tag: "Premium HA",
+    headline: "Hisense PureView Side-by-Side",
+    sub: "Motion-Activated Door · NoFrost · Wi-Fi Smart Control · 650L",
+    tag: "PureView Collection",
   },
   {
     id: "wm",
@@ -119,7 +120,6 @@ export default function HeroGallery({ slides = DEFAULT_SLIDES, onSlideClick }: H
               src={slide.image}
               alt={slide.headline}
               className="absolute inset-0 w-full h-full object-cover"
-              style={{ mixBlendMode: "luminosity", opacity: 0.5 }}
             />
           )}
 
