@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ChevronDown, ChevronUp, ArrowLeft, Search, Zap, Thermometer, Wind, Check, X, Package, Wifi, Droplets } from "lucide-react";
+import { ChevronDown, ChevronUp, ArrowLeft, Search, Zap, Thermometer, Wind, Check, X, Package, Wifi, Droplets, Tv } from "lucide-react";
 import AppNav from "@/components/AppNav";
 import { ALL_COOLING_PRODUCTS, COOLING_CATEGORIES, type CoolingSpec } from "@/data/coolingSpecData";
 import { ALL_WM_PRODUCTS, WM_CATEGORIES, type WmSpec } from "@/data/wmSpecData";
 import { ALL_GORENJE_PRODUCTS, GORENJE_CATEGORIES, type GorenjeSpec } from "@/data/gorenjeSpecData";
+import { ALL_TV_PRODUCTS, TV_CATEGORIES, type TvSpec } from "@/data/tvSpecData";
 
 interface ProductLibraryPageProps {
   onBack: () => void;
@@ -26,7 +27,7 @@ const BRAND_CATEGORIES: Record<BrandId, ProductCategory[]> = {
     { id: "refrigerators",    label: "Refrigerators",    icon: "❄️",  available: true  },
     { id: "washing-machines", label: "Washing Machines", icon: "🫧",  available: true  },
     { id: "air-conditioners", label: "Air Conditioners", icon: "🌬️",  available: false },
-    { id: "televisions",      label: "TVs & Displays",   icon: "📺",  available: false },
+    { id: "televisions",      label: "TVs & Displays",   icon: "📺",  available: true  },
     { id: "dishwashers",      label: "Dishwashers",      icon: "🍽️",  available: false },
   ],
   gorenje: [
@@ -346,6 +347,94 @@ function GorenjeCard({ product }: { product: GorenjeSpec }) {
   );
 }
 
+// ─── TV product card ───────────────────────────────────────────────────────────
+
+function TvCard({ product }: { product: TvSpec }) {
+  const [open, setOpen] = useState(false);
+  const cat = TV_CATEGORIES.find(c => c.type === product.tier)!;
+  const [gs, ge] = cat.gradient;
+  return (
+    <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
+      className="rounded-2xl overflow-hidden" style={{ backgroundColor: "#fff", border: "1px solid #E2E8F0", boxShadow: "0 2px 12px rgba(0,0,0,0.05)" }}>
+      <div className="h-1" style={{ background: `linear-gradient(90deg,${gs},${ge})` }} />
+      <button onClick={() => setOpen(p => !p)} className="w-full text-start p-4 flex items-start gap-3 hover:bg-gray-50/50 transition-colors">
+        <div className="w-12 h-12 rounded-2xl flex items-center justify-center text-xl shrink-0" style={{ background: `linear-gradient(135deg,${gs},${ge})` }}>
+          <Tv className="w-5 h-5 text-white" />
+        </div>
+        <div className="flex-1 min-w-0">
+          <div className="flex flex-wrap items-start gap-2 mb-0.5">
+            <span className="font-bold text-sm" style={{ color: "#0F172A" }}>{product.name}</span>
+            <span className="text-xs font-bold px-2 py-0.5 rounded-full shrink-0" style={{ backgroundColor: gs+"22", color: ge }}>{cat.icon} {cat.label}</span>
+            {product.audio.devialet && <span className="text-xs font-bold px-2 py-0.5 rounded-full" style={{ backgroundColor: "#FFF7ED", color: "#92400E" }}>Devialet</span>}
+            {product.picture.pantoneValidated && <span className="text-xs font-bold px-2 py-0.5 rounded-full" style={{ backgroundColor: "#F0FDF4", color: "#166534" }}>Pantone ✓</span>}
+          </div>
+          <div className="text-xs font-semibold mb-1.5" style={{ color: ge }}>{product.sizes}</div>
+          <div className="flex flex-wrap gap-1.5">
+            <span className="text-xs font-semibold px-2 py-0.5 rounded-full" style={{ backgroundColor: "#EFF8FF", color: "#0077B6" }}>{product.display.panel}</span>
+            <span className="text-xs font-semibold px-2 py-0.5 rounded-full" style={{ backgroundColor: "#FFF7ED", color: "#C2410C" }}>{product.display.refreshRate}</span>
+            {product.display.brightness !== "N/A" && <span className="text-xs font-semibold px-2 py-0.5 rounded-full flex items-center gap-1" style={{ backgroundColor: "#FEFCE8", color: "#92400E" }}><Zap className="w-3 h-3" />{product.display.brightness}</span>}
+          </div>
+        </div>
+        <div className="shrink-0 mt-1">{open ? <ChevronUp className="w-4 h-4" style={{ color: ge }} /> : <ChevronDown className="w-4 h-4" style={{ color: "#94A3B8" }} />}</div>
+      </button>
+      <AnimatePresence>
+        {open && (
+          <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.2 }} className="overflow-hidden">
+            <div className="px-4 pb-5 grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider mb-2" style={{ color: "#94A3B8" }}>Display & Picture</p>
+                <div className="rounded-xl border px-4" style={{ borderColor: "#E2E8F0" }}>
+                  <SpecRow label="Panel" value={product.display.panel} />
+                  <SpecRow label="Peak Brightness" value={product.display.brightness !== "N/A" ? product.display.brightness : undefined} />
+                  <SpecRow label="Refresh Rate" value={product.display.refreshRate} />
+                  <SpecRow label="High Refresh Rate" value={product.display.highRefreshRate} />
+                  <SpecRow label="Resolution" value={product.display.resolution} />
+                  <SpecRow label="AI Engine" value={product.picture.engine !== "N/A" ? product.picture.engine : undefined} />
+                  <SpecRow label="HDR Formats" value={product.picture.hdr.join(" · ")} />
+                </div>
+                <p className="text-xs font-bold uppercase tracking-wider mt-4 mb-2" style={{ color: "#94A3B8" }}>Connectivity</p>
+                <div className="rounded-xl border px-4" style={{ borderColor: "#E2E8F0" }}>
+                  <SpecRow label="HDMI" value={product.connectivity.hdmi} />
+                  <SpecRow label="USB" value={product.connectivity.usb} />
+                  <SpecRow label="Wi-Fi" value={product.connectivity.wifi} />
+                  <SpecRow label="Bluetooth" value={product.connectivity.bluetooth !== "N/A" ? product.connectivity.bluetooth : undefined} />
+                  <SpecRow label="Smart OS" value={product.smart.os} />
+                </div>
+              </div>
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider mb-2" style={{ color: "#94A3B8" }}>Audio & Gaming</p>
+                <div className="rounded-xl border px-4 mb-4" style={{ borderColor: "#E2E8F0" }}>
+                  <SpecRow label="Audio System" value={product.audio.system} />
+                  {product.audio.watts !== "N/A" && <SpecRow label="Total Output" value={product.audio.watts} />}
+                  <SpecRow label="Game Mode" value={product.gaming.gameMode} />
+                  {product.gaming.amdFreesync && <SpecRow label="AMD FreeSync" value={product.gaming.amdFreesync} />}
+                </div>
+                <p className="text-xs font-bold uppercase tracking-wider mb-2" style={{ color: "#94A3B8" }}>Features</p>
+                <div className="flex flex-wrap gap-1.5 mb-4">
+                  <FeatureBadge on={product.audio.dolbyAtmos} label="Dolby Atmos" />
+                  <FeatureBadge on={product.audio.dtsVirtualX} label="DTS Virtual:X" />
+                  <FeatureBadge on={product.audio.wisaSoundSend} label="WiSA SoundSend" />
+                  <FeatureBadge on={product.audio.eARC} label="eARC" />
+                  <FeatureBadge on={product.gaming.gamingInDolby} label="Gaming in Dolby" />
+                  <FeatureBadge on={product.gaming.gameBar} label="Game Bar" />
+                  <FeatureBadge on={product.smart.handsFreVoice} label="Hands-Free Voice" />
+                  <FeatureBadge on={product.smart.alexa} label="Alexa Built-in" />
+                  <FeatureBadge on={product.picture.antiReflection} label="Anti-Reflection PRO" />
+                  <FeatureBadge on={product.connectivity.usbC} label="USB-C" />
+                </div>
+                <p className="text-xs font-bold uppercase tracking-wider mb-2" style={{ color: "#94A3B8" }}>Highlights</p>
+                <div className="space-y-1">
+                  {product.highlights.map(h => <div key={h} className="flex gap-2 text-xs" style={{ color: "#374151" }}><span style={{ color: ge }}>✓</span>{h}</div>)}
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.div>
+  );
+}
+
 // ─── Product list view (generic) ───────────────────────────────────────────────
 
 function ProductListView<T extends { type: string }>({
@@ -576,8 +665,18 @@ export default function ProductLibraryPage({ onBack, onAdmin }: ProductLibraryPa
                 );
               })()}
 
+              {brandId === "hisense" && catId === "televisions" && (
+                <ProductListView
+                  allProducts={ALL_TV_PRODUCTS.map(p => ({ ...p, type: p.tier }))}
+                  categories={TV_CATEGORIES.map(c => ({ ...c, count: ALL_TV_PRODUCTS.filter(p => p.tier === c.type).length }))}
+                  renderCard={p => <TvCard key={p.id} product={p} />}
+                  accent={brand.accent}
+                  source="2025 Hisense GCC TV Spec Sheet"
+                />
+              )}
+
               {/* ── Hisense coming soon ─── */}
-              {brandId === "hisense" && !["refrigerators", "washing-machines"].includes(catId) && (
+              {brandId === "hisense" && !["refrigerators", "washing-machines", "televisions"].includes(catId) && (
                 <ComingSoonPanel category={category} brand={brand} />
               )}
 
