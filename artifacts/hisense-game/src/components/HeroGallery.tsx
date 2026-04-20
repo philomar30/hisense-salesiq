@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 export interface GallerySlide {
   id: string;
   image?: string;
+  objectFit?: "cover" | "contain";
   gradient: string;
   badge: string;
   badgeColor: string;
@@ -16,12 +17,13 @@ export interface GallerySlide {
 export const DEFAULT_SLIDES: GallerySlide[] = [
   {
     id: "ur9",
-    image: "/ur9-chromagic.jpg",
-    gradient: "linear-gradient(135deg, #0a0010 0%, #1a0030 50%, #0d001a 100%)",
+    image: "/ur9-tv.jpg",
+    objectFit: "contain",
+    gradient: "linear-gradient(135deg, #c8a882 0%, #d4b896 40%, #e8d5b8 100%)",
     badge: "TV & Audio",
-    badgeColor: "#FBBF24",
+    badgeColor: "#92400E",
     headline: "Hisense UR9 RGB MiniLED",
-    sub: "Chromagic CMS · 3D LUT · RGB Color Precision · Pro-Active Calibration",
+    sub: "Beyond definition. Beyond color. · 4K UHD · Dolby Vision IQ · 144Hz",
     tag: "Flagship 2025",
   },
   {
@@ -122,7 +124,7 @@ export default function HeroGallery({ slides = DEFAULT_SLIDES, onSlideClick }: H
               src={slide.image}
               alt={slide.headline}
               className="absolute inset-0 w-full h-full"
-              style={{ objectFit: "cover", objectPosition: "center center" }}
+              style={{ objectFit: slide.objectFit ?? "cover", objectPosition: "center center" }}
             />
           ) : (
             /* Decorative circles for gradient-only slides */
