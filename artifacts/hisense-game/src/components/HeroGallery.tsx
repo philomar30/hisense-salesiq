@@ -134,21 +134,21 @@ export default function HeroGallery({ slides = DEFAULT_SLIDES, onSlideClick }: H
             style={{ background: "linear-gradient(to top, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0.1) 55%, transparent 100%)" }} />
 
           {/* Content */}
-          <div className="relative px-7 pb-8 pt-4">
-            <div className="flex items-center gap-2 mb-3">
-              <span className="text-xs font-bold px-2.5 py-0.5 rounded-full"
+          <div className="relative px-6 pb-5 pt-3">
+            <div className="flex items-center gap-2 mb-1.5">
+              <span className="text-xs font-bold px-2 py-0.5 rounded-full"
                 style={{ backgroundColor: "rgba(0,0,0,0.4)", color: slide.badgeColor, border: `1px solid ${slide.badgeColor}40` }}>
                 {slide.badge}
               </span>
               {slide.tag && (
-                <span className="text-xs font-semibold text-white/60">{slide.tag}</span>
+                <span className="text-xs font-semibold text-white/50">{slide.tag}</span>
               )}
             </div>
-            <h2 className="font-black text-white mb-1.5"
-              style={{ fontSize: "clamp(1.25rem, 3vw, 1.8rem)", lineHeight: 1.15, textShadow: "0 2px 12px rgba(0,0,0,0.5)" }}>
+            <h2 className="font-black text-white mb-1"
+              style={{ fontSize: "clamp(1rem, 2vw, 1.25rem)", lineHeight: 1.2, textShadow: "0 2px 10px rgba(0,0,0,0.7)" }}>
               {slide.headline}
             </h2>
-            <p className="text-sm text-white/70" style={{ textShadow: "0 1px 6px rgba(0,0,0,0.6)" }}>
+            <p className="text-xs text-white/65" style={{ textShadow: "0 1px 6px rgba(0,0,0,0.7)" }}>
               {slide.sub}
             </p>
           </div>
