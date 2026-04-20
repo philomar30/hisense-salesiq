@@ -16,12 +16,12 @@ export interface GallerySlide {
 export const DEFAULT_SLIDES: GallerySlide[] = [
   {
     id: "ur9",
-    image: "/ur9-miniled.jpg",
-    gradient: "linear-gradient(135deg, #1a1200 0%, #3d2b00 50%, #7a5500 100%)",
+    image: "/ur9-chromagic.jpg",
+    gradient: "linear-gradient(135deg, #0a0010 0%, #1a0030 50%, #0d001a 100%)",
     badge: "TV & Audio",
     badgeColor: "#FBBF24",
     headline: "Hisense UR9 RGB MiniLED",
-    sub: "Beyond definition. Beyond color. · 4K UHD · Dolby Vision IQ · 144Hz",
+    sub: "Chromagic CMS · 3D LUT · RGB Color Precision · Pro-Active Calibration",
     tag: "Flagship 2025",
   },
   {
