@@ -15,13 +15,14 @@ export interface GallerySlide {
 
 export const DEFAULT_SLIDES: GallerySlide[] = [
   {
-    id: "u9n",
-    gradient: "linear-gradient(135deg, #0B1F3A 0%, #0A3D62 50%, #00AEF0 100%)",
+    id: "ur9",
+    image: "/ur9-miniled.jpg",
+    gradient: "linear-gradient(135deg, #1a1200 0%, #3d2b00 50%, #7a5500 100%)",
     badge: "TV & Audio",
-    badgeColor: "#00AEF0",
-    headline: "Hisense U9N ULED Mini-LED",
-    sub: "144Hz · Dolby Vision IQ · 4K UHD · Local Dimming 5000+",
-    tag: "Flagship 2024",
+    badgeColor: "#FBBF24",
+    headline: "Hisense UR9 RGB MiniLED",
+    sub: "Beyond definition. Beyond color. · 4K UHD · Dolby Vision IQ · 144Hz",
+    tag: "Flagship 2025",
   },
   {
     id: "px3pro",
