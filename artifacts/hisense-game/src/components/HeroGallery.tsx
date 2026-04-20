@@ -112,45 +112,53 @@ export default function HeroGallery({ slides = DEFAULT_SLIDES, onSlideClick }: H
           animate="center"
           exit="exit"
           transition={{ duration: 0.55, ease: [0.32, 0.72, 0, 1] }}
-          className="absolute inset-0 flex flex-col justify-end cursor-pointer select-none"
+          className="absolute inset-0 cursor-pointer select-none"
           style={{ background: slide.gradient }}
           onClick={() => onSlideClick?.(slide)}
         >
-          {/* Actual image (if provided) */}
-          {slide.image && (
+          {/* Full-bleed image */}
+          {slide.image ? (
             <img
               src={slide.image}
               alt={slide.headline}
-              className="absolute inset-0 w-full h-full object-cover"
+              className="absolute inset-0 w-full h-full"
+              style={{ objectFit: "cover", objectPosition: "center center" }}
             />
+          ) : (
+            /* Decorative circles for gradient-only slides */
+            <>
+              <div className="absolute top-[-60px] right-[-60px] w-72 h-72 rounded-full opacity-10 border border-white pointer-events-none" />
+              <div className="absolute bottom-[-40px] left-[30%] w-48 h-48 rounded-full opacity-10 border border-white pointer-events-none" />
+            </>
           )}
 
-          {/* Decorative circles */}
-          <div className="absolute top-[-60px] right-[-60px] w-72 h-72 rounded-full opacity-10 border border-white pointer-events-none" />
-          <div className="absolute bottom-[-40px] left-[30%] w-48 h-48 rounded-full opacity-10 border border-white pointer-events-none" />
-
-          {/* Gradient scrim for text */}
-          <div className="absolute inset-0 pointer-events-none"
-            style={{ background: "linear-gradient(to top, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0.1) 55%, transparent 100%)" }} />
-
-          {/* Content */}
-          <div className="relative px-6 pb-5 pt-3">
-            <div className="flex items-center gap-2 mb-1.5">
-              <span className="text-xs font-bold px-2 py-0.5 rounded-full"
-                style={{ backgroundColor: "rgba(0,0,0,0.4)", color: slide.badgeColor, border: `1px solid ${slide.badgeColor}40` }}>
-                {slide.badge}
-              </span>
-              {slide.tag && (
-                <span className="text-xs font-semibold text-white/50">{slide.tag}</span>
-              )}
+          {/* Top-right info card */}
+          <div className="absolute top-4 right-4 max-w-[220px] z-10 pointer-events-none">
+            <div className="rounded-xl px-3 py-2.5"
+              style={{
+                backgroundColor: "rgba(0,0,0,0.55)",
+                backdropFilter: "blur(12px)",
+                border: "1px solid rgba(255,255,255,0.12)",
+              }}>
+              {/* Badge + tag row */}
+              <div className="flex items-center gap-1.5 mb-1.5 flex-wrap">
+                <span className="text-xs font-bold px-2 py-0.5 rounded-full"
+                  style={{ backgroundColor: `${slide.badgeColor}22`, color: slide.badgeColor, border: `1px solid ${slide.badgeColor}55` }}>
+                  {slide.badge}
+                </span>
+                {slide.tag && (
+                  <span className="text-xs font-medium" style={{ color: "rgba(255,255,255,0.5)" }}>{slide.tag}</span>
+                )}
+              </div>
+              {/* Headline */}
+              <p className="font-black text-white text-sm leading-tight mb-1">
+                {slide.headline}
+              </p>
+              {/* Specs */}
+              <p className="text-xs leading-snug" style={{ color: "rgba(255,255,255,0.6)" }}>
+                {slide.sub}
+              </p>
             </div>
-            <h2 className="font-black text-white mb-1"
-              style={{ fontSize: "clamp(1rem, 2vw, 1.25rem)", lineHeight: 1.2, textShadow: "0 2px 10px rgba(0,0,0,0.7)" }}>
-              {slide.headline}
-            </h2>
-            <p className="text-xs text-white/65" style={{ textShadow: "0 1px 6px rgba(0,0,0,0.7)" }}>
-              {slide.sub}
-            </p>
           </div>
         </motion.div>
       </AnimatePresence>
