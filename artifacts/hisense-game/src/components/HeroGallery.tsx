@@ -29,8 +29,8 @@ export const DEFAULT_SLIDES: GallerySlide[] = [
   {
     id: "l9q",
     image: "/l9q-laser.jpg",
-    objectFit: "contain",
-    gradient: "linear-gradient(135deg, #f5f0e8 0%, #ece5d5 50%, #d9cfbb 100%)",
+    objectFit: "cover",
+    gradient: "linear-gradient(135deg, #1a1008 0%, #2d1e0a 50%, #1a1008 100%)",
     badge: "Laser TV",
     badgeColor: "#92400E",
     headline: "Hisense L9Q TriChroma Laser",
