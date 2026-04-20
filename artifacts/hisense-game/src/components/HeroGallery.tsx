@@ -29,7 +29,7 @@ export const DEFAULT_SLIDES: GallerySlide[] = [
   {
     id: "l9q",
     image: "/l9q-laser.jpg",
-    objectFit: "cover",
+    objectFit: "contain",
     gradient: "linear-gradient(135deg, #1a1008 0%, #2d1e0a 50%, #1a1008 100%)",
     badge: "Laser TV",
     badgeColor: "#92400E",
@@ -40,6 +40,7 @@ export const DEFAULT_SLIDES: GallerySlide[] = [
   {
     id: "pureview",
     image: "/pureview-door.jpg",
+    objectFit: "contain",
     gradient: "linear-gradient(135deg, #0F2027 0%, #1a2e38 50%, #203A43 100%)",
     badge: "Home Appliances",
     badgeColor: "#4ADE80",
@@ -50,6 +51,7 @@ export const DEFAULT_SLIDES: GallerySlide[] = [
   {
     id: "xzone",
     image: "/xzone-master.jpg",
+    objectFit: "contain",
     gradient: "linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 50%, #2a2010 100%)",
     badge: "Washing Machines",
     badgeColor: "#D4A017",
@@ -60,7 +62,7 @@ export const DEFAULT_SLIDES: GallerySlide[] = [
   {
     id: "gorenje",
     image: "/gorenje-g800.jpg",
-    objectFit: "cover",
+    objectFit: "contain",
     gradient: "linear-gradient(135deg, #f5f0eb 0%, #e8e0d5 60%, #d4c9b8 100%)",
     badge: "Gorenje",
     badgeColor: "#92400E",
@@ -128,7 +130,7 @@ export default function HeroGallery({ slides = DEFAULT_SLIDES, onSlideClick }: H
               src={slide.image}
               alt={slide.headline}
               className="absolute inset-0 w-full h-full"
-              style={{ objectFit: slide.objectFit ?? "cover", objectPosition: "center center" }}
+              style={{ objectFit: slide.objectFit ?? "contain", objectPosition: "center center" }}
             />
           ) : (
             /* Decorative circles for gradient-only slides */
