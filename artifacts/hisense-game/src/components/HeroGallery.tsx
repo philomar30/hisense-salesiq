@@ -57,12 +57,14 @@ export const DEFAULT_SLIDES: GallerySlide[] = [
   },
   {
     id: "gorenje",
-    gradient: "linear-gradient(135deg, #7f0000 0%, #c0392b 60%, #E63329 100%)",
+    image: "/gorenje-g800.jpg",
+    objectFit: "cover",
+    gradient: "linear-gradient(135deg, #f5f0eb 0%, #e8e0d5 60%, #d4c9b8 100%)",
     badge: "Gorenje",
-    badgeColor: "#FCA5A5",
-    headline: "Gorenje Retro Collection",
-    sub: "Neo Classic Design · Full-Size Cooker · Bold Colours",
-    tag: "Iconic Design",
+    badgeColor: "#92400E",
+    headline: "Gorenje G800 Cooker",
+    sub: "Air Fry Technology · Multi-Function Oven · SteamBake · PyroClean",
+    tag: "Premium Kitchen",
   },
 ];
 
