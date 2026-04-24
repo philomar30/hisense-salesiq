@@ -141,3 +141,33 @@ export const handoutsTable = pgTable("handouts", {
 
 export type Handout = typeof handoutsTable.$inferSelect;
 export type InsertHandout = typeof handoutsTable.$inferInsert;
+
+// ─── Product specs (Spec IQ) ───────────────────────────────────────────────────
+
+export const productSpecsTable = pgTable("product_specs", {
+  id:        serial("id").primaryKey(),
+  productId: text("product_id").notNull(),     // e.g. "pureview", "washer-5i"
+  key:       text("key").notNull(),            // e.g. "Gross Capacity"
+  value:     text("value").notNull(),          // e.g. "600L"
+  position:  integer("position").notNull().default(0),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export type ProductSpec = typeof productSpecsTable.$inferSelect;
+export type InsertProductSpec = typeof productSpecsTable.$inferInsert;
+
+// ─── Product media (images + uploaded spec files) ─────────────────────────────
+
+export const productMediaTable = pgTable("product_media", {
+  id:         serial("id").primaryKey(),
+  productId:  text("product_id").notNull(),
+  type:       text("type").notNull(),          // "image" | "spec_file"
+  objectPath: text("object_path").notNull(),   // e.g. /objects/uploads/uuid
+  fileName:   text("file_name").notNull().default(""),
+  mimeType:   text("mime_type").notNull().default(""),
+  label:      text("label").notNull().default(""),  // display name
+  createdAt:  timestamp("created_at").defaultNow().notNull(),
+});
+
+export type ProductMedia = typeof productMediaTable.$inferSelect;
+export type InsertProductMedia = typeof productMediaTable.$inferInsert;

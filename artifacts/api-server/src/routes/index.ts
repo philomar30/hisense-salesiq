@@ -9,6 +9,7 @@ import usersRouter from "./users";
 import chatRouter from "./chat";
 import storageRouter from "./storage";
 import handoutsRouter from "./handouts";
+import productsRouter from "./products";
 
 const router: IRouter = Router();
 
@@ -22,5 +23,6 @@ router.use(usersRouter);
 router.use(chatRouter);
 router.use(storageRouter);
 router.use(handoutsRouter);
+router.use(productsRouter);
 
 export default router;
