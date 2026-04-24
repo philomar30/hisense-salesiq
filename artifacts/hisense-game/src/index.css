@@ -107,8 +107,8 @@
 
 /* ── Light shell (Wayground-style pages: intro, product select) ─── */
 .wg-shell {
-  background-color: #F8FAFC;
-  color: #0F172A;
+  background-color: #111720;
+  color: #ffffff;
   min-height: 100vh;
 }
 

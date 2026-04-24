@@ -109,15 +109,17 @@ export default function AppNav({
                 <motion.div initial={{ opacity: 0, y: -6, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: -6, scale: 0.97 }} transition={{ duration: 0.15 }}
                   className="absolute top-full left-0 mt-2 w-72 rounded-2xl shadow-xl overflow-hidden"
-                  style={{ backgroundColor: "#ffffff", border: "1px solid #E2E8F0", zIndex: 100 }}>
+                  style={{ backgroundColor: isLight ? "#ffffff" : "#1A2535", border: isLight ? "1px solid #E2E8F0" : "1px solid rgba(255,255,255,0.1)", zIndex: 100 }}>
                   <button onClick={() => { onHomeClick?.(); setShowTrainingDropdown(false); }}
-                    className="w-full flex items-center gap-3 px-4 py-3 text-sm font-semibold hover:bg-blue-50 transition-colors border-b"
-                    style={{ color: "#0F172A", borderColor: "#F1F5F9" }}>
+                    className="w-full flex items-center gap-3 px-4 py-3 text-sm font-semibold transition-colors border-b"
+                    style={{ color: isLight ? "#0F172A" : "#ffffff", borderColor: isLight ? "#F1F5F9" : "rgba(255,255,255,0.08)" }}
+                    onMouseEnter={e => (e.currentTarget as HTMLElement).style.backgroundColor = isLight ? "#EFF6FF" : "rgba(255,255,255,0.05)"}
+                    onMouseLeave={e => (e.currentTarget as HTMLElement).style.backgroundColor = "transparent"}>
                     <div className="w-8 h-8 rounded-lg flex items-center justify-center text-base"
                       style={{ background: "linear-gradient(135deg, #00D4B8, #009E8A)" }}>🏠</div>
                     <div className="text-start">
-                      <div className="font-bold text-xs" style={{ color: "#0F172A" }}>Training Home</div>
-                      <div className="text-xs font-normal" style={{ color: "#64748B" }}>Start or continue a session</div>
+                      <div className="font-bold text-xs" style={{ color: isLight ? "#0F172A" : "#ffffff" }}>Training Home</div>
+                      <div className="text-xs font-normal" style={{ color: isLight ? "#64748B" : "rgba(255,255,255,0.45)" }}>Start or continue a session</div>
                     </div>
                   </button>
                   {haCategories.length > 0 && (
@@ -128,7 +130,10 @@ export default function AppNav({
                       {haCategories.map(cat => (
                         <button key={cat.id}
                           onClick={() => { onCategorySelect?.(cat.id); setShowTrainingDropdown(false); onStartClick?.(); }}
-                          className="w-full flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-gray-50 transition-colors" style={{ color: "#374151" }}>
+                          className="w-full flex items-center gap-3 px-4 py-2.5 text-sm transition-colors"
+                          style={{ color: isLight ? "#374151" : "rgba(255,255,255,0.8)" }}
+                          onMouseEnter={e => (e.currentTarget as HTMLElement).style.backgroundColor = isLight ? "#F9FAFB" : "rgba(255,255,255,0.05)"}
+                          onMouseLeave={e => (e.currentTarget as HTMLElement).style.backgroundColor = "transparent"}>
                           <div className="w-7 h-7 rounded-lg flex items-center justify-center text-base shrink-0"
                             style={{ background: `linear-gradient(135deg, ${cat.gradientStart}, ${cat.gradientEnd})` }}>{cat.icon}</div>
                           <span className="font-semibold">{cat.label}</span>
@@ -138,13 +143,16 @@ export default function AppNav({
                   )}
                   {tvCategories.length > 0 && (
                     <>
-                      <div className="px-4 pt-3 pb-1 border-t" style={{ borderColor: "#F1F5F9" }}>
+                      <div className="px-4 pt-3 pb-1 border-t" style={{ borderColor: isLight ? "#F1F5F9" : "rgba(255,255,255,0.08)" }}>
                         <p className="text-xs font-bold uppercase tracking-wider" style={{ color: "#94A3B8" }}>TV & Audio</p>
                       </div>
                       {tvCategories.map(cat => (
                         <button key={cat.id}
                           onClick={() => { onCategorySelect?.(cat.id); setShowTrainingDropdown(false); onStartClick?.(); }}
-                          className="w-full flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-gray-50 transition-colors" style={{ color: "#374151" }}>
+                          className="w-full flex items-center gap-3 px-4 py-2.5 text-sm transition-colors"
+                          style={{ color: isLight ? "#374151" : "rgba(255,255,255,0.8)" }}
+                          onMouseEnter={e => (e.currentTarget as HTMLElement).style.backgroundColor = isLight ? "#F9FAFB" : "rgba(255,255,255,0.05)"}
+                          onMouseLeave={e => (e.currentTarget as HTMLElement).style.backgroundColor = "transparent"}>
                           <div className="w-7 h-7 rounded-lg flex items-center justify-center text-base shrink-0"
                             style={{ background: `linear-gradient(135deg, ${cat.gradientStart}, ${cat.gradientEnd})` }}>{cat.icon}</div>
                           <span className="font-semibold">{cat.label}</span>
@@ -209,14 +217,14 @@ export default function AppNav({
                     <motion.div initial={{ opacity: 0, y: -6, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: -6, scale: 0.97 }} transition={{ duration: 0.15 }}
                       className="absolute right-0 top-full mt-2 w-52 rounded-2xl shadow-xl overflow-hidden"
-                      style={{ backgroundColor: "#ffffff", border: "1px solid #E2E8F0", zIndex: 100 }}>
-                      <div className="px-4 py-3 border-b" style={{ borderColor: "#F1F5F9" }}>
+                      style={{ backgroundColor: isLight ? "#ffffff" : "#1A2535", border: isLight ? "1px solid #E2E8F0" : "1px solid rgba(255,255,255,0.1)", zIndex: 100 }}>
+                      <div className="px-4 py-3 border-b" style={{ borderColor: isLight ? "#F1F5F9" : "rgba(255,255,255,0.08)" }}>
                         <div className="flex items-center gap-2.5">
                           <div className="w-9 h-9 rounded-full flex items-center justify-center text-sm font-black text-white"
                             style={{ backgroundColor: "#00D4B8" }}>{user.name[0]?.toUpperCase()}</div>
                           <div>
-                            <p className="font-bold text-sm" style={{ color: "#0F172A" }}>{user.name}</p>
-                            <p className="text-xs" style={{ color: "#64748B" }}>{user.email}</p>
+                            <p className="font-bold text-sm" style={{ color: isLight ? "#0F172A" : "#ffffff" }}>{user.name}</p>
+                            <p className="text-xs" style={{ color: isLight ? "#64748B" : "rgba(255,255,255,0.45)" }}>{user.email}</p>
                           </div>
                         </div>
                         <div className="mt-2 flex items-center gap-1.5">
@@ -226,13 +234,15 @@ export default function AppNav({
                           </span>
                           {user.country !== "all" && (
                             <span className="text-xs font-semibold px-2 py-0.5 rounded-full"
-                              style={{ backgroundColor: "#F1F5F9", color: "#64748B" }}>{user.country}</span>
+                              style={{ backgroundColor: isLight ? "#F1F5F9" : "rgba(255,255,255,0.08)", color: isLight ? "#64748B" : "rgba(255,255,255,0.5)" }}>{user.country}</span>
                           )}
                         </div>
                       </div>
                       <button onClick={() => { setShowUserMenu(false); logout(); onLogout?.(); }}
-                        className="w-full flex items-center gap-2 px-4 py-3 text-sm font-semibold hover:bg-red-50 transition-colors"
-                        style={{ color: "#EF4444" }}>
+                        className="w-full flex items-center gap-2 px-4 py-3 text-sm font-semibold transition-colors"
+                        style={{ color: "#EF4444" }}
+                        onMouseEnter={e => (e.currentTarget as HTMLElement).style.backgroundColor = "rgba(239,68,68,0.08)"}
+                        onMouseLeave={e => (e.currentTarget as HTMLElement).style.backgroundColor = "transparent"}>
                         <LogOut className="w-4 h-4" /> Sign Out
                       </button>
                     </motion.div>
@@ -278,39 +288,43 @@ export default function AppNav({
                     <motion.div initial={{ opacity: 0, y: -6, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: -6, scale: 0.97 }} transition={{ duration: 0.15 }}
                       className="absolute right-0 top-full mt-2 w-60 rounded-2xl shadow-xl overflow-hidden"
-                      style={{ backgroundColor: "#ffffff", border: "1px solid #E2E8F0", zIndex: 100 }}>
+                      style={{ backgroundColor: isLight ? "#ffffff" : "#1A2535", border: isLight ? "1px solid #E2E8F0" : "1px solid rgba(255,255,255,0.1)", zIndex: 100 }}>
 
-                      <div className="px-4 py-2.5 border-b" style={{ borderColor: "#F1F5F9" }}>
+                      <div className="px-4 py-2.5 border-b" style={{ borderColor: isLight ? "#F1F5F9" : "rgba(255,255,255,0.08)" }}>
                         <p className="text-xs font-bold uppercase tracking-wider" style={{ color: "#94A3B8" }}>I am a…</p>
                       </div>
 
                       {/* Promoter */}
                       <button
                         onClick={() => { setShowSignupDropdown(false); onStartClick?.(); }}
-                        className="w-full flex items-center gap-3 px-4 py-3.5 hover:bg-blue-50 transition-colors"
-                        style={{ color: "#0F172A" }}>
+                        className="w-full flex items-center gap-3 px-4 py-3.5 transition-colors"
+                        style={{ color: isLight ? "#0F172A" : "#ffffff" }}
+                        onMouseEnter={e => (e.currentTarget as HTMLElement).style.backgroundColor = isLight ? "#EFF6FF" : "rgba(255,255,255,0.05)"}
+                        onMouseLeave={e => (e.currentTarget as HTMLElement).style.backgroundColor = "transparent"}>
                         <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
                           style={{ background: "linear-gradient(135deg, #00D4B8, #009E8A)" }}>
                           <Users className="w-4 h-4 text-white" />
                         </div>
                         <div className="text-start">
-                          <p className="font-bold text-sm" style={{ color: "#0F172A" }}>Promoter</p>
-                          <p className="text-xs" style={{ color: "#64748B" }}>Start product training now</p>
+                          <p className="font-bold text-sm" style={{ color: isLight ? "#0F172A" : "#ffffff" }}>Promoter</p>
+                          <p className="text-xs" style={{ color: isLight ? "#64748B" : "rgba(255,255,255,0.45)" }}>Start product training now</p>
                         </div>
                       </button>
 
                       {/* Trainer */}
                       <button
                         onClick={() => { setShowSignupDropdown(false); onAdminClick(); }}
-                        className="w-full flex items-center gap-3 px-4 py-3.5 hover:bg-indigo-50 transition-colors border-t"
-                        style={{ color: "#0F172A", borderColor: "#F1F5F9" }}>
+                        className="w-full flex items-center gap-3 px-4 py-3.5 transition-colors border-t"
+                        style={{ color: isLight ? "#0F172A" : "#ffffff", borderColor: isLight ? "#F1F5F9" : "rgba(255,255,255,0.08)" }}
+                        onMouseEnter={e => (e.currentTarget as HTMLElement).style.backgroundColor = isLight ? "#EEF2FF" : "rgba(255,255,255,0.05)"}
+                        onMouseLeave={e => (e.currentTarget as HTMLElement).style.backgroundColor = "transparent"}>
                         <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
                           style={{ background: "linear-gradient(135deg, #7C3AED, #4F46E5)" }}>
                           <UserCog className="w-4 h-4 text-white" />
                         </div>
                         <div className="text-start">
-                          <p className="font-bold text-sm" style={{ color: "#0F172A" }}>Trainer / Admin</p>
-                          <p className="text-xs" style={{ color: "#64748B" }}>Sign in to manage your team</p>
+                          <p className="font-bold text-sm" style={{ color: isLight ? "#0F172A" : "#ffffff" }}>Trainer / Admin</p>
+                          <p className="text-xs" style={{ color: isLight ? "#64748B" : "rgba(255,255,255,0.45)" }}>Sign in to manage your team</p>
                         </div>
                       </button>
 
