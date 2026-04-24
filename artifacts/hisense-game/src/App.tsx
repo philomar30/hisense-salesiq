@@ -271,7 +271,7 @@ function Game() {
         )}
 
         {stage === "admin" && (
-          <AdminPage key="admin" onLogout={handleAdminLogout} />
+          <AdminPage key="admin" onLogout={handleAdminLogout} onHome={handleBackToIntro} />
         )}
 
         {stage === "productSelect" && (

@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
-import { KeyRound, BookOpen, Users, BarChart3, LogOut, QrCode, RefreshCw, Trophy } from "lucide-react";
+import { KeyRound, BookOpen, Users, BarChart3, LogOut, QrCode, RefreshCw, Trophy, Home } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import SessionCodesTab from "./SessionCodesTab";
 import ContentLibraryTab from "./ContentLibraryTab";
@@ -13,9 +13,9 @@ const COUNTRY_FLAG: Record<string, string> = {
   UAE: "🇦🇪", Oman: "🇴🇲", Bahrain: "🇧🇭", Qatar: "🇶🇦", Kuwait: "🇰🇼",
 };
 
-interface TrainerDashboardProps { onLogout: () => void; }
+interface TrainerDashboardProps { onLogout: () => void; onHome?: () => void; }
 
-export default function TrainerDashboard({ onLogout }: TrainerDashboardProps) {
+export default function TrainerDashboard({ onLogout, onHome }: TrainerDashboardProps) {
   const { user } = useAuth();
   const [tab, setTab] = useState<TrainerTab>("codes");
   const [scores, setScores]   = useState<ScoreEntry[]>([]);
@@ -78,6 +78,15 @@ export default function TrainerDashboard({ onLogout }: TrainerDashboardProps) {
               <span className="hidden sm:block text-xs font-semibold text-white">{user?.name}</span>
             </div>
 
+            {onHome && (
+              <button onClick={onHome}
+                className="flex items-center gap-1.5 text-xs border px-3 py-2 rounded-xl transition-all"
+                style={{ color: "#00D4B8", borderColor: "rgba(0,212,184,0.3)" }}
+                onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.backgroundColor = "rgba(0,212,184,0.1)"; }}
+                onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.backgroundColor = "transparent"; }}>
+                <Home className="w-3.5 h-3.5" /> Home
+              </button>
+            )}
             <button onClick={onLogout}
               className="flex items-center gap-1.5 text-xs border px-3 py-2 rounded-xl transition-all"
               style={{ color: "#94A3B8", borderColor: "rgba(255,255,255,0.1)" }}

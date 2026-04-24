@@ -1,6 +1,6 @@
 import { useState, useMemo, useCallback, useEffect } from "react";
 import { motion } from "framer-motion";
-import { Download, Trash2, LogOut, Search, ChevronUp, ChevronDown, RefreshCw, Wifi, WifiOff, BarChart3, BookOpen, Layers, KeyRound, Users, ClipboardList } from "lucide-react";
+import { Download, Trash2, LogOut, Search, ChevronUp, ChevronDown, RefreshCw, Wifi, WifiOff, BarChart3, BookOpen, Layers, KeyRound, Users, ClipboardList, Home } from "lucide-react";
 import CategoriesTab from "./CategoriesTab";
 import SessionCodesTab from "./SessionCodesTab";
 import UserManagementPage from "./UserManagementPage";
@@ -19,6 +19,7 @@ import { useAuth } from "@/context/AuthContext";
 
 interface AdminPageProps {
   onLogout: () => void;
+  onHome?: () => void;
 }
 
 type SortKey = keyof ScoreEntry;
@@ -40,7 +41,7 @@ function certColor(rank: string) {
   return "text-muted-foreground";
 }
 
-export default function AdminPage({ onLogout }: AdminPageProps) {
+export default function AdminPage({ onLogout, onHome }: AdminPageProps) {
   const { isRole } = useAuth();
   const [adminTab, setAdminTab] = useState<AdminTab>("approvals");
   const [scores, setScores] = useState<ScoreEntry[]>([]);
@@ -145,7 +146,7 @@ export default function AdminPage({ onLogout }: AdminPageProps) {
 
   // Trainers get their own focused dashboard
   if (!isRole("developer_admin")) {
-    return <TrainerDashboard onLogout={onLogout} />;
+    return <TrainerDashboard onLogout={onLogout} onHome={onHome} />;
   }
 
   return (
@@ -176,6 +177,18 @@ export default function AdminPage({ onLogout }: AdminPageProps) {
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
               {loading ? "Loading…" : refreshLabel}
             </button>
+            {onHome && (
+              <button
+                onClick={onHome}
+                className="flex items-center gap-1.5 text-xs border px-3 py-2 rounded-xl transition-all"
+                style={{ color: "#00D4B8", borderColor: "rgba(0,212,184,0.3)" }}
+                onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.backgroundColor = "rgba(0,212,184,0.1)"; }}
+                onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.backgroundColor = "transparent"; }}
+              >
+                <Home className="w-3.5 h-3.5" />
+                Home
+              </button>
+            )}
             <button
               onClick={onLogout}
               className="flex items-center gap-1.5 text-xs border px-3 py-2 rounded-xl transition-all"
