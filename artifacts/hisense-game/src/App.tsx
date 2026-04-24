@@ -13,6 +13,7 @@ import MatchingPage from "@/pages/MatchingPage";
 import ResultsPage from "@/pages/ResultsPage";
 import AdminPage from "@/pages/AdminPage";
 import LoginPage from "@/pages/LoginPage";
+import AuthGatePage from "@/pages/AuthGatePage";
 import { AchievementToast } from "@/components/AchievementToast";
 import { saveScore, buildScoreEntry } from "@/utils/scoreTracker";
 import type { ProductConfig, QuizAnswerRecord } from "@/data/types";
@@ -79,6 +80,14 @@ function Game() {
   useEffect(() => {
     if (!authLoading && user && stage === "admin-login") {
       setStage("admin");
+    }
+  }, [authLoading, user, stage]);
+
+  // If auth finishes loading and there's no user, reset to intro
+  // (AuthGatePage will be shown by the render logic below)
+  useEffect(() => {
+    if (!authLoading && !user && stage !== "admin-login" && stage !== "intro") {
+      setStage("intro");
     }
   }, [authLoading, user, stage]);
 
@@ -205,6 +214,21 @@ function Game() {
 
   const blockedStages: Stage[] = ["quiz", "quizReview", "explorer", "matching", "results"];
   if (!selectedProduct && blockedStages.includes(stage)) return null;
+
+  // Show loading spinner while auth is being restored
+  if (authLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: "#0C1015" }}>
+        <div className="w-8 h-8 rounded-full border-4 border-t-transparent animate-spin"
+          style={{ borderColor: "rgba(0,212,184,0.25)", borderTopColor: "#00D4B8" }} />
+      </div>
+    );
+  }
+
+  // Gate: show login/signup page for all unauthenticated users (except admin-login flow)
+  if (!user && stage !== "admin-login") {
+    return <AuthGatePage onLoginSuccess={() => setStage("intro")} />;
+  }
 
   return (
     <div className="relative" dir={isRTL ? "rtl" : "ltr"}>

@@ -16,6 +16,7 @@ router.get("/users", requireAuth(["developer_admin", "trainer"]), async (req, re
   const rows = await db.select({
     id: usersTable.id, email: usersTable.email, name: usersTable.name,
     role: usersTable.role, country: usersTable.country, active: usersTable.active,
+    status: usersTable.status, store: usersTable.store,
     createdBy: usersTable.createdBy, lastLoginAt: usersTable.lastLoginAt, createdAt: usersTable.createdAt,
   }).from(usersTable);
 
@@ -98,6 +99,56 @@ router.delete("/users/:id", requireAuth(["developer_admin", "trainer"]), async (
   if (!target) return res.status(404).json({ error: "User not found or protected" });
 
   if (me.role === "trainer" && (target.country !== me.country || target.role !== "promoter")) {
+    return res.status(403).json({ error: "Forbidden" });
+  }
+
+  await db.delete(usersTable).where(eq(usersTable.id, id));
+  return res.json({ ok: true });
+});
+
+// GET /api/users/pending — list pending sign-up requests
+router.get("/users/pending", requireAuth(["developer_admin", "trainer"]), async (req, res) => {
+  const me = req.user!;
+  const rows = await db.select({
+    id: usersTable.id, email: usersTable.email, name: usersTable.name,
+    role: usersTable.role, country: usersTable.country, status: usersTable.status,
+    store: usersTable.store, createdAt: usersTable.createdAt,
+  }).from(usersTable);
+
+  const pending = rows.filter(u => u.status === "pending");
+  const result = me.role === "developer_admin"
+    ? pending
+    : pending.filter(u => u.country === me.country);
+
+  return res.json(result);
+});
+
+// POST /api/users/:id/approve
+router.post("/users/:id/approve", requireAuth(["developer_admin", "trainer"]), async (req, res) => {
+  const me = req.user!;
+  const id = Number(req.params["id"]);
+
+  const [target] = await db.select().from(usersTable).where(eq(usersTable.id, id)).limit(1);
+  if (!target) return res.status(404).json({ error: "User not found" });
+  if (target.status !== "pending") return res.status(400).json({ error: "User is not pending" });
+
+  if (me.role === "trainer" && target.country !== me.country) {
+    return res.status(403).json({ error: "Forbidden" });
+  }
+
+  await db.update(usersTable).set({ active: true, status: "approved" }).where(eq(usersTable.id, id));
+  return res.json({ ok: true });
+});
+
+// POST /api/users/:id/reject
+router.post("/users/:id/reject", requireAuth(["developer_admin", "trainer"]), async (req, res) => {
+  const me = req.user!;
+  const id = Number(req.params["id"]);
+
+  const [target] = await db.select().from(usersTable).where(eq(usersTable.id, id)).limit(1);
+  if (!target) return res.status(404).json({ error: "User not found" });
+
+  if (me.role === "trainer" && target.country !== me.country) {
     return res.status(403).json({ error: "Forbidden" });
   }
 

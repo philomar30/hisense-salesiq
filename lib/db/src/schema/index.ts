@@ -97,6 +97,8 @@ export const usersTable = pgTable("users", {
   role: text("role").notNull().default("promoter"), // developer_admin | trainer | promoter
   country: text("country").notNull().default("all"), // UAE | Oman | Bahrain | Qatar | Kuwait | all
   active: boolean("active").notNull().default(true),
+  status: text("status").notNull().default("approved"), // pending | approved | rejected
+  store: text("store").notNull().default(""),
   createdBy: text("created_by").notNull().default("system"),
   lastLoginAt: timestamp("last_login_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),

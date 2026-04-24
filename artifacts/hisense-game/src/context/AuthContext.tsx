@@ -8,7 +8,9 @@ export interface AuthUser {
   name: string;
   role: UserRole;
   country: string;
+  store: string;
   active: boolean;
+  status: string;
 }
 
 interface AuthState {
@@ -17,8 +19,17 @@ interface AuthState {
   loading: boolean;
 }
 
+interface RegisterData {
+  email: string;
+  password: string;
+  name: string;
+  country: string;
+  store?: string;
+}
+
 interface AuthContextValue extends AuthState {
-  login: (email: string, password: string) => Promise<{ error?: string }>;
+  login: (email: string, password: string) => Promise<{ error?: string; pendingApproval?: boolean }>;
+  register: (data: RegisterData) => Promise<{ error?: string; success?: boolean }>;
   logout: () => void;
   isRole: (...roles: UserRole[]) => boolean;
 }
@@ -30,7 +41,6 @@ const TOKEN_KEY = "hq_auth_token";
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AuthState>({ user: null, token: null, loading: true });
 
-  // Restore session on mount
   useEffect(() => {
     const stored = localStorage.getItem(TOKEN_KEY);
     if (!stored) { setState(s => ({ ...s, loading: false })); return; }
@@ -47,10 +57,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       body: JSON.stringify({ email, password }),
     });
     const data = await r.json();
-    if (!r.ok) return { error: data.error || "Login failed" };
+    if (!r.ok) {
+      if (data.error === "pending_approval") return { error: data.message, pendingApproval: true };
+      return { error: data.error || data.message || "Login failed" };
+    }
     localStorage.setItem(TOKEN_KEY, data.token);
     setState({ user: data.user, token: data.token, loading: false });
     return {};
+  }, []);
+
+  const register = useCallback(async (data: RegisterData) => {
+    const r = await fetch("/api/auth/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    });
+    const json = await r.json();
+    if (!r.ok) return { error: json.error || "Registration failed" };
+    return { success: true };
   }, []);
 
   const logout = useCallback(() => {
@@ -64,7 +88,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [state.user]);
 
   return (
-    <AuthContext.Provider value={{ ...state, login, logout, isRole }}>
+    <AuthContext.Provider value={{ ...state, login, register, logout, isRole }}>
       {children}
     </AuthContext.Provider>
   );

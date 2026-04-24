@@ -1,9 +1,10 @@
 import { useState, useMemo, useCallback, useEffect } from "react";
 import { motion } from "framer-motion";
-import { Download, Trash2, LogOut, Search, ChevronUp, ChevronDown, RefreshCw, Wifi, WifiOff, BarChart3, BookOpen, Layers, KeyRound, Users } from "lucide-react";
+import { Download, Trash2, LogOut, Search, ChevronUp, ChevronDown, RefreshCw, Wifi, WifiOff, BarChart3, BookOpen, Layers, KeyRound, Users, ClipboardList } from "lucide-react";
 import CategoriesTab from "./CategoriesTab";
 import SessionCodesTab from "./SessionCodesTab";
 import UserManagementPage from "./UserManagementPage";
+import ApprovalsTab from "./ApprovalsTab";
 import TrainerDashboard from "./TrainerDashboard";
 import {
   apiLoadAllScores,
@@ -22,7 +23,7 @@ interface AdminPageProps {
 
 type SortKey = keyof ScoreEntry;
 type SortDir = "asc" | "desc";
-type AdminTab = "scores" | "content" | "categories" | "codes" | "users";
+type AdminTab = "approvals" | "scores" | "content" | "categories" | "codes" | "users";
 
 const CERT_COLOR: Record<string, string> = {
   Platinum: "text-cyan-300",
@@ -41,7 +42,7 @@ function certColor(rank: string) {
 
 export default function AdminPage({ onLogout }: AdminPageProps) {
   const { isRole } = useAuth();
-  const [adminTab, setAdminTab] = useState<AdminTab>("scores");
+  const [adminTab, setAdminTab] = useState<AdminTab>("approvals");
   const [scores, setScores] = useState<ScoreEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [source, setSource] = useState<"db" | "local" | "none">("none");
@@ -150,13 +151,13 @@ export default function AdminPage({ onLogout }: AdminPageProps) {
   return (
     <div className="min-h-screen grid-bg pb-10">
       {/* Admin nav bar */}
-      <nav style={{ backgroundColor: "#0B1F3A", borderBottom: "1px solid rgba(0,174,240,0.2)", position: "sticky", top: 0, zIndex: 40 }}>
+      <nav style={{ backgroundColor: "#0C1015", borderBottom: "1px solid rgba(0,212,184,0.12)", position: "sticky", top: 0, zIndex: 40 }}>
         <div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-xl flex items-center justify-center font-black text-base text-white" style={{ background: "linear-gradient(135deg, #00AEF0, #0077B6)" }}>H</div>
+            <div className="w-8 h-8 rounded-xl flex items-center justify-center font-black text-base text-white" style={{ background: "linear-gradient(135deg, #00D4B8, #009E8A)" }}>H</div>
             <div>
-              <span className="font-black text-sm text-white">HISENSE </span>
-              <span className="font-black text-sm" style={{ color: "#00AEF0" }}>QUIZTASTIC</span>
+              <span className="font-black text-sm text-white">Hisense </span>
+              <span className="font-black text-sm" style={{ color: "#00D4B8" }}>SalesIQ</span>
               <span className="ml-2 text-xs font-bold px-2 py-0.5 rounded-full" style={{ backgroundColor: "rgba(0,255,150,0.12)", color: "#4ADE80" }}>Developer Admin</span>
             </div>
           </div>
@@ -191,43 +192,34 @@ export default function AdminPage({ onLogout }: AdminPageProps) {
 
       <div className="max-w-5xl mx-auto px-4 pt-6">
         {/* Admin tab switcher */}
-        <div className="flex gap-1 mb-5 bg-secondary/30 border border-border rounded-xl p-1">
-          <button
-            onClick={() => setAdminTab("scores")}
-            className={`flex-1 flex items-center justify-center gap-2 text-sm font-bold px-4 py-2 rounded-lg transition-all ${adminTab === "scores" ? "bg-primary text-black" : "text-muted-foreground hover:text-white"}`}
-          >
-            <BarChart3 className="w-3.5 h-3.5" />
-            Score Tracker
-          </button>
-          <button
-            onClick={() => setAdminTab("content")}
-            className={`flex-1 flex items-center justify-center gap-2 text-sm font-bold px-4 py-2 rounded-lg transition-all ${adminTab === "content" ? "bg-primary text-black" : "text-muted-foreground hover:text-white"}`}
-          >
-            <BookOpen className="w-3.5 h-3.5" />
-            Content Library
-          </button>
-          <button
-            onClick={() => setAdminTab("categories")}
-            className={`flex-1 flex items-center justify-center gap-2 text-sm font-bold px-4 py-2 rounded-lg transition-all ${adminTab === "categories" ? "bg-primary text-black" : "text-muted-foreground hover:text-white"}`}
-          >
-            <Layers className="w-3.5 h-3.5" />
-            Categories
-          </button>
-          <button
-            onClick={() => setAdminTab("codes")}
-            className={`flex-1 flex items-center justify-center gap-2 text-sm font-bold px-4 py-2 rounded-lg transition-all ${adminTab === "codes" ? "bg-primary text-black" : "text-muted-foreground hover:text-white"}`}
-          >
-            <KeyRound className="w-3.5 h-3.5" />
-            Join Codes
-          </button>
-          <button
-            onClick={() => setAdminTab("users")}
-            className={`flex-1 flex items-center justify-center gap-2 text-sm font-bold px-4 py-2 rounded-lg transition-all ${adminTab === "users" ? "bg-primary text-black" : "text-muted-foreground hover:text-white"}`}
-          >
-            <Users className="w-3.5 h-3.5" />
-            Users
-          </button>
+        <div className="flex gap-1 mb-5 rounded-xl p-1" style={{ backgroundColor: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.07)" }}>
+          {([
+            { id: "approvals", label: "Approvals", icon: ClipboardList },
+            { id: "scores",    label: "Scores",    icon: BarChart3 },
+            { id: "content",   label: "Content",   icon: BookOpen },
+            { id: "categories",label: "Categories",icon: Layers },
+            { id: "codes",     label: "Codes",     icon: KeyRound },
+            { id: "users",     label: "Users",     icon: Users },
+          ] as { id: AdminTab; label: string; icon: React.ElementType }[]).map(({ id, label, icon: Icon }) => (
+            <button key={id}
+              onClick={() => setAdminTab(id)}
+              className="flex-1 flex items-center justify-center gap-1.5 text-xs font-bold px-2 py-2 rounded-lg transition-all"
+              style={{
+                backgroundColor: adminTab === id ? "#00D4B8" : "transparent",
+                color: adminTab === id ? "#000000" : "rgba(255,255,255,0.45)",
+              }}>
+              <Icon className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">{label}</span>
+            </button>
+          ))}
         </div>
+
+        {/* Approvals tab */}
+        {adminTab === "approvals" && (
+          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
+            <ApprovalsTab />
+          </motion.div>
+        )}
 
         {/* Users tab */}
         {adminTab === "users" && (
