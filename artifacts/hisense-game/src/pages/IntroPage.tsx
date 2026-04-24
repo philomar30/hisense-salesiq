@@ -128,33 +128,35 @@ export default function IntroPage({
             </div>
           </div>
 
-          {/* ── Single World Cup sponsor image ── */}
-          <div className="absolute right-0 top-0 bottom-0 hidden lg:flex items-center pr-6 pointer-events-none">
-            <div className="relative">
-              {hero.imageUrl && !heroImgError ? (
+          {/* ── FIFA World Cup sponsor image ── */}
+          <div className="absolute right-0 top-0 bottom-0 hidden lg:block pointer-events-none overflow-hidden rounded-r-2xl" style={{ width: "48%" }}>
+            {hero.imageUrl && !heroImgError ? (
+              <>
+                {/* Gradient fade-left so text stays readable */}
+                <div className="absolute inset-0 z-10" style={{ background: "linear-gradient(90deg, #0D2A20 0%, rgba(10,30,24,0.35) 35%, transparent 100%)" }} />
                 <img
                   src={hero.imageUrl}
                   alt="Hisense Official FIFA World Cup 2026 Sponsor"
-                  className="rounded-2xl shadow-2xl object-cover"
-                  style={{ width: 240, height: 160 }}
+                  className="w-full h-full object-cover object-center"
+                  style={{ objectPosition: "center center" }}
                   onError={() => setHeroImgError(true)}
                 />
-              ) : (
-                <div className="rounded-2xl flex items-center justify-center" style={{ width: 240, height: 160, backgroundColor: "rgba(0,0,0,0.3)", border: "1px solid rgba(255,255,255,0.08)" }}>
-                  <div className="text-center">
-                    <div className="text-4xl mb-1">⚽</div>
-                    <p className="text-xs font-bold" style={{ color: "rgba(255,255,255,0.5)" }}>FIFA World Cup 2026™</p>
-                    <p className="text-xs" style={{ color: "rgba(255,255,255,0.3)" }}>Official Sponsor</p>
+                {hero.showFifaBadge && (
+                  <div className="absolute top-3 right-3 z-20 px-2.5 py-1.5 rounded-xl text-xs font-black shadow-xl backdrop-blur-sm"
+                    style={{ backgroundColor: "rgba(0,0,0,0.65)", border: "1px solid rgba(255,215,0,0.5)", color: "#FFD700" }}>
+                    ⚽ FIFA World Cup 2026™
                   </div>
+                )}
+              </>
+            ) : (
+              <div className="w-full h-full flex items-center justify-center" style={{ backgroundColor: "rgba(0,0,0,0.3)" }}>
+                <div className="text-center">
+                  <div className="text-4xl mb-1">⚽</div>
+                  <p className="text-xs font-bold" style={{ color: "rgba(255,255,255,0.5)" }}>FIFA World Cup 2026™</p>
+                  <p className="text-xs" style={{ color: "rgba(255,255,255,0.3)" }}>Official Sponsor</p>
                 </div>
-              )}
-              {hero.showFifaBadge && (
-                <div className="absolute -bottom-2 -right-2 px-2 py-1 rounded-lg text-xs font-black shadow-lg backdrop-blur-sm"
-                  style={{ backgroundColor: "rgba(0,0,0,0.75)", border: "1px solid rgba(255,215,0,0.45)", color: "#FFD700", fontSize: "10px" }}>
-                  ⚽ Official Sponsor
-                </div>
-              )}
-            </div>
+              </div>
+            )}
           </div>
         </motion.div>
 
