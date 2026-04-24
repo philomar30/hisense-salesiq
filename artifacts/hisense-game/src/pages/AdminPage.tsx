@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback, useEffect } from "react";
+import { useState, useMemo, useCallback, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { Download, Trash2, LogOut, Search, ChevronUp, ChevronDown, RefreshCw, Wifi, WifiOff, BarChart3, BookOpen, Layers, KeyRound, Users, ClipboardList, Home, LayoutDashboard, Settings, TableProperties as TableIcon } from "lucide-react";
 import CategoriesTab from "./CategoriesTab";
@@ -147,6 +147,34 @@ export default function AdminPage({ onLogout, onHome }: AdminPageProps) {
 
   const refreshLabel = `${String(lastRefresh.getHours()).padStart(2,"0")}:${String(lastRefresh.getMinutes()).padStart(2,"0")}:${String(lastRefresh.getSeconds()).padStart(2,"0")}`;
 
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const handler = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, [menuOpen]);
+
+  const TABS = [
+    { id: "landing",    label: "Landing",    icon: LayoutDashboard },
+    { id: "approvals",  label: "Approvals",  icon: ClipboardList },
+    { id: "scores",     label: "Scores",     icon: BarChart3 },
+    { id: "content",    label: "Content",    icon: BookOpen },
+    { id: "categories", label: "Categories", icon: Layers },
+    { id: "codes",      label: "Codes",      icon: KeyRound },
+    { id: "users",      label: "Users",      icon: Users },
+    { id: "speciq",     label: "Spec IQ",    icon: TableIcon },
+    { id: "account",    label: "Account",    icon: Settings },
+  ] as { id: AdminTab; label: string; icon: React.ElementType }[];
+
+  const activeTab = TABS.find(t => t.id === adminTab)!;
+
   // Trainers get their own focused dashboard
   if (!isRole("developer_admin")) {
     return <TrainerDashboard onLogout={onLogout} onHome={onHome} />;
@@ -207,30 +235,77 @@ export default function AdminPage({ onLogout, onHome }: AdminPageProps) {
       </nav>
 
       <div className="max-w-5xl mx-auto px-4 pt-6">
-        {/* Admin tab switcher */}
-        <div className="flex gap-1 mb-5 rounded-xl p-1" style={{ backgroundColor: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.07)" }}>
-          {([
-            { id: "landing",    label: "Landing",    icon: LayoutDashboard },
-            { id: "approvals",  label: "Approvals",  icon: ClipboardList },
-            { id: "scores",     label: "Scores",     icon: BarChart3 },
-            { id: "content",    label: "Content",    icon: BookOpen },
-            { id: "categories", label: "Categories", icon: Layers },
-            { id: "codes",      label: "Codes",      icon: KeyRound },
-            { id: "users",      label: "Users",      icon: Users },
-            { id: "speciq",     label: "Spec IQ",    icon: TableIcon },
-            { id: "account",    label: "Account",    icon: Settings },
-          ] as { id: AdminTab; label: string; icon: React.ElementType }[]).map(({ id, label, icon: Icon }) => (
-            <button key={id}
-              onClick={() => setAdminTab(id)}
-              className="flex-1 flex items-center justify-center gap-1.5 text-xs font-bold px-2 py-2 rounded-lg transition-all"
+        {/* Admin section dropdown */}
+        <div ref={menuRef} className="relative mb-5" style={{ zIndex: 50 }}>
+          <button
+            onClick={() => setMenuOpen(o => !o)}
+            className="flex items-center gap-3 w-full px-4 py-3 rounded-xl font-bold text-sm transition-all"
+            style={{
+              backgroundColor: "rgba(255,255,255,0.05)",
+              border: "1px solid rgba(0,212,184,0.25)",
+              color: "#ffffff",
+            }}
+          >
+            <span
+              className="flex items-center justify-center w-7 h-7 rounded-lg shrink-0"
+              style={{ backgroundColor: "#00D4B8" }}
+            >
+              <activeTab.icon className="w-3.5 h-3.5 text-black" />
+            </span>
+            <span className="flex-1 text-left">{activeTab.label}</span>
+            <ChevronDown
+              className="w-4 h-4 shrink-0 transition-transform"
               style={{
-                backgroundColor: adminTab === id ? "#00D4B8" : "transparent",
-                color: adminTab === id ? "#000000" : "rgba(255,255,255,0.45)",
-              }}>
-              <Icon className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">{label}</span>
-            </button>
-          ))}
+                color: "#00D4B8",
+                transform: menuOpen ? "rotate(180deg)" : "rotate(0deg)",
+              }}
+            />
+          </button>
+
+          {menuOpen && (
+            <motion.div
+              initial={{ opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.15 }}
+              className="absolute top-full left-0 right-0 mt-1 rounded-xl overflow-hidden"
+              style={{
+                backgroundColor: "#0C1015",
+                border: "1px solid rgba(0,212,184,0.18)",
+                boxShadow: "0 16px 48px rgba(0,0,0,0.6)",
+              }}
+            >
+              {TABS.map(({ id, label, icon: Icon }) => {
+                const isActive = adminTab === id;
+                return (
+                  <button
+                    key={id}
+                    onClick={() => { setAdminTab(id); setMenuOpen(false); }}
+                    className="flex items-center gap-3 w-full px-4 py-3 text-sm font-semibold transition-all"
+                    style={{
+                      backgroundColor: isActive ? "rgba(0,212,184,0.12)" : "transparent",
+                      color: isActive ? "#00D4B8" : "rgba(255,255,255,0.6)",
+                      borderLeft: isActive ? "3px solid #00D4B8" : "3px solid transparent",
+                    }}
+                    onMouseEnter={e => {
+                      if (!isActive) (e.currentTarget as HTMLButtonElement).style.backgroundColor = "rgba(255,255,255,0.05)";
+                    }}
+                    onMouseLeave={e => {
+                      if (!isActive) (e.currentTarget as HTMLButtonElement).style.backgroundColor = "transparent";
+                    }}
+                  >
+                    <Icon className="w-4 h-4 shrink-0" />
+                    {label}
+                    {isActive && (
+                      <span className="ml-auto text-xs px-2 py-0.5 rounded-full font-bold" style={{ backgroundColor: "rgba(0,212,184,0.2)", color: "#00D4B8" }}>
+                        Active
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </motion.div>
+          )}
         </div>
 
         {/* Landing Page Editor tab */}
