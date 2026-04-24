@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { Home, Package, BarChart2, Megaphone, Shield, Zap, Heart, BookOpen, User, LogOut, GraduationCap } from "lucide-react";
+import { Home, Package, BarChart2, Megaphone, Shield, Zap, BookOpen, User, LogOut, GraduationCap, HelpCircle } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 
 export type NavItem =
   | "home" | "specIQ" | "compareIQ" | "pitchIQ" | "trainingIQ"
-  | "objectionIQ" | "quickIQ" | "favorites" | "resources" | "profile";
+  | "objectionIQ" | "quickIQ" | "howItWorks" | "profile";
 
 interface SidebarNavProps {
   active: NavItem;
@@ -13,6 +13,9 @@ interface SidebarNavProps {
   onCompareIQ: () => void;
   onPitchIQ: () => void;
   onTrainingIQ: () => void;
+  onHowItWorks: () => void;
+  onObjectionIQ: () => void;
+  onQuickIQ: () => void;
   onAdmin: () => void;
   onLogout?: () => void;
   compact?: boolean;
@@ -35,65 +38,53 @@ const ACTIVE_CLR   = "#00D4B8";
 const INACTIVE_CLR = "rgba(255,255,255,0.52)";
 const DIVIDER      = "rgba(255,255,255,0.07)";
 
-function NavBtn({ id, active, label, icon: Icon, action, soon, compact }: {
+function NavBtn({ id, active, label, icon: Icon, action, compact }: {
   id: NavItem; active: NavItem; label: string; icon: React.ElementType;
-  action: () => void; soon?: boolean; compact?: boolean;
+  action: () => void; compact?: boolean;
 }) {
   const [hov, setHov] = useState(false);
   const isActive = active === id;
   return (
     <button
       onClick={action}
-      disabled={soon}
       title={compact ? label : undefined}
       onMouseEnter={() => setHov(true)}
       onMouseLeave={() => setHov(false)}
       className={`w-full flex items-center rounded-xl text-sm font-semibold transition-all ${compact ? "justify-center py-2.5 px-0" : "gap-3 px-4 py-2.5 text-left"}`}
       style={{
-        color: isActive ? ACTIVE_CLR : hov && !soon ? "rgba(255,255,255,0.85)" : INACTIVE_CLR,
-        backgroundColor: isActive ? ACTIVE_BG : hov && !soon ? HOVER_BG : "transparent",
+        color: isActive ? ACTIVE_CLR : hov ? "rgba(255,255,255,0.85)" : INACTIVE_CLR,
+        backgroundColor: isActive ? ACTIVE_BG : hov ? HOVER_BG : "transparent",
         borderLeft: compact ? "none" : `2px solid ${isActive ? ACTIVE_CLR : "transparent"}`,
-        cursor: soon ? "default" : "pointer",
-        opacity: soon ? 0.45 : 1,
+        cursor: "pointer",
       }}
     >
       <Icon className="w-4.5 h-4.5 shrink-0" style={{ width: 18, height: 18 }} />
-      {!compact && (
-        <>
-          <span className="flex-1 truncate">{label}</span>
-          {soon && (
-            <span className="text-xs font-bold px-1.5 py-0.5 rounded"
-              style={{ backgroundColor: "rgba(255,255,255,0.06)", color: "rgba(255,255,255,0.28)", fontSize: "9px", letterSpacing: "0.05em" }}>
-              SOON
-            </span>
-          )}
-        </>
-      )}
+      {!compact && <span className="flex-1 truncate">{label}</span>}
     </button>
   );
 }
 
 export default function SidebarNav({
-  active, onHome, onSpecIQ, onCompareIQ, onPitchIQ, onTrainingIQ, onAdmin, onLogout,
+  active, onHome, onSpecIQ, onCompareIQ, onPitchIQ, onTrainingIQ, onHowItWorks,
+  onObjectionIQ, onQuickIQ, onAdmin, onLogout,
   compact = false,
 }: SidebarNavProps) {
   const { user } = useAuth();
   const tip = TIPS[new Date().getDay() % TIPS.length];
 
   const primary = [
-    { id: "home"        as NavItem, label: "Home",          icon: Home,           action: onHome },
-    { id: "specIQ"      as NavItem, label: "Spec IQ",       icon: Package,        action: onSpecIQ },
-    { id: "compareIQ"   as NavItem, label: "Compare IQ",    icon: BarChart2,      action: onCompareIQ },
-    { id: "pitchIQ"     as NavItem, label: "Quiz IQ",       icon: Megaphone,      action: onPitchIQ },
-    { id: "trainingIQ"  as NavItem, label: "Training IQ",   icon: GraduationCap,  action: onTrainingIQ },
-    { id: "objectionIQ" as NavItem, label: "Objection IQ",  icon: Shield,         action: () => {}, soon: true },
-    { id: "quickIQ"     as NavItem, label: "Quick IQ",      icon: Zap,            action: () => {}, soon: true },
+    { id: "home"        as NavItem, label: "Home",          icon: Home,          action: onHome },
+    { id: "specIQ"      as NavItem, label: "Spec IQ",       icon: Package,       action: onSpecIQ },
+    { id: "compareIQ"   as NavItem, label: "Compare IQ",    icon: BarChart2,     action: onCompareIQ },
+    { id: "pitchIQ"     as NavItem, label: "Quiz IQ",       icon: Megaphone,     action: onPitchIQ },
+    { id: "trainingIQ"  as NavItem, label: "Training IQ",   icon: GraduationCap, action: onTrainingIQ },
+    { id: "objectionIQ" as NavItem, label: "Objection IQ",  icon: Shield,        action: onObjectionIQ },
+    { id: "quickIQ"     as NavItem, label: "Quick IQ",      icon: Zap,           action: onQuickIQ },
   ];
 
   const secondary = [
-    { id: "favorites" as NavItem, label: "Favorites",  icon: Heart,    action: () => {}, soon: true },
-    { id: "resources" as NavItem, label: "Resources",  icon: BookOpen, action: () => {}, soon: true },
-    { id: "profile"   as NavItem, label: "My Profile", icon: User,     action: onAdmin },
+    { id: "howItWorks" as NavItem, label: "How it Works", icon: HelpCircle, action: onHowItWorks },
+    { id: "profile"    as NavItem, label: "My Profile",   icon: User,       action: onAdmin },
   ];
 
   return (

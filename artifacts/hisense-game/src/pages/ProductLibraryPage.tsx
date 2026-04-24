@@ -546,7 +546,8 @@ export default function ProductLibraryPage({ onBack, onAdmin, onCompare }: Produ
       onSpecIQ={() => {}}
       onCompareIQ={onCompare ?? (() => {})}
       onPitchIQ={onBack}
-      onTrainingIQ={() => {}}
+      onTrainingIQ={onBack}
+      onHowItWorks={onBack}
       onAdmin={onAdmin}
       onLogout={() => { logout(); onBack(); }}
     >

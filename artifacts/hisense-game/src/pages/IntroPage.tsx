@@ -1,10 +1,9 @@
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { ChevronRight, Package, BarChart2, Megaphone, Shield, Zap, ArrowRight, Heart, MessageCircle, X, GraduationCap } from "lucide-react";
+import { motion } from "framer-motion";
+import { ChevronRight, Package, BarChart2, Megaphone, Shield, Zap, ArrowRight, GraduationCap, HelpCircle } from "lucide-react";
 import type { ProductConfig } from "@/data/types";
 import SidebarLayout from "@/components/SidebarLayout";
 import { useAuth } from "@/context/AuthContext";
-import ChatWidget from "@/components/ChatWidget";
 
 interface IntroPageProps {
   onStart: (name: string, country: string, storeLocation: string, initialCategory?: ProductConfig["type"] | null) => void;
@@ -14,6 +13,7 @@ interface IntroPageProps {
   onJoinCode?: () => void;
   onCategorySelect?: (categoryId: string) => void;
   onTrainingIQ?: () => void;
+  onHowItWorks?: () => void;
 }
 
 const TOOLS = [
@@ -67,6 +67,14 @@ const TOOLS = [
     action: "chat" as const,
     chatPrompt: "What are the 5 most important facts a promoter needs to know about Hisense products right now?",
   },
+  {
+    id: "howItWorks",
+    label: "How it Works",
+    icon: HelpCircle,
+    iconBg: "linear-gradient(135deg, #F59E0B, #D97706)",
+    desc: "Technology handouts and product explainers.",
+    action: "howItWorks" as const,
+  },
 ];
 
 const POPULAR = [
@@ -80,27 +88,24 @@ const CARD_BG  = "rgba(255,255,255,0.04)";
 const CARD_BDR = "1px solid rgba(255,255,255,0.08)";
 
 export default function IntroPage({
-  onStart, onAdmin, onProductLibrary, onCompare, onJoinCode, onTrainingIQ,
+  onStart, onAdmin, onProductLibrary, onCompare, onJoinCode, onTrainingIQ, onHowItWorks,
 }: IntroPageProps) {
   const { user, logout } = useAuth();
-  const [favs, setFavs]         = useState<Set<number>>(new Set());
-  const [chatOpen, setChatOpen]   = useState(false);
-  const [chatPrompt, setChatPrompt] = useState<string | undefined>(undefined);
+  const [chatTrigger, setChatTrigger] = useState<{ prompt?: string; key: string } | undefined>(undefined);
 
   const handleStart = () => {
     onStart(user?.name ?? "", user?.country ?? "", user?.store ?? "", null);
   };
 
-  function openChat(prompt?: string) {
-    setChatPrompt(prompt);
-    setChatOpen(true);
-  }
-
   function handleToolClick(tool: typeof TOOLS[number]) {
     if (tool.action === "productLibrary") { onProductLibrary?.(); return; }
     if (tool.action === "compare")        { onCompare?.(); return; }
     if (tool.action === "trainingIQ")     { onTrainingIQ?.(); return; }
-    if (tool.action === "chat")           { openChat((tool as { chatPrompt?: string }).chatPrompt); return; }
+    if (tool.action === "howItWorks")     { onHowItWorks?.(); return; }
+    if (tool.action === "chat") {
+      setChatTrigger({ prompt: (tool as { chatPrompt?: string }).chatPrompt, key: Date.now().toString() });
+      return;
+    }
     handleStart();
   }
 
@@ -112,8 +117,10 @@ export default function IntroPage({
       onCompareIQ={onCompare ?? (() => {})}
       onPitchIQ={handleStart}
       onTrainingIQ={onTrainingIQ ?? (() => {})}
+      onHowItWorks={onHowItWorks ?? (() => {})}
       onAdmin={onAdmin}
       onLogout={() => { logout(); }}
+      externalChatTrigger={chatTrigger}
     >
       <div className="px-6 py-6 space-y-7" style={{ backgroundColor: "#111720", minHeight: "100%" }}>
 
@@ -222,12 +229,6 @@ export default function IntroPage({
                 <div className="relative" style={{ height: 140, backgroundColor: "#0C1015" }}>
                   <img src={prod.img} alt={prod.name}
                     className="w-full h-full object-contain p-3 transition-transform group-hover:scale-105" />
-                  <button
-                    onClick={e => { e.stopPropagation(); setFavs(f => { const n = new Set(f); n.has(i) ? n.delete(i) : n.add(i); return n; }); }}
-                    className="absolute top-2 right-2 p-1.5 rounded-lg"
-                    style={{ backgroundColor: "rgba(0,0,0,0.4)" }}>
-                    <Heart className="w-3.5 h-3.5" style={{ color: favs.has(i) ? "#EF4444" : "rgba(255,255,255,0.4)", fill: favs.has(i) ? "#EF4444" : "none" }} />
-                  </button>
                 </div>
                 <div className="p-3.5">
                   <p className="font-bold text-sm mb-0.5" style={{ color: "#ffffff" }}>{prod.name}</p>
@@ -243,58 +244,6 @@ export default function IntroPage({
 
       </div>
 
-      {/* ── Floating Chatbot ── */}
-      <AnimatePresence>
-        {chatOpen && (
-          <motion.div
-            key="chat-panel"
-            initial={{ opacity: 0, y: 24, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 24, scale: 0.96 }}
-            transition={{ duration: 0.22, ease: "easeOut" }}
-            className="fixed bottom-24 right-5 z-50 overflow-hidden rounded-2xl shadow-2xl"
-            style={{ width: 380, height: 560, border: "1px solid rgba(0,212,184,0.25)", backgroundColor: "#0C1015" }}>
-            <div className="flex items-center justify-between px-4 py-3"
-              style={{ backgroundColor: "#0C1015", borderBottom: "1px solid rgba(255,255,255,0.07)" }}>
-              <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-lg flex items-center justify-center"
-                  style={{ background: "linear-gradient(135deg, #00D4B8, #009E8A)" }}>
-                  <MessageCircle className="w-3.5 h-3.5 text-white" />
-                </div>
-                <div>
-                  <p className="text-xs font-black" style={{ color: "#ffffff" }}>SalesIQ Assistant</p>
-                  <p className="text-xs" style={{ color: "#00D4B8" }}>AI-powered selling help</p>
-                </div>
-              </div>
-              <button onClick={() => setChatOpen(false)}
-                className="p-1.5 rounded-lg hover:bg-white/10 transition-colors">
-                <X className="w-4 h-4" style={{ color: "rgba(255,255,255,0.5)" }} />
-              </button>
-            </div>
-            <ChatWidget key={chatPrompt ?? "default"} initialPrompt={chatPrompt} />
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Chat bubble trigger */}
-      <motion.button
-        onClick={() => chatOpen ? setChatOpen(false) : openChat()}
-        whileHover={{ scale: 1.08 }}
-        whileTap={{ scale: 0.94 }}
-        className="fixed bottom-5 right-5 z-50 w-14 h-14 rounded-full flex items-center justify-center shadow-2xl"
-        style={{ background: "linear-gradient(135deg, #00D4B8, #009E8A)", border: "2px solid rgba(255,255,255,0.15)" }}
-        title="SalesIQ Assistant">
-        <AnimatePresence mode="wait" initial={false}>
-          {chatOpen
-            ? <motion.span key="x"  initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} transition={{ duration: 0.15 }}>
-                <X className="w-6 h-6 text-white" />
-              </motion.span>
-            : <motion.span key="chat" initial={{ rotate: 90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: -90, opacity: 0 }} transition={{ duration: 0.15 }}>
-                <MessageCircle className="w-6 h-6 text-white" />
-              </motion.span>
-          }
-        </AnimatePresence>
-      </motion.button>
     </SidebarLayout>
   );
 }

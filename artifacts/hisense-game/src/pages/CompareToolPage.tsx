@@ -19,10 +19,11 @@ export default function CompareToolPage({ onBack, onAdmin }: CompareToolPageProp
     <SidebarLayout
       active="compareIQ"
       onHome={onBack}
-      onSpecIQ={() => {}}
+      onSpecIQ={onBack}
       onCompareIQ={() => {}}
       onPitchIQ={onBack}
-      onTrainingIQ={() => {}}
+      onTrainingIQ={onBack}
+      onHowItWorks={onBack}
       onAdmin={onAdmin}
       onLogout={() => { logout(); onBack(); }}
       hideTopBar={false}

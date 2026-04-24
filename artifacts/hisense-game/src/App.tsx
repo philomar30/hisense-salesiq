@@ -6,6 +6,7 @@ import ProductSelectPage from "@/pages/ProductSelectPage";
 import ProductLibraryPage from "@/pages/ProductLibraryPage";
 import CompareToolPage from "@/pages/CompareToolPage";
 import TrainingIQPage from "@/pages/TrainingIQPage";
+import HowItWorksPage from "@/pages/HowItWorksPage";
 import JoinPage from "@/pages/JoinPage";
 import QuizPage from "@/pages/QuizPage";
 import QuizReviewPage from "@/pages/QuizReviewPage";
@@ -32,7 +33,7 @@ function isAdminUrl() {
 }
 
 type Stage =
-  | "intro" | "productLibrary" | "compare" | "trainingIQ" | "joinCode" | "productSelect"
+  | "intro" | "productLibrary" | "compare" | "trainingIQ" | "howItWorks" | "joinCode" | "productSelect"
   | "quiz" | "quizReview" | "explorer" | "matching" | "results"
   | "admin" | "admin-login";
 
@@ -257,6 +258,7 @@ function Game() {
             onJoinCode={() => setStage("joinCode")}
             onCategorySelect={handleCategorySelect}
             onTrainingIQ={() => setStage("trainingIQ")}
+            onHowItWorks={() => setStage("howItWorks")}
           />
         )}
 
@@ -275,6 +277,17 @@ function Game() {
             onAdmin={handleAdmin}
             onCompare={() => setStage("compare")}
             onSpecIQ={() => setStage("productLibrary")}
+          />
+        )}
+
+        {stage === "howItWorks" && (
+          <HowItWorksPage
+            key="howItWorks"
+            onBack={handleBackToIntro}
+            onAdmin={handleAdmin}
+            onCompare={() => setStage("compare")}
+            onSpecIQ={() => setStage("productLibrary")}
+            onTrainingIQ={() => setStage("trainingIQ")}
           />
         )}
 

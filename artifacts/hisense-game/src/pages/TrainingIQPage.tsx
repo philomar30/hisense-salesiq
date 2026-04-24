@@ -36,6 +36,7 @@ export default function TrainingIQPage({ onBack, onAdmin, onCompare, onSpecIQ }:
       onCompareIQ={onCompare ?? (() => {})}
       onPitchIQ={onBack}
       onTrainingIQ={() => {}}
+      onHowItWorks={onBack}
       onAdmin={onAdmin}
       onLogout={() => { logout(); onBack(); }}
     >
