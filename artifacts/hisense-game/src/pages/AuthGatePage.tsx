@@ -13,7 +13,7 @@ const GCC_COUNTRIES = ["UAE", "Oman", "Bahrain", "Qatar", "Kuwait"];
 
 const DESCRIPTION_OPTIONS = [
   "Promoter",
-  "Store Manager",
+  "Manager",
   "Brand Ambassador",
   "Hisense Trainer",
   "Hisense Staff",
@@ -241,11 +241,32 @@ export default function AuthGatePage({ onLoginSuccess }: Props) {
                   </motion.div>
                 ) : (
                   <form onSubmit={handleRegister} className="space-y-3.5">
-                    <div className="mb-5">
+                    <div className="mb-4">
                       <h2 className="font-black text-lg text-white mb-0.5">Create account</h2>
                       <p className="text-xs" style={{ color: LABEL_CLR }}>Your request will be reviewed by an admin</p>
                     </div>
 
+                    {/* ── 1. Role / Description — first so the form adapts ── */}
+                    <div>
+                      <label className="block text-xs font-semibold mb-1.5" style={{ color: LABEL_CLR }}>
+                        Your role / description
+                      </label>
+                      <div className="relative">
+                        <Briefcase className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 z-10" style={{ color: "rgba(255,255,255,0.3)" }} />
+                        <select required value={regDescription} onChange={e => setRegDescription(e.target.value)}
+                          className="pl-9 pr-4 py-2.5 text-sm appearance-none"
+                          style={{ ...inputBase, color: regDescription ? "#ffffff" : "rgba(255,255,255,0.35)" }}
+                          onFocus={e => { e.currentTarget.style.borderColor = ACCENT; e.currentTarget.style.boxShadow = "0 0 0 3px rgba(0,212,184,0.12)"; }}
+                          onBlur={e => { e.currentTarget.style.borderColor = "rgba(255,255,255,0.1)"; e.currentTarget.style.boxShadow = "none"; }}>
+                          <option value="" style={{ backgroundColor: "#0C1015" }}>Select your role…</option>
+                          {DESCRIPTION_OPTIONS.map(opt => (
+                            <option key={opt} value={opt} style={{ backgroundColor: "#0C1015" }}>{opt}</option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+
+                    {/* ── 2. Common fields ── */}
                     <InputField label="Full name" value={regName} onChange={setRegName}
                       placeholder="e.g. Ahmed Al-Farsi" icon={User} />
 
@@ -276,28 +297,11 @@ export default function AuthGatePage({ onLoginSuccess }: Props) {
                       </div>
                     </div>
 
-                    {/* Description / Role */}
-                    <div>
-                      <label className="block text-xs font-semibold mb-1.5" style={{ color: LABEL_CLR }}>
-                        Your role / description
-                      </label>
-                      <div className="relative">
-                        <Briefcase className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 z-10" style={{ color: "rgba(255,255,255,0.3)" }} />
-                        <select required value={regDescription} onChange={e => setRegDescription(e.target.value)}
-                          className="pl-9 pr-4 py-2.5 text-sm appearance-none"
-                          style={{ ...inputBase, color: regDescription ? "#ffffff" : "rgba(255,255,255,0.35)" }}
-                          onFocus={e => { e.currentTarget.style.borderColor = ACCENT; e.currentTarget.style.boxShadow = "0 0 0 3px rgba(0,212,184,0.12)"; }}
-                          onBlur={e => { e.currentTarget.style.borderColor = "rgba(255,255,255,0.1)"; e.currentTarget.style.boxShadow = "none"; }}>
-                          <option value="" style={{ backgroundColor: "#0C1015" }}>Select your role…</option>
-                          {DESCRIPTION_OPTIONS.map(opt => (
-                            <option key={opt} value={opt} style={{ backgroundColor: "#0C1015" }}>{opt}</option>
-                          ))}
-                        </select>
-                      </div>
-                    </div>
-
-                    <InputField label="Store / Location (optional)" required={false} value={regStore} onChange={setRegStore}
-                      placeholder="e.g. LuLu Hypermarket, Dubai" icon={Store} />
+                    {/* ── 3. Store — only for Promoters ── */}
+                    {regDescription === "Promoter" && (
+                      <InputField label="Store / Location" value={regStore} onChange={setRegStore}
+                        placeholder="e.g. LuLu Hypermarket, Dubai" icon={Store} />
+                    )}
 
                     {regError && (
                       <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }}
