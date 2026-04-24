@@ -6,15 +6,16 @@ import { useAuth, type AuthUser } from "@/context/AuthContext";
 const GCC_COUNTRIES = ["UAE", "Oman", "Bahrain", "Qatar", "Kuwait"];
 const ALL_OPTION = "all";
 
-type Role = "trainer" | "promoter";
-type EditableRole = "promoter" | "trainer" | "developer_admin";
+type Role = "manager" | "trainer" | "promoter";
+type EditableRole = "promoter" | "trainer" | "manager" | "developer_admin";
 
 interface UserRow extends AuthUser { createdBy: string; createdAt: string; lastLoginAt?: string; }
 
 const ROLE_META: Record<string, { label: string; color: string; bg: string; icon: React.ReactNode }> = {
   developer_admin: { label: "Dev Admin",  color: "#7C3AED", bg: "#F5F3FF", icon: <ShieldCheck className="w-3.5 h-3.5" /> },
+  manager:         { label: "Manager",    color: "#00AEF0", bg: "#EFF8FF", icon: <ShieldCheck className="w-3.5 h-3.5" /> },
   trainer:         { label: "Trainer",    color: "#0077B6", bg: "#EFF8FF", icon: <BookOpen    className="w-3.5 h-3.5" /> },
-  promoter:        { label: "Promoter",   color: "#00AEF0", bg: "#F0FAFF", icon: <Users       className="w-3.5 h-3.5" /> },
+  promoter:        { label: "Promoter",   color: "#00D4B8", bg: "#F0FAFF", icon: <Users       className="w-3.5 h-3.5" /> },
 };
 
 interface CreateForm { name: string; email: string; password: string; role: Role; country: string; }
@@ -27,7 +28,9 @@ const INPUT_STYLE = {
 
 export default function UserManagementPage() {
   const { user: me, token } = useAuth();
-  const isDevAdmin = me?.role === "developer_admin";
+  const isDevAdmin   = me?.role === "developer_admin";
+  const isManager    = me?.role === "manager";
+  const isAdmin      = isDevAdmin || isManager;   // full admin panel access
 
   const [users, setUsers]       = useState<UserRow[]>([]);
   const [loading, setLoading]   = useState(true);
@@ -85,7 +88,7 @@ export default function UserManagementPage() {
       name: editState.name,
       active: editState.active,
     };
-    if (isDevAdmin) {
+    if (isAdmin) {
       payload.role    = editState.role;
       payload.country = editState.country;
     }
@@ -102,7 +105,12 @@ export default function UserManagementPage() {
     await load();
   }
 
-  const availableRoles: Role[] = isDevAdmin ? ["trainer", "promoter"] : ["promoter"];
+  // developer_admin can create managers; managers can only create trainer/promoter
+  const availableRoles: Role[] = isDevAdmin
+    ? ["manager", "trainer", "promoter"]
+    : isManager
+      ? ["trainer", "promoter"]
+      : ["promoter"];
 
   return (
     <div className="p-6 max-w-4xl mx-auto">
@@ -111,7 +119,7 @@ export default function UserManagementPage() {
         <div>
           <h2 className="font-black text-2xl text-white">User Management</h2>
           <p className="text-sm mt-0.5" style={{ color: "#94A3B8" }}>
-            {isDevAdmin ? "All countries · All roles" : `${me?.country} · Promoters only`}
+            {isAdmin ? "All countries · All roles" : `${me?.country} · Promoters only`}
           </p>
         </div>
         <button onClick={() => setShowCreate(v => !v)}
@@ -157,10 +165,10 @@ export default function UserManagementPage() {
               <div>
                 <label className="block text-xs font-semibold mb-1" style={{ color: "#94A3B8" }}>Country</label>
                 <select required value={form.country} onChange={e => setForm(v => ({ ...v, country: e.target.value }))}
-                  disabled={!isDevAdmin}
+                  disabled={!isAdmin}
                   className="w-full px-3 py-2 rounded-lg text-sm text-white border outline-none"
                   style={INPUT_STYLE}>
-                  {isDevAdmin && availableRoles.includes("trainer") && form.role === "trainer"
+                  {isAdmin && (form.role === "trainer" || form.role === "manager")
                     ? [ALL_OPTION, ...GCC_COUNTRIES].map(c => (
                         <option key={c} value={c} style={{ backgroundColor: "#1E293B" }}>
                           {c === "all" ? "All Countries" : c}
@@ -239,8 +247,8 @@ export default function UserManagementPage() {
                     </span>
                   </div>
 
-                  {/* Actions */}
-                  {u.role !== "developer_admin" && (
+                  {/* Actions — protect developer_admin accounts; managers can't edit other managers */}
+                  {u.role !== "developer_admin" && !(isManager && u.role === "manager") && (
                     <div className="flex items-center gap-1 shrink-0">
                       {isEditing ? (
                         <>
@@ -285,8 +293,8 @@ export default function UserManagementPage() {
                             style={INPUT_STYLE} />
                         </div>
 
-                        {/* Role — developer_admin only */}
-                        {isDevAdmin ? (
+                        {/* Role — admin only */}
+                        {isAdmin ? (
                           <div>
                             <label className="block text-xs font-semibold mb-1" style={{ color: "#94A3B8" }}>Role</label>
                             <select value={editState.role}
@@ -295,19 +303,22 @@ export default function UserManagementPage() {
                               style={INPUT_STYLE}>
                               <option value="promoter" style={{ backgroundColor: "#1E293B" }}>Promoter</option>
                               <option value="trainer"  style={{ backgroundColor: "#1E293B" }}>Trainer</option>
+                              {isDevAdmin && (
+                                <option value="manager" style={{ backgroundColor: "#1E293B" }}>Manager</option>
+                              )}
                             </select>
                           </div>
                         ) : null}
 
-                        {/* Country — developer_admin only */}
-                        {isDevAdmin ? (
+                        {/* Country — admin only */}
+                        {isAdmin ? (
                           <div>
                             <label className="block text-xs font-semibold mb-1" style={{ color: "#94A3B8" }}>Country</label>
                             <select value={editState.country}
                               onChange={e => setEditState(s => ({ ...s, country: e.target.value }))}
                               className="w-full px-3 py-2 rounded-lg text-sm text-white border outline-none"
                               style={INPUT_STYLE}>
-                              {[...(editState.role === "trainer" ? [ALL_OPTION] : []), ...GCC_COUNTRIES].map(c => (
+                              {[...(editState.role === "trainer" || editState.role === "manager" ? [ALL_OPTION] : []), ...GCC_COUNTRIES].map(c => (
                                 <option key={c} value={c} style={{ backgroundColor: "#1E293B" }}>
                                   {c === "all" ? "All Countries" : c}
                                 </option>
@@ -332,7 +343,12 @@ export default function UserManagementPage() {
                         </div>
                       </div>
 
-                      {isDevAdmin && editState.role === "trainer" && (
+                      {isAdmin && editState.role === "manager" && (
+                        <p className="mt-3 text-xs px-3 py-2 rounded-lg" style={{ backgroundColor: "rgba(0,174,240,0.12)", color: "#00AEF0" }}>
+                          Managers have full admin panel access — scores, users, content, specs, codes, and approvals.
+                        </p>
+                      )}
+                      {isAdmin && editState.role === "trainer" && (
                         <p className="mt-3 text-xs px-3 py-2 rounded-lg" style={{ backgroundColor: "rgba(0,119,182,0.1)", color: "#60A5FA" }}>
                           Trainers can manage promoters in their assigned country and view scores.
                         </p>

@@ -20,7 +20,7 @@ router.get("/handouts", requireAuth(), async (req: Request, res: Response) => {
 });
 
 /** POST /handouts  — admin creates a handout record after uploading the PDF */
-router.post("/handouts", requireAuth(["developer_admin", "trainer"]), async (req: Request, res: Response) => {
+router.post("/handouts", requireAuth(["developer_admin", "manager", "trainer"]), async (req: Request, res: Response) => {
   const { category, title, description, objectPath, fileName, fileSize } = req.body ?? {};
   if (!category || !title || !objectPath) {
     res.status(400).json({ error: "Missing required fields: category, title, objectPath" });
@@ -44,7 +44,7 @@ router.post("/handouts", requireAuth(["developer_admin", "trainer"]), async (req
 });
 
 /** DELETE /handouts/:id  — admin deletes a handout record */
-router.delete("/handouts/:id", requireAuth(["developer_admin", "trainer"]), async (req: Request, res: Response) => {
+router.delete("/handouts/:id", requireAuth(["developer_admin", "manager", "trainer"]), async (req: Request, res: Response) => {
   const id = parseInt(req.params.id, 10);
   if (isNaN(id)) {
     res.status(400).json({ error: "Invalid id" });

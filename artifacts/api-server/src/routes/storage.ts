@@ -11,7 +11,7 @@ const objectStorageService = new ObjectStorageService();
  * Admin-only: request a presigned URL for direct file upload to GCS.
  * Client sends JSON { name, size, contentType } — NOT the file bytes.
  */
-router.post("/storage/uploads/request-url", requireAuth(["developer_admin", "trainer"]), async (req: Request, res: Response) => {
+router.post("/storage/uploads/request-url", requireAuth(["developer_admin", "manager", "trainer"]), async (req: Request, res: Response) => {
   const { name, size, contentType } = req.body ?? {};
   if (!name || !size || !contentType) {
     res.status(400).json({ error: "Missing required fields: name, size, contentType" });

@@ -45,7 +45,7 @@ function certColor(rank: string) {
 }
 
 export default function AdminPage({ onLogout, onHome }: AdminPageProps) {
-  const { isRole } = useAuth();
+  const { isRole, user } = useAuth();
   const [adminTab, setAdminTab] = useState<AdminTab>("landing");
   const [scores, setScores] = useState<ScoreEntry[]>([]);
   const [loading, setLoading] = useState(true);
@@ -175,8 +175,8 @@ export default function AdminPage({ onLogout, onHome }: AdminPageProps) {
 
   const activeTab = TABS.find(t => t.id === adminTab)!;
 
-  // Trainers get their own focused dashboard
-  if (!isRole("developer_admin")) {
+  // Only developer_admin and manager get the full admin panel
+  if (!isRole("developer_admin", "manager")) {
     return <TrainerDashboard onLogout={onLogout} onHome={onHome} />;
   }
 
@@ -190,7 +190,11 @@ export default function AdminPage({ onLogout, onHome }: AdminPageProps) {
             <div>
               <span className="font-black text-sm text-white">Hisense </span>
               <span className="font-black text-sm" style={{ color: "#00D4B8" }}>SalesIQ</span>
-              <span className="ml-2 text-xs font-bold px-2 py-0.5 rounded-full" style={{ backgroundColor: "rgba(0,255,150,0.12)", color: "#4ADE80" }}>Developer Admin</span>
+              {user?.role === "manager" ? (
+                <span className="ml-2 text-xs font-bold px-2 py-0.5 rounded-full" style={{ backgroundColor: "rgba(0,174,240,0.15)", color: "#00AEF0" }}>Manager</span>
+              ) : (
+                <span className="ml-2 text-xs font-bold px-2 py-0.5 rounded-full" style={{ backgroundColor: "rgba(0,255,150,0.12)", color: "#4ADE80" }}>Developer Admin</span>
+              )}
             </div>
           </div>
           <div className="flex items-center gap-2">

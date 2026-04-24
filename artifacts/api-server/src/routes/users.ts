@@ -10,8 +10,10 @@ const router = Router();
 const GCC_COUNTRIES = ["UAE", "Oman", "Bahrain", "Qatar", "Kuwait"];
 const VALID_ROLES = ["trainer", "promoter"];
 
+const isFullAdmin = (role: string) => role === "developer_admin" || role === "manager";
+
 // GET /api/users — list users visible to the caller
-router.get("/users", requireAuth(["developer_admin", "trainer"]), async (req, res) => {
+router.get("/users", requireAuth(["developer_admin", "manager", "trainer"]), async (req, res) => {
   const me = req.user!;
   const rows = await db.select({
     id: usersTable.id, email: usersTable.email, name: usersTable.name,
@@ -20,7 +22,7 @@ router.get("/users", requireAuth(["developer_admin", "trainer"]), async (req, re
     createdBy: usersTable.createdBy, lastLoginAt: usersTable.lastLoginAt, createdAt: usersTable.createdAt,
   }).from(usersTable);
 
-  const filtered = me.role === "developer_admin"
+  const filtered = isFullAdmin(me.role)
     ? rows
     : rows.filter(u => u.country === me.country && u.role === "promoter");
 
@@ -28,7 +30,7 @@ router.get("/users", requireAuth(["developer_admin", "trainer"]), async (req, re
 });
 
 // POST /api/users — create a new user
-router.post("/users", requireAuth(["developer_admin", "trainer"]), async (req, res) => {
+router.post("/users", requireAuth(["developer_admin", "manager", "trainer"]), async (req, res) => {
   const me = req.user!;
   const { email, password, name, role, country } = req.body as {
     email?: string; password?: string; name?: string; role?: string; country?: string;
@@ -44,10 +46,23 @@ router.post("/users", requireAuth(["developer_admin", "trainer"]), async (req, r
     if (country !== me.country) return res.status(403).json({ error: "You can only create promoters for your country" });
   }
 
+  // Managers can create trainer/promoter but NOT manager/developer_admin
+  if (me.role === "manager") {
+    if (role === "manager" || role === "developer_admin") {
+      return res.status(403).json({ error: "Managers cannot create admin accounts" });
+    }
+  }
+
   if (!GCC_COUNTRIES.includes(country) && country !== "all") {
     return res.status(400).json({ error: "Invalid country" });
   }
-  if (!VALID_ROLES.includes(role) && !(me.role === "developer_admin" && role === "trainer")) {
+
+  const allowed =
+    me.role === "developer_admin"
+      ? [...VALID_ROLES, "manager"]
+      : VALID_ROLES;
+
+  if (!allowed.includes(role) && !(me.role === "developer_admin" && role === "trainer")) {
     return res.status(400).json({ error: "Invalid role" });
   }
 
@@ -65,7 +80,7 @@ router.post("/users", requireAuth(["developer_admin", "trainer"]), async (req, r
 });
 
 // PUT /api/users/:id — update user
-router.put("/users/:id", requireAuth(["developer_admin", "trainer"]), async (req, res) => {
+router.put("/users/:id", requireAuth(["developer_admin", "manager", "trainer"]), async (req, res) => {
   const me = req.user!;
   const id = Number(req.params["id"]);
   const { name, password, active, country, role } = req.body as {
@@ -75,30 +90,47 @@ router.put("/users/:id", requireAuth(["developer_admin", "trainer"]), async (req
   const [target] = await db.select().from(usersTable).where(eq(usersTable.id, id)).limit(1);
   if (!target) return res.status(404).json({ error: "User not found" });
 
+  // Trainers can only edit promoters in their own country
   if (me.role === "trainer" && (target.country !== me.country || target.role !== "promoter")) {
     return res.status(403).json({ error: "Forbidden" });
+  }
+
+  // Managers cannot edit developer_admin or other manager accounts
+  if (me.role === "manager" && (target.role === "developer_admin" || target.role === "manager")) {
+    return res.status(403).json({ error: "Forbidden" });
+  }
+
+  // Managers cannot promote to manager/developer_admin
+  if (me.role === "manager" && role && (role === "manager" || role === "developer_admin")) {
+    return res.status(403).json({ error: "Managers cannot assign admin roles" });
   }
 
   const updates: Partial<typeof target> = {};
   if (name) updates.name = name;
   if (active !== undefined) updates.active = active;
   if (password) updates.passwordHash = await bcrypt.hash(password, 12);
-  if (me.role === "developer_admin" && country) updates.country = country;
-  if (me.role === "developer_admin" && role) updates.role = role;
+  if (isFullAdmin(me.role) && country) updates.country = country;
+  if (isFullAdmin(me.role) && role) updates.role = role;
 
   await db.update(usersTable).set(updates).where(eq(usersTable.id, id));
   return res.json({ ok: true });
 });
 
 // DELETE /api/users/:id
-router.delete("/users/:id", requireAuth(["developer_admin", "trainer"]), async (req, res) => {
+router.delete("/users/:id", requireAuth(["developer_admin", "manager", "trainer"]), async (req, res) => {
   const me = req.user!;
   const id = Number(req.params["id"]);
 
   const [target] = await db.select().from(usersTable).where(and(eq(usersTable.id, id), ne(usersTable.role, "developer_admin"))).limit(1);
   if (!target) return res.status(404).json({ error: "User not found or protected" });
 
+  // Trainers can only delete promoters in their own country
   if (me.role === "trainer" && (target.country !== me.country || target.role !== "promoter")) {
+    return res.status(403).json({ error: "Forbidden" });
+  }
+
+  // Managers cannot delete other managers
+  if (me.role === "manager" && target.role === "manager") {
     return res.status(403).json({ error: "Forbidden" });
   }
 
@@ -107,7 +139,7 @@ router.delete("/users/:id", requireAuth(["developer_admin", "trainer"]), async (
 });
 
 // GET /api/users/pending — list pending sign-up requests
-router.get("/users/pending", requireAuth(["developer_admin", "trainer"]), async (req, res) => {
+router.get("/users/pending", requireAuth(["developer_admin", "manager", "trainer"]), async (req, res) => {
   const me = req.user!;
   const rows = await db.select({
     id: usersTable.id, email: usersTable.email, name: usersTable.name,
@@ -116,7 +148,7 @@ router.get("/users/pending", requireAuth(["developer_admin", "trainer"]), async 
   }).from(usersTable);
 
   const pending = rows.filter(u => u.status === "pending");
-  const result = me.role === "developer_admin"
+  const result = isFullAdmin(me.role)
     ? pending
     : pending.filter(u => u.country === me.country);
 
@@ -124,7 +156,7 @@ router.get("/users/pending", requireAuth(["developer_admin", "trainer"]), async 
 });
 
 // POST /api/users/:id/approve
-router.post("/users/:id/approve", requireAuth(["developer_admin", "trainer"]), async (req, res) => {
+router.post("/users/:id/approve", requireAuth(["developer_admin", "manager", "trainer"]), async (req, res) => {
   const me = req.user!;
   const id = Number(req.params["id"]);
 
@@ -141,7 +173,7 @@ router.post("/users/:id/approve", requireAuth(["developer_admin", "trainer"]), a
 });
 
 // POST /api/users/:id/reject
-router.post("/users/:id/reject", requireAuth(["developer_admin", "trainer"]), async (req, res) => {
+router.post("/users/:id/reject", requireAuth(["developer_admin", "manager", "trainer"]), async (req, res) => {
   const me = req.user!;
   const id = Number(req.params["id"]);
 

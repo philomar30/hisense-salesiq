@@ -32,7 +32,7 @@ router.get("/products/:productId/specs", requireAuth(), async (req: Request, res
 });
 
 /** POST /api/products/:productId/specs — replace all specs for a product */
-router.post("/products/:productId/specs", requireAuth(["developer_admin", "trainer"]), async (req: Request, res: Response) => {
+router.post("/products/:productId/specs", requireAuth(["developer_admin", "manager", "trainer"]), async (req: Request, res: Response) => {
   const { productId } = req.params;
   if (!VALID_PRODUCT_IDS.includes(productId)) {
     res.status(404).json({ error: "Unknown product" }); return;
@@ -63,7 +63,7 @@ router.post("/products/:productId/specs", requireAuth(["developer_admin", "train
 /** POST /api/products/:productId/parse-spec — upload + AI parse, returns draft (NOT saved) */
 router.post(
   "/products/:productId/parse-spec",
-  requireAuth(["developer_admin", "trainer"]),
+  requireAuth(["developer_admin", "manager", "trainer"]),
   upload.single("file"),
   async (req: Request, res: Response) => {
     const { productId } = req.params;
@@ -186,7 +186,7 @@ router.get("/products/:productId/media", requireAuth(), async (req: Request, res
 });
 
 /** POST /api/products/:productId/media — save a media record after GCS upload */
-router.post("/products/:productId/media", requireAuth(["developer_admin", "trainer"]), async (req: Request, res: Response) => {
+router.post("/products/:productId/media", requireAuth(["developer_admin", "manager", "trainer"]), async (req: Request, res: Response) => {
   const { productId } = req.params;
   if (!VALID_PRODUCT_IDS.includes(productId)) {
     res.status(404).json({ error: "Unknown product" }); return;
@@ -216,7 +216,7 @@ router.post("/products/:productId/media", requireAuth(["developer_admin", "train
 });
 
 /** DELETE /api/products/:productId/media/:id */
-router.delete("/products/:productId/media/:id", requireAuth(["developer_admin", "trainer"]), async (req: Request, res: Response) => {
+router.delete("/products/:productId/media/:id", requireAuth(["developer_admin", "manager", "trainer"]), async (req: Request, res: Response) => {
   const id = parseInt(req.params.id, 10);
   if (isNaN(id)) { res.status(400).json({ error: "Invalid id" }); return; }
   try {
