@@ -23,7 +23,7 @@ export default function SidebarLayout({
   const { user } = useAuth();
 
   return (
-    <div className="flex" style={{ minHeight: "100vh", backgroundColor: "#0D1B2E" }}>
+    <div className="flex" style={{ minHeight: "100vh", backgroundColor: "#111720" }}>
       {/* Sidebar — hidden on small screens, shown md+ */}
       <div className="hidden md:flex">
         <SidebarNav
@@ -43,15 +43,15 @@ export default function SidebarLayout({
         {/* Top bar */}
         {!hideTopBar && (
           <div className="sticky top-0 z-30 px-5 py-3.5 flex items-center gap-3"
-            style={{ backgroundColor: "#0A1628", borderBottom: "1px solid rgba(255,255,255,0.07)" }}>
+            style={{ backgroundColor: "#0C1015", borderBottom: "1px solid rgba(255,255,255,0.07)" }}>
 
             {/* Mobile logo (shown when sidebar is hidden) */}
             <div className="flex md:hidden items-center gap-2 mr-2">
               <div className="w-7 h-7 rounded-lg flex items-center justify-center"
-                style={{ background: "linear-gradient(135deg, #00AEF0, #006EB0)" }}>
+                style={{ background: "linear-gradient(135deg, #00D4B8, #009E8A)" }}>
                 <span className="text-white font-black text-xs">IQ</span>
               </div>
-              <span className="font-black text-sm" style={{ color: "#00AEF0" }}>SalesIQ</span>
+              <span className="font-black text-sm" style={{ color: "#00D4B8" }}>SalesIQ</span>
             </div>
 
             <div className="flex-1 relative max-w-lg">
@@ -66,7 +66,7 @@ export default function SidebarLayout({
                   border: "1px solid rgba(255,255,255,0.09)",
                   color: "rgba(255,255,255,0.75)",
                 }}
-                onFocus={e => { e.currentTarget.style.borderColor = "rgba(0,174,240,0.45)"; }}
+                onFocus={e => { e.currentTarget.style.borderColor = "rgba(0,212,184,0.45)"; }}
                 onBlur={e => { e.currentTarget.style.borderColor = "rgba(255,255,255,0.09)"; }}
               />
             </div>
@@ -80,12 +80,12 @@ export default function SidebarLayout({
               className="flex items-center gap-2.5 px-3 py-2 rounded-xl transition-colors hover:bg-white/8"
               style={{ border: "1px solid rgba(255,255,255,0.09)" }}>
               <div className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-black text-white shrink-0"
-                style={{ backgroundColor: "#00AEF0" }}>
+                style={{ backgroundColor: "#00D4B8" }}>
                 {user ? user.name[0]?.toUpperCase() : "P"}
               </div>
               <div className="hidden sm:block text-left leading-none">
                 <p className="text-xs font-bold" style={{ color: "#ffffff" }}>{user?.name ?? "Guest"}</p>
-                <p className="text-xs" style={{ color: "#00AEF0" }}>
+                <p className="text-xs" style={{ color: "#00D4B8" }}>
                   {user ? (user.role === "developer_admin" ? "Dev Admin" : user.role) : "Promoter"}
                 </p>
               </div>

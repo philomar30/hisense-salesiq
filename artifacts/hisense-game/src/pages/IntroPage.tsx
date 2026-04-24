@@ -25,7 +25,7 @@ const TOOLS = [
     id: "product",
     label: "Product IQ",
     icon: Package,
-    iconBg: "linear-gradient(135deg, #00AEF0, #006EB0)",
+    iconBg: "linear-gradient(135deg, #00D4B8, #009E8A)",
     desc: "Explore features, benefits and technologies.",
     action: "productLibrary" as const,
   },
@@ -111,8 +111,8 @@ export default function IntroPage({
     borderRadius: "12px",
   };
   const inputFocus = (e: React.FocusEvent<HTMLInputElement | HTMLSelectElement>) => {
-    e.currentTarget.style.borderColor = "rgba(0,174,240,0.5)";
-    e.currentTarget.style.boxShadow = "0 0 0 3px rgba(0,174,240,0.1)";
+    e.currentTarget.style.borderColor = "rgba(0,212,184,0.5)";
+    e.currentTarget.style.boxShadow = "0 0 0 3px rgba(0,212,184,0.1)";
   };
   const inputBlur = (e: React.FocusEvent<HTMLInputElement | HTMLSelectElement>) => {
     e.currentTarget.style.borderColor = "rgba(255,255,255,0.1)";
@@ -129,19 +129,19 @@ export default function IntroPage({
       onAdmin={onAdmin}
       onLogout={() => { logout(); }}
     >
-      <div className="px-6 py-6 space-y-7" style={{ backgroundColor: "#0D1B2E", minHeight: "100%" }}>
+      <div className="px-6 py-6 space-y-7" style={{ backgroundColor: "#111720", minHeight: "100%" }}>
 
         {/* ── Welcome Banner ── */}
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
           className="relative overflow-hidden rounded-2xl p-7 sm:p-9"
-          style={{ background: "linear-gradient(130deg, #00305A 0%, #004B8A 45%, #00AEF020 100%)", border: CARD_BDR }}>
+          style={{ background: "linear-gradient(130deg, #0A1E18 0%, #0D2A20 50%, #00D4B812 100%)", border: CARD_BDR }}>
 
-          <div style={{ position: "absolute", top: -40, right: -40, width: 220, height: 220, borderRadius: "50%", background: "radial-gradient(circle, rgba(0,174,240,0.18), transparent 70%)", pointerEvents: "none" }} />
+          <div style={{ position: "absolute", top: -40, right: -40, width: 220, height: 220, borderRadius: "50%", background: "radial-gradient(circle, rgba(0,212,184,0.15), transparent 70%)", pointerEvents: "none" }} />
 
           <div className="relative max-w-sm">
-            <p className="text-xs font-bold mb-2 tracking-wider" style={{ color: "rgba(0,174,240,0.8)" }}>PROMOTER TRAINING PLATFORM</p>
+            <p className="text-xs font-bold mb-2 tracking-wider" style={{ color: "rgba(0,212,184,0.85)" }}>PROMOTER TRAINING PLATFORM</p>
             <h1 className="font-black mb-3" style={{ fontSize: "clamp(1.5rem,3vw,2.2rem)", color: "#ffffff", lineHeight: 1.15 }}>
-              Welcome to<br /><span style={{ color: "#00AEF0" }}>Hisense SalesIQ</span>
+              Welcome to<br /><span style={{ color: "#00D4B8" }}>Hisense SalesIQ</span>
             </h1>
             <p className="text-sm mb-5" style={{ color: "rgba(255,255,255,0.58)" }}>
               Your smart selling partner for every product, every customer, every time.
@@ -149,7 +149,7 @@ export default function IntroPage({
             <div className="flex flex-wrap gap-3">
               <button onClick={scrollToForm}
                 className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-white transition-all hover:opacity-90 active:scale-95"
-                style={{ backgroundColor: "#00AEF0" }}>
+                style={{ backgroundColor: "#00D4B8" }}>
                 Quiz IQ <ChevronRight className="w-4 h-4" />
               </button>
               {onJoinCode && (
@@ -191,7 +191,7 @@ export default function IntroPage({
                     cursor: tool.soon ? "default" : "pointer",
                     opacity: tool.soon ? 0.55 : 1,
                   }}
-                  whileHover={!tool.soon ? { scale: 1.02, backgroundColor: "rgba(0,174,240,0.07)" } : {}}
+                  whileHover={!tool.soon ? { scale: 1.02, backgroundColor: "rgba(0,212,184,0.06)" } : {}}
                   whileTap={!tool.soon ? { scale: 0.98 } : {}}
                 >
                   {tool.soon && (
@@ -208,7 +208,7 @@ export default function IntroPage({
                   <p className="text-xs mb-3" style={{ color: "rgba(255,255,255,0.45)" }}>{tool.desc}</p>
                   {!tool.soon && (
                     <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1"
-                      style={{ color: "#00AEF0" }} />
+                      style={{ color: "#00D4B8" }} />
                   )}
                 </motion.button>
               );
@@ -222,7 +222,7 @@ export default function IntroPage({
             <h2 className="font-bold text-lg" style={{ color: "#ffffff" }}>Popular Products</h2>
             <button onClick={onProductLibrary}
               className="text-xs font-semibold hover:opacity-70 transition-opacity"
-              style={{ color: "#00AEF0" }}>
+              style={{ color: "#00D4B8" }}>
               View All →
             </button>
           </div>
@@ -233,7 +233,7 @@ export default function IntroPage({
                 className="rounded-2xl overflow-hidden group cursor-pointer"
                 style={{ backgroundColor: CARD_BG, border: CARD_BDR }}
                 onClick={onProductLibrary}>
-                <div className="relative" style={{ height: 140, backgroundColor: "#0A1628" }}>
+                <div className="relative" style={{ height: 140, backgroundColor: "#0C1015" }}>
                   <img src={prod.img} alt={prod.name}
                     className="w-full h-full object-contain p-3 transition-transform group-hover:scale-105" />
                   <button
@@ -246,7 +246,7 @@ export default function IntroPage({
                 <div className="p-3.5">
                   <p className="font-bold text-sm mb-0.5" style={{ color: "#ffffff" }}>{prod.name}</p>
                   <p className="text-xs mb-2" style={{ color: "rgba(255,255,255,0.42)" }}>{prod.sub}</p>
-                  <button className="text-xs font-semibold hover:opacity-70 transition-opacity" style={{ color: "#00AEF0" }}>
+                  <button className="text-xs font-semibold hover:opacity-70 transition-opacity" style={{ color: "#00D4B8" }}>
                     View Details →
                   </button>
                 </div>
@@ -263,7 +263,7 @@ export default function IntroPage({
 
             <div className="flex items-center gap-3 mb-5">
               <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
-                style={{ background: "linear-gradient(135deg, #00AEF0, #006EB0)" }}>
+                style={{ background: "linear-gradient(135deg, #00D4B8, #009E8A)" }}>
                 <Megaphone className="w-5 h-5 text-white" />
               </div>
               <div>
@@ -304,8 +304,8 @@ export default function IntroPage({
                     style={{ ...inputStyle, color: country ? "#ffffff" : "rgba(255,255,255,0.35)" }}
                     onFocus={inputFocus} onBlur={inputBlur}
                   >
-                    <option value="" style={{ backgroundColor: "#0D1B2E" }}>{t("selectCountry")}</option>
-                    {COUNTRIES.map(c => <option key={c} value={c} style={{ backgroundColor: "#0D1B2E" }}>{c}</option>)}
+                    <option value="" style={{ backgroundColor: "#0C1015" }}>{t("selectCountry")}</option>
+                    {COUNTRIES.map(c => <option key={c} value={c} style={{ backgroundColor: "#0C1015" }}>{c}</option>)}
                   </select>
                 </div>
                 <div>
@@ -336,7 +336,7 @@ export default function IntroPage({
               data-testid="button-start-game"
               onClick={handleStart}
               className="mt-5 w-full flex items-center justify-center gap-2 py-3.5 rounded-xl font-bold text-base text-white transition-all hover:opacity-90 active:scale-95 shadow-lg"
-              style={{ backgroundColor: "#00AEF0" }}>
+              style={{ backgroundColor: "#00D4B8" }}>
               {t("startTraining")} <ChevronRight className="w-5 h-5" />
             </button>
 

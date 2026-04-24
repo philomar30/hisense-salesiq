@@ -58,8 +58,8 @@ export default function AppNav({
   }, []);
 
   const navText     = isLight ? "#374151"   : "rgba(255,255,255,0.75)";
-  const navHoverBg  = isLight ? "#F1F5F9"   : "rgba(0,174,240,0.1)";
-  const navHoverText = isLight ? "#0B1F3A"  : "#ffffff";
+  const navHoverBg  = isLight ? "#F1F5F9"   : "rgba(0,212,184,0.1)";
+  const navHoverText = isLight ? "#0C1015"  : "#ffffff";
 
   function NavBtn({ onClick, icon, label, active }: { onClick: () => void; icon: React.ReactNode; label: string; active?: boolean }) {
     const [hov, setHov] = useState(false);
@@ -75,8 +75,8 @@ export default function AppNav({
 
   return (
     <nav style={{
-      backgroundColor: isLight ? "#ffffff" : "#0B1F3A",
-      borderBottom: isLight ? "1px solid #E2E8F0" : "1px solid rgba(0,174,240,0.15)",
+      backgroundColor: isLight ? "#ffffff" : "#0C1015",
+      borderBottom: isLight ? "1px solid #E2E8F0" : "1px solid rgba(0,212,184,0.12)",
       position: "sticky", top: 0, zIndex: 40,
       boxShadow: isLight ? "0 1px 8px rgba(0,0,0,0.06)" : "0 1px 8px rgba(0,0,0,0.3)",
     }}>
@@ -85,10 +85,10 @@ export default function AppNav({
         {/* ── Logo ── */}
         <button onClick={onHomeClick} className="flex items-center gap-2.5 shrink-0 group">
           <div className="w-9 h-9 rounded-xl flex items-center justify-center font-black text-lg text-white shadow-lg group-hover:scale-105 transition-transform"
-            style={{ background: "linear-gradient(135deg, #00AEF0, #0077B6)" }}>H</div>
+            style={{ background: "linear-gradient(135deg, #00D4B8, #009E8A)" }}>H</div>
           <div className="leading-none">
-            <span className="font-black text-sm tracking-tight" style={{ color: isLight ? "#0B1F3A" : "#ffffff" }}>Hisense </span>
-            <span className="font-black text-sm tracking-tight" style={{ color: "#00AEF0" }}>SalesIQ</span>
+            <span className="font-black text-sm tracking-tight" style={{ color: isLight ? "#0C1015" : "#ffffff" }}>Hisense </span>
+            <span className="font-black text-sm tracking-tight" style={{ color: "#00D4B8" }}>SalesIQ</span>
           </div>
         </button>
 
@@ -114,7 +114,7 @@ export default function AppNav({
                     className="w-full flex items-center gap-3 px-4 py-3 text-sm font-semibold hover:bg-blue-50 transition-colors border-b"
                     style={{ color: "#0F172A", borderColor: "#F1F5F9" }}>
                     <div className="w-8 h-8 rounded-lg flex items-center justify-center text-base"
-                      style={{ background: "linear-gradient(135deg, #00AEF0, #0077B6)" }}>🏠</div>
+                      style={{ background: "linear-gradient(135deg, #00D4B8, #009E8A)" }}>🏠</div>
                     <div className="text-start">
                       <div className="font-bold text-xs" style={{ color: "#0F172A" }}>Training Home</div>
                       <div className="text-xs font-normal" style={{ color: "#64748B" }}>Start or continue a session</div>
@@ -172,7 +172,7 @@ export default function AppNav({
 
           {playerName && (
             <span className="hidden sm:block text-xs font-semibold px-3 py-1.5 rounded-full border mr-1"
-              style={{ color: "#00AEF0", borderColor: "rgba(0,174,240,0.3)", backgroundColor: "rgba(0,174,240,0.08)" }}>
+              style={{ color: "#00D4B8", borderColor: "rgba(0,212,184,0.3)", backgroundColor: "rgba(0,212,184,0.08)" }}>
               {playerName}
             </span>
           )}
@@ -184,7 +184,7 @@ export default function AppNav({
                 <button onClick={onAdminClick}
                   className="hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold transition-colors border mr-1"
                   style={{ color: isLight ? "#64748B" : "rgba(255,255,255,0.5)", borderColor: isLight ? "#E2E8F0" : "rgba(255,255,255,0.1)" }}
-                  onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = "#00AEF0"; (e.currentTarget as HTMLButtonElement).style.color = "#00AEF0"; }}
+                  onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = "#00D4B8"; (e.currentTarget as HTMLButtonElement).style.color = "#00D4B8"; }}
                   onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = isLight ? "#E2E8F0" : "rgba(255,255,255,0.1)"; (e.currentTarget as HTMLButtonElement).style.color = isLight ? "#64748B" : "rgba(255,255,255,0.5)"; }}>
                   <ShieldCheck className="w-3.5 h-3.5" />
                   <span>Admin</span>
@@ -194,12 +194,12 @@ export default function AppNav({
               <div ref={userMenuRef} className="relative">
                 <button onClick={() => setShowUserMenu(v => !v)}
                   className="flex items-center gap-2 px-3 py-1.5 rounded-xl border transition-colors"
-                  style={{ borderColor: "rgba(0,174,240,0.3)", backgroundColor: "rgba(0,174,240,0.06)" }}>
+                  style={{ borderColor: "rgba(0,212,184,0.3)", backgroundColor: "rgba(0,212,184,0.06)" }}>
                   <div className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-black text-white"
-                    style={{ backgroundColor: "#00AEF0" }}>{user.name[0]?.toUpperCase()}</div>
+                    style={{ backgroundColor: "#00D4B8" }}>{user.name[0]?.toUpperCase()}</div>
                   <div className="hidden sm:block text-start leading-none">
-                    <p className="text-xs font-bold" style={{ color: isLight ? "#0B1F3A" : "#ffffff" }}>{user.name}</p>
-                    <p className="text-xs" style={{ color: "#00AEF0" }}>{ROLE_LABELS[user.role] ?? user.role}</p>
+                    <p className="text-xs font-bold" style={{ color: isLight ? "#0C1015" : "#ffffff" }}>{user.name}</p>
+                    <p className="text-xs" style={{ color: "#00D4B8" }}>{ROLE_LABELS[user.role] ?? user.role}</p>
                   </div>
                   <ChevronDown className={`w-3 h-3 transition-transform ${showUserMenu ? "rotate-180" : ""}`} style={{ color: "#64748B" }} />
                 </button>
@@ -213,7 +213,7 @@ export default function AppNav({
                       <div className="px-4 py-3 border-b" style={{ borderColor: "#F1F5F9" }}>
                         <div className="flex items-center gap-2.5">
                           <div className="w-9 h-9 rounded-full flex items-center justify-center text-sm font-black text-white"
-                            style={{ backgroundColor: "#00AEF0" }}>{user.name[0]?.toUpperCase()}</div>
+                            style={{ backgroundColor: "#00D4B8" }}>{user.name[0]?.toUpperCase()}</div>
                           <div>
                             <p className="font-bold text-sm" style={{ color: "#0F172A" }}>{user.name}</p>
                             <p className="text-xs" style={{ color: "#64748B" }}>{user.email}</p>
@@ -221,7 +221,7 @@ export default function AppNav({
                         </div>
                         <div className="mt-2 flex items-center gap-1.5">
                           <span className="text-xs font-bold px-2 py-0.5 rounded-full"
-                            style={{ backgroundColor: "rgba(0,174,240,0.1)", color: "#00AEF0" }}>
+                            style={{ backgroundColor: "rgba(0,212,184,0.1)", color: "#00D4B8" }}>
                             {ROLE_LABELS[user.role] ?? user.role}
                           </span>
                           {user.country !== "all" && (
@@ -268,7 +268,7 @@ export default function AppNav({
               <div ref={signupRef} className="relative">
                 <button onClick={() => setShowSignupDropdown(p => !p)}
                   className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-bold text-white transition-all hover:opacity-90 active:scale-95 shadow"
-                  style={{ backgroundColor: "#00AEF0" }}>
+                  style={{ backgroundColor: "#00D4B8" }}>
                   Sign up
                   <ChevronDown className={`w-3.5 h-3.5 transition-transform ${showSignupDropdown ? "rotate-180" : ""}`} />
                 </button>
@@ -290,7 +290,7 @@ export default function AppNav({
                         className="w-full flex items-center gap-3 px-4 py-3.5 hover:bg-blue-50 transition-colors"
                         style={{ color: "#0F172A" }}>
                         <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
-                          style={{ background: "linear-gradient(135deg, #00AEF0, #0077B6)" }}>
+                          style={{ background: "linear-gradient(135deg, #00D4B8, #009E8A)" }}>
                           <Users className="w-4 h-4 text-white" />
                         </div>
                         <div className="text-start">

@@ -29,7 +29,7 @@ export default function CompareToolPage({ onBack, onAdmin }: CompareToolPageProp
       <div style={{ display: "flex", flexDirection: "column", minHeight: "calc(100vh - 56px)" }}>
 
         {/* Page header */}
-        <div className="px-6 py-5" style={{ background: "linear-gradient(135deg, #06111F 0%, #0B1E38 100%)", borderBottom: "1px solid rgba(255,255,255,0.07)" }}>
+        <div className="px-6 py-5" style={{ background: "linear-gradient(135deg, #0C1015 0%, #111720 100%)", borderBottom: "1px solid rgba(255,255,255,0.07)" }}>
           <div className="flex items-center justify-between flex-wrap gap-4">
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-xl flex items-center justify-center"
@@ -38,7 +38,7 @@ export default function CompareToolPage({ onBack, onAdmin }: CompareToolPageProp
               </div>
               <div>
                 <h1 className="font-black text-xl" style={{ color: "#ffffff" }}>
-                  Compare <span style={{ color: "#00AEF0" }}>IQ</span>
+                  Compare <span style={{ color: "#00D4B8" }}>IQ</span>
                 </h1>
                 <p className="text-xs" style={{ color: "rgba(255,255,255,0.42)" }}>
                   Side-by-side Hisense vs competitor comparison
@@ -55,11 +55,11 @@ export default function CompareToolPage({ onBack, onAdmin }: CompareToolPageProp
         </div>
 
         {/* Iframe area */}
-        <div className="relative flex-1" style={{ backgroundColor: "#06111F", minHeight: 500 }}>
+        <div className="relative flex-1" style={{ backgroundColor: "#0C1015", minHeight: 500 }}>
           {!loaded && !failed && (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-4">
               <div className="w-10 h-10 rounded-full border-4 border-t-transparent animate-spin"
-                style={{ borderColor: "rgba(0,174,240,0.25)", borderTopColor: "#00AEF0" }} />
+                style={{ borderColor: "rgba(0,212,184,0.25)", borderTopColor: "#00D4B8" }} />
               <p className="text-sm font-semibold" style={{ color: "rgba(255,255,255,0.35)" }}>Loading comparison tool…</p>
             </div>
           )}
@@ -74,7 +74,7 @@ export default function CompareToolPage({ onBack, onAdmin }: CompareToolPageProp
               </div>
               <a href={COMPARE_URL} target="_blank" rel="noopener noreferrer"
                 className="flex items-center gap-2 px-6 py-3 rounded-2xl text-sm font-bold text-white transition-all hover:opacity-90 active:scale-95"
-                style={{ backgroundColor: "#00AEF0" }}>
+                style={{ backgroundColor: "#00D4B8" }}>
                 <ExternalLink className="w-4 h-4" />
                 Open Competitor Compare
               </a>

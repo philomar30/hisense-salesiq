@@ -26,10 +26,10 @@ const TIPS = [
   "Know your products better than your competitors know theirs.",
 ];
 
-const SIDEBAR_BG   = "#06111F";
-const ACTIVE_BG    = "rgba(0,174,240,0.13)";
-const HOVER_BG     = "rgba(255,255,255,0.05)";
-const ACTIVE_CLR   = "#00AEF0";
+const SIDEBAR_BG   = "#0C1015";
+const ACTIVE_BG    = "rgba(0,212,184,0.12)";
+const HOVER_BG     = "rgba(255,255,255,0.04)";
+const ACTIVE_CLR   = "#00D4B8";
 const INACTIVE_CLR = "rgba(255,255,255,0.52)";
 const DIVIDER      = "rgba(255,255,255,0.07)";
 
@@ -92,12 +92,12 @@ export default function SidebarNav({ active, onHome, onProductIQ, onCompareIQ, o
       <div className="px-5 pt-6 pb-5">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl flex items-center justify-center shadow-lg shrink-0"
-            style={{ background: "linear-gradient(135deg, #00AEF0 0%, #006EB0 100%)" }}>
+            style={{ background: "linear-gradient(135deg, #00D4B8 0%, #009E8A 100%)" }}>
             <BarChart2 className="w-5 h-5 text-white" />
           </div>
           <div className="leading-none">
             <div className="font-black text-sm tracking-tight" style={{ color: "#ffffff" }}>Hisense</div>
-            <div className="font-black text-xl tracking-tight" style={{ color: "#00AEF0" }}>SalesIQ</div>
+            <div className="font-black text-xl tracking-tight" style={{ color: "#00D4B8" }}>SalesIQ</div>
           </div>
         </div>
         <p className="text-xs mt-2.5 pl-0.5" style={{ color: "rgba(255,255,255,0.28)", letterSpacing: "0.03em" }}>
@@ -118,10 +118,10 @@ export default function SidebarNav({ active, onHome, onProductIQ, onCompareIQ, o
 
       {/* Sales tip */}
       <div className="mx-3 mb-3 p-3 rounded-xl"
-        style={{ backgroundColor: "rgba(0,174,240,0.07)", border: "1px solid rgba(0,174,240,0.14)" }}>
+        style={{ backgroundColor: "rgba(0,212,184,0.07)", border: "1px solid rgba(0,212,184,0.14)" }}>
         <div className="flex items-center gap-1.5 mb-1.5">
           <span className="text-sm">💡</span>
-          <span className="text-xs font-bold" style={{ color: "#00AEF0" }}>Sales Tip of the Day</span>
+          <span className="text-xs font-bold" style={{ color: "#00D4B8" }}>Sales Tip of the Day</span>
         </div>
         <p className="text-xs leading-relaxed" style={{ color: "rgba(255,255,255,0.48)" }}>{tip}</p>
       </div>
@@ -131,12 +131,12 @@ export default function SidebarNav({ active, onHome, onProductIQ, onCompareIQ, o
         <div className="mx-3 mb-4 p-2.5 rounded-xl flex items-center gap-2"
           style={{ backgroundColor: "rgba(255,255,255,0.04)", border: `1px solid ${DIVIDER}` }}>
           <div className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-black text-white shrink-0"
-            style={{ backgroundColor: "#00AEF0" }}>
+            style={{ backgroundColor: "#00D4B8" }}>
             {user.name[0]?.toUpperCase()}
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-xs font-bold truncate" style={{ color: "#ffffff" }}>{user.name}</p>
-            <p className="text-xs truncate capitalize" style={{ color: "#00AEF0" }}>
+            <p className="text-xs truncate capitalize" style={{ color: "#00D4B8" }}>
               {user.role === "developer_admin" ? "Dev Admin" : user.role}
             </p>
           </div>
