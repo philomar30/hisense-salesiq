@@ -10,6 +10,7 @@ import { ALL_TV_PRODUCTS, TV_CATEGORIES, type TvSpec } from "@/data/tvSpecData";
 interface ProductLibraryPageProps {
   onBack: () => void;
   onAdmin: () => void;
+  onCompare?: () => void;
 }
 
 // ─── Brand / Category config ───────────────────────────────────────────────────
@@ -520,7 +521,7 @@ function ProductListView<T extends { type: string }>({
 
 // ─── Main Page ─────────────────────────────────────────────────────────────────
 
-export default function ProductLibraryPage({ onBack, onAdmin }: ProductLibraryPageProps) {
+export default function ProductLibraryPage({ onBack, onAdmin, onCompare }: ProductLibraryPageProps) {
   const [brandId, setBrandId] = useState<BrandId>("hisense");
   const [catId,   setCatId]   = useState("refrigerators");
 
@@ -538,7 +539,7 @@ export default function ProductLibraryPage({ onBack, onAdmin }: ProductLibraryPa
 
   return (
     <div className="wg-shell">
-      <AppNav variant="light" onAdminClick={onAdmin} onHomeClick={onBack} />
+      <AppNav variant="light" onAdminClick={onAdmin} onHomeClick={onBack} onCompareClick={onCompare} />
 
       {/* ── Hero & brand switcher ──────────────────────────────────────── */}
       <div style={{ background: `linear-gradient(135deg, ${brand.bg} 0%, #0F2D4A 100%)` }} className="py-10 px-4 sm:px-6 transition-all duration-500">

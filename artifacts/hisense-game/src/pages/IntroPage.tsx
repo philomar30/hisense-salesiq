@@ -13,6 +13,7 @@ interface IntroPageProps {
   onStart: (name: string, country: string, storeLocation: string, initialCategory?: ProductConfig["type"] | null) => void;
   onAdmin: () => void;
   onProductLibrary?: () => void;
+  onCompare?: () => void;
   onJoinCode?: () => void;
   onCategorySelect?: (categoryId: string) => void;
 }
@@ -26,7 +27,7 @@ const STAGE_ITEMS = [
 ];
 
 
-export default function IntroPage({ onStart, onAdmin, onProductLibrary, onJoinCode, onCategorySelect }: IntroPageProps) {
+export default function IntroPage({ onStart, onAdmin, onProductLibrary, onCompare, onJoinCode, onCategorySelect }: IntroPageProps) {
   const { t } = useLanguage();
   const { haCategories, tvCategories } = useCategories();
   const [name, setName]                 = useState("");
@@ -59,6 +60,7 @@ export default function IntroPage({ onStart, onAdmin, onProductLibrary, onJoinCo
         onAdminClick={onAdmin}
         onStartClick={scrollToForm}
         onProductLibraryClick={onProductLibrary}
+        onCompareClick={onCompare}
         onJoinCodeClick={onJoinCode}
         onCategorySelect={cat => { onCategorySelect?.(cat); scrollToForm(); }}
       />

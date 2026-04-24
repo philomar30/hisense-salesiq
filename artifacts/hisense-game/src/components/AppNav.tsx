@@ -1,6 +1,6 @@
 import { useRef, useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ShieldCheck, ChevronDown, BookOpen, Library, QrCode, LogOut, Users, UserCog } from "lucide-react";
+import { ShieldCheck, ChevronDown, BookOpen, Library, QrCode, LogOut, Users, UserCog, BarChart2 } from "lucide-react";
 import { useCategories } from "@/hooks/useCategories";
 import { useAuth } from "@/context/AuthContext";
 
@@ -16,6 +16,7 @@ interface AppNavProps {
   onAdminClick: () => void;
   onStartClick?: () => void;
   onProductLibraryClick?: () => void;
+  onCompareClick?: () => void;
   onJoinCodeClick?: () => void;
   onCategorySelect?: (categoryId: string) => void;
   onLogout?: () => void;
@@ -28,6 +29,7 @@ export default function AppNav({
   onAdminClick,
   onStartClick,
   onProductLibraryClick,
+  onCompareClick,
   onJoinCodeClick,
   onCategorySelect,
   onLogout,
@@ -158,6 +160,11 @@ export default function AppNav({
 
           <NavBtn onClick={onProductLibraryClick ?? onHomeClick ?? (() => {})}
             icon={<Library className="w-3.5 h-3.5" />} label="Product Library" />
+
+          {onCompareClick && (
+            <NavBtn onClick={onCompareClick}
+              icon={<BarChart2 className="w-3.5 h-3.5" />} label="Compare" />
+          )}
         </div>
 
         {/* ── Right actions ── */}

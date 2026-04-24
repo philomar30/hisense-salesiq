@@ -4,6 +4,7 @@ import { AnimatePresence } from "framer-motion";
 import IntroPage from "@/pages/IntroPage";
 import ProductSelectPage from "@/pages/ProductSelectPage";
 import ProductLibraryPage from "@/pages/ProductLibraryPage";
+import CompareToolPage from "@/pages/CompareToolPage";
 import JoinPage from "@/pages/JoinPage";
 import QuizPage from "@/pages/QuizPage";
 import QuizReviewPage from "@/pages/QuizReviewPage";
@@ -29,7 +30,7 @@ function isAdminUrl() {
 }
 
 type Stage =
-  | "intro" | "productLibrary" | "joinCode" | "productSelect"
+  | "intro" | "productLibrary" | "compare" | "joinCode" | "productSelect"
   | "quiz" | "quizReview" | "explorer" | "matching" | "results"
   | "admin" | "admin-login";
 
@@ -227,13 +228,18 @@ function Game() {
             onStart={handleStart}
             onAdmin={handleAdmin}
             onProductLibrary={() => setStage("productLibrary")}
+            onCompare={() => setStage("compare")}
             onJoinCode={() => setStage("joinCode")}
             onCategorySelect={handleCategorySelect}
           />
         )}
 
         {stage === "productLibrary" && (
-          <ProductLibraryPage key="productLibrary" onBack={handleBackToIntro} onAdmin={handleAdmin} />
+          <ProductLibraryPage key="productLibrary" onBack={handleBackToIntro} onAdmin={handleAdmin} onCompare={() => setStage("compare")} />
+        )}
+
+        {stage === "compare" && (
+          <CompareToolPage key="compare" onBack={handleBackToIntro} onAdmin={handleAdmin} />
         )}
 
         {stage === "joinCode" && (
