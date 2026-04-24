@@ -87,8 +87,8 @@ export default function AppNav({
           <div className="w-9 h-9 rounded-xl flex items-center justify-center font-black text-lg text-white shadow-lg group-hover:scale-105 transition-transform"
             style={{ background: "linear-gradient(135deg, #00AEF0, #0077B6)" }}>H</div>
           <div className="leading-none">
-            <span className="font-black text-sm tracking-tight" style={{ color: isLight ? "#0B1F3A" : "#ffffff" }}>HISENSE </span>
-            <span className="font-black text-sm tracking-tight" style={{ color: "#00AEF0" }}>QUIZTASTIC</span>
+            <span className="font-black text-sm tracking-tight" style={{ color: isLight ? "#0B1F3A" : "#ffffff" }}>Hisense </span>
+            <span className="font-black text-sm tracking-tight" style={{ color: "#00AEF0" }}>SalesIQ</span>
           </div>
         </button>
 

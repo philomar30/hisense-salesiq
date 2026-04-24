@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronDown, ChevronUp, ArrowLeft, Search, Zap, Thermometer, Wind, Check, X, Package, Wifi, Droplets, Tv } from "lucide-react";
-import AppNav from "@/components/AppNav";
+import SidebarLayout from "@/components/SidebarLayout";
+import { useAuth } from "@/context/AuthContext";
 import { ALL_COOLING_PRODUCTS, COOLING_CATEGORIES, type CoolingSpec } from "@/data/coolingSpecData";
 import { ALL_WM_PRODUCTS, WM_CATEGORIES, type WmSpec } from "@/data/wmSpecData";
 import { ALL_GORENJE_PRODUCTS, GORENJE_CATEGORIES, type GorenjeSpec } from "@/data/gorenjeSpecData";
@@ -522,6 +523,7 @@ function ProductListView<T extends { type: string }>({
 // ─── Main Page ─────────────────────────────────────────────────────────────────
 
 export default function ProductLibraryPage({ onBack, onAdmin, onCompare }: ProductLibraryPageProps) {
+  const { logout } = useAuth();
   const [brandId, setBrandId] = useState<BrandId>("hisense");
   const [catId,   setCatId]   = useState("refrigerators");
 
@@ -538,8 +540,16 @@ export default function ProductLibraryPage({ onBack, onAdmin, onCompare }: Produ
   const totalAvailable = categories.filter(c => c.available).length;
 
   return (
-    <div className="wg-shell">
-      <AppNav variant="light" onAdminClick={onAdmin} onHomeClick={onBack} onCompareClick={onCompare} />
+    <SidebarLayout
+      active="productIQ"
+      onHome={onBack}
+      onProductIQ={() => {}}
+      onCompareIQ={onCompare ?? (() => {})}
+      onPitchIQ={onBack}
+      onAdmin={onAdmin}
+      onLogout={() => { logout(); onBack(); }}
+    >
+    <div>
 
       {/* ── Hero & brand switcher ──────────────────────────────────────── */}
       <div style={{ background: `linear-gradient(135deg, ${brand.bg} 0%, #0F2D4A 100%)` }} className="py-10 px-4 sm:px-6 transition-all duration-500">
@@ -702,5 +712,6 @@ export default function ProductLibraryPage({ onBack, onAdmin, onCompare }: Produ
         </div>
       </div>
     </div>
+    </SidebarLayout>
   );
 }
