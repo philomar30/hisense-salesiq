@@ -1,11 +1,7 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { ChevronRight, Package, BarChart2, Megaphone, Shield, Zap, ArrowRight, Heart } from "lucide-react";
-import { loadAllScores } from "@/utils/scoreTracker";
-import { ALL_PRODUCTS } from "@/data/productRegistry";
 import type { ProductConfig } from "@/data/types";
-import { useLanguage } from "@/i18n/LanguageContext";
-import { useCategories } from "@/hooks/useCategories";
 import SidebarLayout from "@/components/SidebarLayout";
 import { useAuth } from "@/context/AuthContext";
 
@@ -17,8 +13,6 @@ interface IntroPageProps {
   onJoinCode?: () => void;
   onCategorySelect?: (categoryId: string) => void;
 }
-
-const COUNTRIES = ["UAE", "Oman", "Bahrain", "Qatar", "Kuwait"];
 
 const TOOLS = [
   {
@@ -76,48 +70,19 @@ const CARD_BDR = "1px solid rgba(255,255,255,0.08)";
 export default function IntroPage({
   onStart, onAdmin, onProductLibrary, onCompare, onJoinCode,
 }: IntroPageProps) {
-  const { t } = useLanguage();
-  const { haCategories, tvCategories } = useCategories();
-  const { logout } = useAuth();
-  const [name, setName]         = useState("");
-  const [country, setCountry]   = useState("");
-  const [store, setStore]       = useState("");
-  const [error, setError]       = useState("");
-  const [favs, setFavs]         = useState<Set<number>>(new Set());
-  const formRef = useRef<HTMLDivElement>(null);
-  const prevScores = loadAllScores();
-
-  const scrollToForm = () =>
-    formRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  const { user, logout } = useAuth();
+  const [favs, setFavs] = useState<Set<number>>(new Set());
 
   const handleStart = () => {
-    if (!name.trim())  { setError(t("nameRequired"));    formRef.current?.scrollIntoView({ behavior: "smooth" }); return; }
-    if (!country)      { setError(t("countryRequired")); formRef.current?.scrollIntoView({ behavior: "smooth" }); return; }
-    if (!store.trim()) { setError(t("storeRequired"));   formRef.current?.scrollIntoView({ behavior: "smooth" }); return; }
-    onStart(name.trim(), country, store.trim(), null);
+    onStart(user?.name ?? "", user?.country ?? "", user?.store ?? "", null);
   };
 
   function handleToolClick(tool: typeof TOOLS[number]) {
     if (tool.soon) return;
     if (tool.action === "productLibrary") { onProductLibrary?.(); return; }
     if (tool.action === "compare")        { onCompare?.(); return; }
-    scrollToForm();
+    handleStart();
   }
-
-  const inputStyle = {
-    backgroundColor: "rgba(255,255,255,0.06)",
-    border: "1px solid rgba(255,255,255,0.1)",
-    color: "#ffffff",
-    borderRadius: "12px",
-  };
-  const inputFocus = (e: React.FocusEvent<HTMLInputElement | HTMLSelectElement>) => {
-    e.currentTarget.style.borderColor = "rgba(0,212,184,0.5)";
-    e.currentTarget.style.boxShadow = "0 0 0 3px rgba(0,212,184,0.1)";
-  };
-  const inputBlur = (e: React.FocusEvent<HTMLInputElement | HTMLSelectElement>) => {
-    e.currentTarget.style.borderColor = "rgba(255,255,255,0.1)";
-    e.currentTarget.style.boxShadow = "none";
-  };
 
   return (
     <SidebarLayout
@@ -125,7 +90,7 @@ export default function IntroPage({
       onHome={() => {}}
       onProductIQ={onProductLibrary ?? (() => {})}
       onCompareIQ={onCompare ?? (() => {})}
-      onPitchIQ={scrollToForm}
+      onPitchIQ={handleStart}
       onAdmin={onAdmin}
       onLogout={() => { logout(); }}
     >
@@ -147,7 +112,7 @@ export default function IntroPage({
               Your smart selling partner for every product, every customer, every time.
             </p>
             <div className="flex flex-wrap gap-3">
-              <button onClick={scrollToForm}
+              <button onClick={handleStart}
                 className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-white transition-all hover:opacity-90 active:scale-95"
                 style={{ backgroundColor: "#00D4B8" }}>
                 Quiz IQ <ChevronRight className="w-4 h-4" />
@@ -255,96 +220,6 @@ export default function IntroPage({
           </div>
         </section>
 
-        {/* ── Registration / Start Training Form ── */}
-        <section ref={formRef} className="pb-4">
-          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}
-            className="rounded-2xl p-6 sm:p-8 max-w-2xl"
-            style={{ backgroundColor: CARD_BG, border: CARD_BDR }}>
-
-            <div className="flex items-center gap-3 mb-5">
-              <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
-                style={{ background: "linear-gradient(135deg, #00D4B8, #009E8A)" }}>
-                <Megaphone className="w-5 h-5 text-white" />
-              </div>
-              <div>
-                <h2 className="font-bold text-lg" style={{ color: "#ffffff" }}>Start Training</h2>
-                <p className="text-xs" style={{ color: "rgba(255,255,255,0.4)" }}>
-                  Fill in your details to begin your session
-                  {prevScores.length > 0 && ` · ${prevScores.length} sessions completed`}
-                </p>
-              </div>
-            </div>
-
-            <div className="space-y-4">
-              <div>
-                <label className="block text-xs font-semibold mb-1.5" style={{ color: "rgba(255,255,255,0.6)" }}>
-                  Full Name <span style={{ color: "#EF4444" }}>*</span>
-                </label>
-                <input
-                  data-testid="input-player-name"
-                  type="text" value={name}
-                  onChange={e => { setName(e.target.value); setError(""); }}
-                  onKeyDown={e => e.key === "Enter" && handleStart()}
-                  placeholder={t("namePlaceholder")}
-                  className="w-full px-4 py-3 text-sm focus:outline-none transition-all"
-                  style={inputStyle} onFocus={inputFocus} onBlur={inputBlur}
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold mb-1.5" style={{ color: "rgba(255,255,255,0.6)" }}>
-                    Country <span style={{ color: "#EF4444" }}>*</span>
-                  </label>
-                  <select
-                    data-testid="input-country"
-                    value={country}
-                    onChange={e => { setCountry(e.target.value); setError(""); }}
-                    className="w-full px-3 py-3 text-sm focus:outline-none appearance-none transition-all"
-                    style={{ ...inputStyle, color: country ? "#ffffff" : "rgba(255,255,255,0.35)" }}
-                    onFocus={inputFocus} onBlur={inputBlur}
-                  >
-                    <option value="" style={{ backgroundColor: "#0C1015" }}>{t("selectCountry")}</option>
-                    {COUNTRIES.map(c => <option key={c} value={c} style={{ backgroundColor: "#0C1015" }}>{c}</option>)}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold mb-1.5" style={{ color: "rgba(255,255,255,0.6)" }}>
-                    Store Location <span style={{ color: "#EF4444" }}>*</span>
-                  </label>
-                  <input
-                    data-testid="input-store"
-                    type="text" value={store}
-                    onChange={e => { setStore(e.target.value); setError(""); }}
-                    onKeyDown={e => e.key === "Enter" && handleStart()}
-                    placeholder={t("storePlaceholder")}
-                    className="w-full px-4 py-3 text-sm focus:outline-none transition-all"
-                    style={inputStyle} onFocus={inputFocus} onBlur={inputBlur}
-                  />
-                </div>
-              </div>
-            </div>
-
-            {error && (
-              <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-                className="text-xs mt-3 px-1" style={{ color: "#F87171" }}>
-                {error}
-              </motion.p>
-            )}
-
-            <button
-              data-testid="button-start-game"
-              onClick={handleStart}
-              className="mt-5 w-full flex items-center justify-center gap-2 py-3.5 rounded-xl font-bold text-base text-white transition-all hover:opacity-90 active:scale-95 shadow-lg"
-              style={{ backgroundColor: "#00D4B8" }}>
-              {t("startTraining")} <ChevronRight className="w-5 h-5" />
-            </button>
-
-            <p className="text-center text-xs mt-3" style={{ color: "rgba(255,255,255,0.28)" }}>
-              {ALL_PRODUCTS.length} products · Quiz · Explorer · Matching Challenge
-            </p>
-          </motion.div>
-        </section>
       </div>
     </SidebarLayout>
   );
