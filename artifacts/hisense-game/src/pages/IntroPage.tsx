@@ -39,7 +39,7 @@ const TOOLS = [
   },
   {
     id: "pitch",
-    label: "Pitch IQ",
+    label: "Quiz IQ",
     icon: Megaphone,
     iconBg: "linear-gradient(135deg, #0EA5E9, #0284C7)",
     desc: "Ready-to-use selling points.",
@@ -150,7 +150,7 @@ export default function IntroPage({
               <button onClick={scrollToForm}
                 className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-white transition-all hover:opacity-90 active:scale-95"
                 style={{ backgroundColor: "#00AEF0" }}>
-                Explore Products <ChevronRight className="w-4 h-4" />
+                Quiz IQ <ChevronRight className="w-4 h-4" />
               </button>
               {onJoinCode && (
                 <button onClick={onJoinCode}

@@ -73,7 +73,7 @@ export default function SidebarNav({ active, onHome, onProductIQ, onCompareIQ, o
     { id: "home"       as NavItem, label: "Home",          icon: Home,     action: onHome },
     { id: "productIQ"  as NavItem, label: "Product IQ",    icon: Package,  action: onProductIQ },
     { id: "compareIQ"  as NavItem, label: "Compare IQ",    icon: BarChart2, action: onCompareIQ },
-    { id: "pitchIQ"    as NavItem, label: "Pitch IQ",      icon: Megaphone, action: onPitchIQ },
+    { id: "pitchIQ"    as NavItem, label: "Quiz IQ",       icon: Megaphone, action: onPitchIQ },
     { id: "objectionIQ" as NavItem, label: "Objection IQ", icon: Shield,   action: () => {}, soon: true },
     { id: "quickIQ"    as NavItem, label: "Quick IQ",      icon: Zap,      action: () => {}, soon: true },
   ];
