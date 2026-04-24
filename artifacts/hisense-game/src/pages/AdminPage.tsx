@@ -1,6 +1,6 @@
 import { useState, useMemo, useCallback, useEffect } from "react";
 import { motion } from "framer-motion";
-import { Download, Trash2, LogOut, Search, ChevronUp, ChevronDown, RefreshCw, Wifi, WifiOff, BarChart3, BookOpen, Layers, KeyRound, Users, ClipboardList, Home, LayoutDashboard } from "lucide-react";
+import { Download, Trash2, LogOut, Search, ChevronUp, ChevronDown, RefreshCw, Wifi, WifiOff, BarChart3, BookOpen, Layers, KeyRound, Users, ClipboardList, Home, LayoutDashboard, Settings } from "lucide-react";
 import CategoriesTab from "./CategoriesTab";
 import SessionCodesTab from "./SessionCodesTab";
 import UserManagementPage from "./UserManagementPage";
@@ -16,6 +16,7 @@ import {
   type ScoreEntry,
 } from "@/utils/scoreTracker";
 import ContentLibraryTab from "./ContentLibraryTab";
+import AccountSettingsTab from "./AccountSettingsTab";
 import { useAuth } from "@/context/AuthContext";
 
 interface AdminPageProps {
@@ -25,7 +26,7 @@ interface AdminPageProps {
 
 type SortKey = keyof ScoreEntry;
 type SortDir = "asc" | "desc";
-type AdminTab = "landing" | "approvals" | "scores" | "content" | "categories" | "codes" | "users";
+type AdminTab = "landing" | "approvals" | "scores" | "content" | "categories" | "codes" | "users" | "account";
 
 const CERT_COLOR: Record<string, string> = {
   Platinum: "text-cyan-300",
@@ -215,6 +216,7 @@ export default function AdminPage({ onLogout, onHome }: AdminPageProps) {
             { id: "categories", label: "Categories", icon: Layers },
             { id: "codes",      label: "Codes",      icon: KeyRound },
             { id: "users",      label: "Users",      icon: Users },
+            { id: "account",    label: "Account",    icon: Settings },
           ] as { id: AdminTab; label: string; icon: React.ElementType }[]).map(({ id, label, icon: Icon }) => (
             <button key={id}
               onClick={() => setAdminTab(id)}
@@ -247,6 +249,13 @@ export default function AdminPage({ onLogout, onHome }: AdminPageProps) {
         {adminTab === "users" && (
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
             <UserManagementPage />
+          </motion.div>
+        )}
+
+        {/* Account Settings tab */}
+        {adminTab === "account" && (
+          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
+            <AccountSettingsTab />
           </motion.div>
         )}
 

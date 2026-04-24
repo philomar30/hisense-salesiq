@@ -33,6 +33,7 @@ interface AuthContextValue extends AuthState {
   register: (data: RegisterData) => Promise<{ error?: string; success?: boolean }>;
   logout: () => void;
   isRole: (...roles: UserRole[]) => boolean;
+  refreshUser: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -88,8 +89,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return !!state.user && roles.includes(state.user.role);
   }, [state.user]);
 
+  const refreshUser = useCallback(async () => {
+    const stored = localStorage.getItem(TOKEN_KEY);
+    if (!stored) return;
+    const r = await fetch("/api/auth/me", { headers: { Authorization: `Bearer ${stored}` } });
+    if (r.ok) {
+      const data = await r.json();
+      setState(s => ({ ...s, user: data.user, token: stored }));
+    }
+  }, []);
+
   return (
-    <AuthContext.Provider value={{ ...state, login, register, logout, isRole }}>
+    <AuthContext.Provider value={{ ...state, login, register, logout, isRole, refreshUser }}>
       {children}
     </AuthContext.Provider>
   );

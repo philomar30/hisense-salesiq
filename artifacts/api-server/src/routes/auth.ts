@@ -125,6 +125,54 @@ router.get("/me", async (req, res) => {
   return res.json({ user: safeUser });
 });
 
+// PUT /api/auth/me — update own credentials (name, email, password)
+router.put("/me", async (req, res) => {
+  const auth = req.headers["authorization"];
+  if (!auth?.startsWith("Bearer ")) return res.status(401).json({ error: "Unauthorized" });
+  const payload = verifyToken(auth.slice(7));
+  if (!payload) return res.status(401).json({ error: "Invalid token" });
+
+  const { name, email, currentPassword, newPassword } = req.body as {
+    name?: string; email?: string; currentPassword?: string; newPassword?: string;
+  };
+
+  const [user] = await db.select().from(usersTable).where(eq(usersTable.id, payload.userId)).limit(1);
+  if (!user) return res.status(404).json({ error: "User not found" });
+
+  const updates: Partial<typeof user> = {};
+
+  // Password change requires current password verification
+  if (newPassword) {
+    if (!currentPassword) return res.status(400).json({ error: "Current password is required to set a new password" });
+    const valid = await bcrypt.compare(currentPassword, user.passwordHash);
+    if (!valid) return res.status(401).json({ error: "Current password is incorrect" });
+    if (newPassword.length < 8) return res.status(400).json({ error: "New password must be at least 8 characters" });
+    updates.passwordHash = await bcrypt.hash(newPassword, 12);
+  }
+
+  if (name?.trim()) updates.name = name.trim();
+
+  if (email?.trim()) {
+    const emailNorm = email.toLowerCase().trim();
+    if (emailNorm !== user.email) {
+      const existing = await db.select({ id: usersTable.id }).from(usersTable).where(eq(usersTable.email, emailNorm)).limit(1);
+      if (existing.length) return res.status(409).json({ error: "Email already in use by another account" });
+      updates.email = emailNorm;
+    }
+  }
+
+  if (Object.keys(updates).length === 0) {
+    return res.status(400).json({ error: "No changes provided" });
+  }
+
+  await db.update(usersTable).set(updates).where(eq(usersTable.id, user.id));
+
+  // Return a fresh token with updated info
+  const updated = { ...user, ...updates };
+  const token = signToken({ userId: updated.id, email: updated.email!, role: updated.role, country: updated.country, name: updated.name });
+  return res.json({ ok: true, token });
+});
+
 // POST /api/auth/logout  (stateless JWT — client just drops the token)
 router.post("/logout", (_req, res) => res.json({ ok: true }));
 

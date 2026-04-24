@@ -7,6 +7,7 @@ const GCC_COUNTRIES = ["UAE", "Oman", "Bahrain", "Qatar", "Kuwait"];
 const ALL_OPTION = "all";
 
 type Role = "trainer" | "promoter";
+type EditableRole = "promoter" | "trainer" | "developer_admin";
 
 interface UserRow extends AuthUser { createdBy: string; createdAt: string; lastLoginAt?: string; }
 
@@ -17,20 +18,34 @@ const ROLE_META: Record<string, { label: string; color: string; bg: string; icon
 };
 
 interface CreateForm { name: string; email: string; password: string; role: Role; country: string; }
+interface EditState  { name: string; active: boolean; role: EditableRole; country: string; }
+
+const INPUT_STYLE = {
+  backgroundColor: "rgba(255,255,255,0.06)",
+  borderColor: "rgba(255,255,255,0.12)",
+};
 
 export default function UserManagementPage() {
   const { user: me, token } = useAuth();
-  const [users, setUsers]     = useState<UserRow[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [showCreate, setShowCreate] = useState(false);
-  const [form, setForm] = useState<CreateForm>({ name: "", email: "", password: "", role: "promoter", country: me?.country === "all" ? "UAE" : (me?.country ?? "UAE") });
-  const [createErr, setCreateErr] = useState("");
-  const [saving, setSaving] = useState(false);
-  const [editId, setEditId] = useState<number | null>(null);
-  const [editName, setEditName] = useState("");
-  const [editActive, setEditActive] = useState(true);
+  const isDevAdmin = me?.role === "developer_admin";
 
-  const authHeaders = useCallback(() => ({ "Content-Type": "application/json", Authorization: `Bearer ${token}` }), [token]);
+  const [users, setUsers]       = useState<UserRow[]>([]);
+  const [loading, setLoading]   = useState(true);
+  const [showCreate, setShowCreate] = useState(false);
+  const [form, setForm] = useState<CreateForm>({
+    name: "", email: "", password: "",
+    role: "promoter",
+    country: me?.country === "all" ? "UAE" : (me?.country ?? "UAE"),
+  });
+  const [createErr, setCreateErr] = useState("");
+  const [saving, setSaving]     = useState(false);
+  const [editId, setEditId]     = useState<number | null>(null);
+  const [editState, setEditState] = useState<EditState>({ name: "", active: true, role: "promoter", country: "UAE" });
+
+  const authHeaders = useCallback(() => ({
+    "Content-Type": "application/json",
+    Authorization: `Bearer ${token}`,
+  }), [token]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -44,7 +59,9 @@ export default function UserManagementPage() {
   async function handleCreate(e: React.FormEvent) {
     e.preventDefault();
     setSaving(true); setCreateErr("");
-    const r = await fetch("/api/users", { method: "POST", headers: authHeaders(), body: JSON.stringify(form) });
+    const r = await fetch("/api/users", {
+      method: "POST", headers: authHeaders(), body: JSON.stringify(form),
+    });
     const data = await r.json();
     setSaving(false);
     if (!r.ok) { setCreateErr(data.error || "Failed to create"); return; }
@@ -53,32 +70,48 @@ export default function UserManagementPage() {
     await load();
   }
 
+  function startEdit(u: UserRow) {
+    setEditId(u.id);
+    setEditState({
+      name: u.name,
+      active: u.active,
+      role: u.role as EditableRole,
+      country: u.country,
+    });
+  }
+
   async function handleSaveEdit(id: number) {
-    await fetch(`/api/users/${id}`, { method: "PUT", headers: authHeaders(), body: JSON.stringify({ name: editName, active: editActive }) });
+    const payload: Record<string, unknown> = {
+      name: editState.name,
+      active: editState.active,
+    };
+    if (isDevAdmin) {
+      payload.role    = editState.role;
+      payload.country = editState.country;
+    }
+    await fetch(`/api/users/${id}`, {
+      method: "PUT", headers: authHeaders(), body: JSON.stringify(payload),
+    });
     setEditId(null);
     await load();
   }
 
   async function handleDelete(id: number, name: string) {
-    if (!confirm(`Delete account for ${name}?`)) return;
+    if (!confirm(`Delete account for ${name}? This cannot be undone.`)) return;
     await fetch(`/api/users/${id}`, { method: "DELETE", headers: authHeaders() });
     await load();
   }
 
-  const canCreateRole = (role: string): boolean => {
-    if (me?.role === "developer_admin") return true;
-    return role === "promoter";
-  };
-
-  const availableRoles: Role[] = me?.role === "developer_admin" ? ["trainer", "promoter"] : ["promoter"];
+  const availableRoles: Role[] = isDevAdmin ? ["trainer", "promoter"] : ["promoter"];
 
   return (
     <div className="p-6 max-w-4xl mx-auto">
+      {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <div>
           <h2 className="font-black text-2xl text-white">User Management</h2>
           <p className="text-sm mt-0.5" style={{ color: "#94A3B8" }}>
-            {me?.role === "developer_admin" ? "All countries · All roles" : `${me?.country} · Promoters only`}
+            {isDevAdmin ? "All countries · All roles" : `${me?.country} · Promoters only`}
           </p>
         </div>
         <button onClick={() => setShowCreate(v => !v)}
@@ -89,17 +122,18 @@ export default function UserManagementPage() {
         </button>
       </div>
 
-      {/* Create form */}
+      {/* ── Create form ── */}
       <AnimatePresence>
         {showCreate && (
-          <motion.form onSubmit={handleCreate} initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }}
+          <motion.form onSubmit={handleCreate}
+            initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }}
             className="mb-6 rounded-2xl border p-5 overflow-hidden"
             style={{ backgroundColor: "rgba(255,255,255,0.04)", borderColor: "rgba(255,255,255,0.1)" }}>
             <h3 className="font-bold text-white mb-4">Create Account</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {[
-                { label: "Full Name", key: "name" as const, type: "text", placeholder: "Ahmed Al-Rashidi" },
-                { label: "Email",     key: "email" as const, type: "email", placeholder: "ahmed@store.ae" },
+                { label: "Full Name", key: "name"     as const, type: "text",     placeholder: "Ahmed Al-Rashidi" },
+                { label: "Email",     key: "email"    as const, type: "email",    placeholder: "ahmed@store.ae" },
                 { label: "Password",  key: "password" as const, type: "password", placeholder: "Min. 8 characters" },
               ].map(f => (
                 <div key={f.key}>
@@ -107,35 +141,40 @@ export default function UserManagementPage() {
                   <input required type={f.type} placeholder={f.placeholder}
                     value={form[f.key]} onChange={e => setForm(v => ({ ...v, [f.key]: e.target.value }))}
                     className="w-full px-3 py-2 rounded-lg text-sm text-white border outline-none"
-                    style={{ backgroundColor: "rgba(255,255,255,0.06)", borderColor: "rgba(255,255,255,0.12)" }}
-                  />
+                    style={INPUT_STYLE} />
                 </div>
               ))}
               <div>
                 <label className="block text-xs font-semibold mb-1" style={{ color: "#94A3B8" }}>Role</label>
                 <select required value={form.role} onChange={e => setForm(v => ({ ...v, role: e.target.value as Role }))}
                   className="w-full px-3 py-2 rounded-lg text-sm text-white border outline-none"
-                  style={{ backgroundColor: "rgba(255,255,255,0.06)", borderColor: "rgba(255,255,255,0.12)" }}>
-                  {availableRoles.map(r => <option key={r} value={r} style={{ backgroundColor: "#1E293B" }}>{ROLE_META[r]?.label}</option>)}
+                  style={INPUT_STYLE}>
+                  {availableRoles.map(r => (
+                    <option key={r} value={r} style={{ backgroundColor: "#1E293B" }}>{ROLE_META[r]?.label}</option>
+                  ))}
                 </select>
               </div>
               <div>
                 <label className="block text-xs font-semibold mb-1" style={{ color: "#94A3B8" }}>Country</label>
-                <select required value={form.country}
-                  onChange={e => setForm(v => ({ ...v, country: e.target.value }))}
-                  disabled={me?.role !== "developer_admin"}
+                <select required value={form.country} onChange={e => setForm(v => ({ ...v, country: e.target.value }))}
+                  disabled={!isDevAdmin}
                   className="w-full px-3 py-2 rounded-lg text-sm text-white border outline-none"
-                  style={{ backgroundColor: "rgba(255,255,255,0.06)", borderColor: "rgba(255,255,255,0.12)" }}>
-                  {me?.role === "developer_admin" && canCreateRole("trainer") && form.role === "trainer"
-                    ? [ALL_OPTION, ...GCC_COUNTRIES].map(c => <option key={c} value={c} style={{ backgroundColor: "#1E293B" }}>{c === "all" ? "All Countries" : c}</option>)
-                    : GCC_COUNTRIES.map(c => <option key={c} value={c} style={{ backgroundColor: "#1E293B" }}>{c}</option>)
-                  }
+                  style={INPUT_STYLE}>
+                  {isDevAdmin && availableRoles.includes("trainer") && form.role === "trainer"
+                    ? [ALL_OPTION, ...GCC_COUNTRIES].map(c => (
+                        <option key={c} value={c} style={{ backgroundColor: "#1E293B" }}>
+                          {c === "all" ? "All Countries" : c}
+                        </option>
+                      ))
+                    : GCC_COUNTRIES.map(c => (
+                        <option key={c} value={c} style={{ backgroundColor: "#1E293B" }}>{c}</option>
+                      ))}
                 </select>
               </div>
             </div>
             {createErr && <p className="mt-3 text-xs font-semibold" style={{ color: "#FCA5A5" }}>{createErr}</p>}
             <button type="submit" disabled={saving}
-              className="mt-4 px-5 py-2 rounded-xl text-sm font-bold text-white disabled:opacity-50"
+              className="mt-4 px-5 py-2 rounded-xl text-sm font-bold text-white disabled:opacity-50 transition-all hover:opacity-90"
               style={{ backgroundColor: "#00AEF0" }}>
               {saving ? "Creating…" : "Create Account"}
             </button>
@@ -143,7 +182,7 @@ export default function UserManagementPage() {
         )}
       </AnimatePresence>
 
-      {/* Users list */}
+      {/* ── Users list ── */}
       {loading ? (
         <div className="text-center py-16" style={{ color: "#64748B" }}>Loading users…</div>
       ) : users.length === 0 ? (
@@ -157,70 +196,150 @@ export default function UserManagementPage() {
           {users.map(u => {
             const rm = ROLE_META[u.role] || ROLE_META.promoter;
             const isEditing = editId === u.id;
+            const isSelf = u.id === me?.id;
+
             return (
               <motion.div key={u.id} layout
-                className="flex items-center gap-3 px-4 py-3 rounded-xl border"
-                style={{ backgroundColor: "rgba(255,255,255,0.03)", borderColor: "rgba(255,255,255,0.08)" }}>
-                {/* Avatar */}
-                <div className="w-9 h-9 rounded-full flex items-center justify-center text-sm font-black shrink-0"
-                  style={{ backgroundColor: rm.bg + "33", color: rm.color }}>
-                  {u.name[0]?.toUpperCase()}
-                </div>
-                {/* Info */}
-                <div className="flex-1 min-w-0">
-                  {isEditing ? (
-                    <div className="flex items-center gap-2">
-                      <input value={editName} onChange={e => setEditName(e.target.value)}
-                        className="px-2 py-1 rounded text-sm text-white border outline-none flex-1"
-                        style={{ backgroundColor: "rgba(255,255,255,0.08)", borderColor: "#00AEF0" }} />
-                      <label className="flex items-center gap-1.5 text-xs font-semibold cursor-pointer" style={{ color: "#94A3B8" }}>
-                        <input type="checkbox" checked={editActive} onChange={e => setEditActive(e.target.checked)} />
-                        Active
-                      </label>
-                    </div>
-                  ) : (
+                className="rounded-xl border overflow-hidden"
+                style={{ backgroundColor: "rgba(255,255,255,0.03)", borderColor: isSelf ? "rgba(0,212,184,0.25)" : "rgba(255,255,255,0.08)" }}>
+
+                {/* Main row */}
+                <div className="flex items-center gap-3 px-4 py-3">
+                  {/* Avatar */}
+                  <div className="w-9 h-9 rounded-full flex items-center justify-center text-sm font-black shrink-0"
+                    style={{ backgroundColor: rm.bg + "33", color: rm.color }}>
+                    {u.name[0]?.toUpperCase()}
+                  </div>
+
+                  {/* Info */}
+                  <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="font-bold text-sm text-white">{u.name}</span>
-                      {!u.active && <span className="text-xs px-2 py-0.5 rounded-full font-semibold" style={{ backgroundColor: "#FEF2F2", color: "#B91C1C" }}>Inactive</span>}
+                      {isSelf && (
+                        <span className="text-xs px-2 py-0.5 rounded-full font-bold"
+                          style={{ backgroundColor: "rgba(0,212,184,0.15)", color: "#00D4B8" }}>You</span>
+                      )}
+                      {!u.active && (
+                        <span className="text-xs px-2 py-0.5 rounded-full font-semibold"
+                          style={{ backgroundColor: "rgba(239,68,68,0.15)", color: "#FCA5A5" }}>Inactive</span>
+                      )}
+                    </div>
+                    <p className="text-xs truncate mt-0.5" style={{ color: "#64748B" }}>{u.email}</p>
+                  </div>
+
+                  {/* Badges (desktop) */}
+                  <div className="hidden sm:flex items-center gap-2 shrink-0">
+                    <span className="flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-full"
+                      style={{ backgroundColor: rm.bg + "22", color: rm.color }}>
+                      {rm.icon}{rm.label}
+                    </span>
+                    <span className="flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full"
+                      style={{ backgroundColor: "rgba(255,255,255,0.05)", color: "#94A3B8" }}>
+                      <Globe className="w-3 h-3" />{u.country === "all" ? "All" : u.country}
+                    </span>
+                  </div>
+
+                  {/* Actions */}
+                  {u.role !== "developer_admin" && (
+                    <div className="flex items-center gap-1 shrink-0">
+                      {isEditing ? (
+                        <>
+                          <button onClick={() => handleSaveEdit(u.id)}
+                            className="p-1.5 rounded-lg transition-colors hover:bg-green-500/10">
+                            <Check className="w-4 h-4" style={{ color: "#4ADE80" }} />
+                          </button>
+                          <button onClick={() => setEditId(null)}
+                            className="p-1.5 rounded-lg transition-colors hover:bg-red-500/10">
+                            <X className="w-4 h-4" style={{ color: "#FCA5A5" }} />
+                          </button>
+                        </>
+                      ) : (
+                        <>
+                          <button onClick={() => startEdit(u)}
+                            className="p-1.5 rounded-lg transition-colors hover:bg-white/5">
+                            <Edit2 className="w-4 h-4" style={{ color: "#64748B" }} />
+                          </button>
+                          <button onClick={() => handleDelete(u.id, u.name)}
+                            className="p-1.5 rounded-lg transition-colors hover:bg-red-500/10">
+                            <Trash2 className="w-4 h-4" style={{ color: "#64748B" }} />
+                          </button>
+                        </>
+                      )}
                     </div>
                   )}
-                  <p className="text-xs truncate mt-0.5" style={{ color: "#64748B" }}>{u.email}</p>
                 </div>
-                {/* Badges */}
-                <div className="hidden sm:flex items-center gap-2 shrink-0">
-                  <span className="flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-full"
-                    style={{ backgroundColor: rm.bg + "22", color: rm.color }}>{rm.icon}{rm.label}</span>
-                  <span className="flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full"
-                    style={{ backgroundColor: "rgba(255,255,255,0.05)", color: "#94A3B8" }}>
-                    <Globe className="w-3 h-3" />{u.country === "all" ? "All" : u.country}
-                  </span>
-                </div>
-                {/* Actions */}
-                {u.role !== "developer_admin" && (
-                  <div className="flex items-center gap-1 shrink-0">
-                    {isEditing ? (
-                      <>
-                        <button onClick={() => handleSaveEdit(u.id)} className="p-1.5 rounded-lg transition-colors hover:bg-green-500/10">
-                          <Check className="w-4 h-4" style={{ color: "#4ADE80" }} />
-                        </button>
-                        <button onClick={() => setEditId(null)} className="p-1.5 rounded-lg transition-colors hover:bg-red-500/10">
-                          <X className="w-4 h-4" style={{ color: "#FCA5A5" }} />
-                        </button>
-                      </>
-                    ) : (
-                      <>
-                        <button onClick={() => { setEditId(u.id); setEditName(u.name); setEditActive(u.active); }}
-                          className="p-1.5 rounded-lg transition-colors hover:bg-white/5">
-                          <Edit2 className="w-4 h-4" style={{ color: "#64748B" }} />
-                        </button>
-                        <button onClick={() => handleDelete(u.id, u.name)}
-                          className="p-1.5 rounded-lg transition-colors hover:bg-red-500/10">
-                          <Trash2 className="w-4 h-4" style={{ color: "#64748B" }} />
-                        </button>
-                      </>
-                    )}
-                  </div>
-                )}
+
+                {/* ── Expanded edit panel ── */}
+                <AnimatePresence>
+                  {isEditing && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }}
+                      className="px-4 pb-4 overflow-hidden"
+                      style={{ borderTop: "1px solid rgba(255,255,255,0.06)" }}>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-4">
+                        {/* Name */}
+                        <div>
+                          <label className="block text-xs font-semibold mb-1" style={{ color: "#94A3B8" }}>Full Name</label>
+                          <input value={editState.name} onChange={e => setEditState(s => ({ ...s, name: e.target.value }))}
+                            className="w-full px-3 py-2 rounded-lg text-sm text-white border outline-none"
+                            style={INPUT_STYLE} />
+                        </div>
+
+                        {/* Role — developer_admin only */}
+                        {isDevAdmin ? (
+                          <div>
+                            <label className="block text-xs font-semibold mb-1" style={{ color: "#94A3B8" }}>Role</label>
+                            <select value={editState.role}
+                              onChange={e => setEditState(s => ({ ...s, role: e.target.value as EditableRole }))}
+                              className="w-full px-3 py-2 rounded-lg text-sm text-white border outline-none"
+                              style={INPUT_STYLE}>
+                              <option value="promoter" style={{ backgroundColor: "#1E293B" }}>Promoter</option>
+                              <option value="trainer"  style={{ backgroundColor: "#1E293B" }}>Trainer</option>
+                            </select>
+                          </div>
+                        ) : null}
+
+                        {/* Country — developer_admin only */}
+                        {isDevAdmin ? (
+                          <div>
+                            <label className="block text-xs font-semibold mb-1" style={{ color: "#94A3B8" }}>Country</label>
+                            <select value={editState.country}
+                              onChange={e => setEditState(s => ({ ...s, country: e.target.value }))}
+                              className="w-full px-3 py-2 rounded-lg text-sm text-white border outline-none"
+                              style={INPUT_STYLE}>
+                              {[...(editState.role === "trainer" ? [ALL_OPTION] : []), ...GCC_COUNTRIES].map(c => (
+                                <option key={c} value={c} style={{ backgroundColor: "#1E293B" }}>
+                                  {c === "all" ? "All Countries" : c}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                        ) : null}
+
+                        {/* Active toggle */}
+                        <div className="flex items-center gap-3 pt-1">
+                          <label className="text-xs font-semibold" style={{ color: "#94A3B8" }}>Active</label>
+                          <button type="button"
+                            onClick={() => setEditState(s => ({ ...s, active: !s.active }))}
+                            className="relative w-10 h-5 rounded-full transition-colors"
+                            style={{ backgroundColor: editState.active ? "#00D4B8" : "rgba(255,255,255,0.12)" }}>
+                            <span className="absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full transition-transform shadow"
+                              style={{ transform: editState.active ? "translateX(20px)" : "translateX(0)" }} />
+                          </button>
+                          <span className="text-xs" style={{ color: editState.active ? "#00D4B8" : "#64748B" }}>
+                            {editState.active ? "Active" : "Inactive"}
+                          </span>
+                        </div>
+                      </div>
+
+                      {isDevAdmin && editState.role === "trainer" && (
+                        <p className="mt-3 text-xs px-3 py-2 rounded-lg" style={{ backgroundColor: "rgba(0,119,182,0.1)", color: "#60A5FA" }}>
+                          Trainers can manage promoters in their assigned country and view scores.
+                        </p>
+                      )}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </motion.div>
             );
           })}
