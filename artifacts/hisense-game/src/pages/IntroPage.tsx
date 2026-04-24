@@ -90,73 +90,76 @@ export default function IntroPage({
 
         {/* ── Welcome Banner ── */}
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
-          className="relative overflow-hidden rounded-2xl p-7 sm:p-9"
+          className="relative overflow-hidden rounded-2xl"
           style={{ background: "linear-gradient(130deg, #0A1E18 0%, #0D2A20 50%, #00D4B812 100%)", border: CARD_BDR }}>
 
-          <div style={{ position: "absolute", top: -40, right: -40, width: 220, height: 220, borderRadius: "50%", background: "radial-gradient(circle, rgba(0,212,184,0.15), transparent 70%)", pointerEvents: "none" }} />
-
-          <div className="relative max-w-sm">
-            {hero.badge && (
-              <p className="text-xs font-bold mb-2 tracking-wider" style={{ color: "rgba(0,212,184,0.85)" }}>
-                {hero.badge}
+          <div className="flex flex-col lg:flex-row">
+            {/* ── Left: text ── */}
+            <div className="relative p-7 sm:p-9 lg:w-[42%] shrink-0 z-10">
+              <div style={{ position: "absolute", top: -40, right: -40, width: 220, height: 220, borderRadius: "50%", background: "radial-gradient(circle, rgba(0,212,184,0.15), transparent 70%)", pointerEvents: "none" }} />
+              {hero.badge && (
+                <p className="text-xs font-bold mb-2 tracking-wider relative" style={{ color: "rgba(0,212,184,0.85)" }}>
+                  {hero.badge}
+                </p>
+              )}
+              <h1 className="font-black mb-3 relative" style={{ fontSize: "clamp(1.4rem,2.6vw,2rem)", color: "#ffffff", lineHeight: 1.15 }}>
+                {hero.title.split("\n").map((line, i) => (
+                  <span key={i}>
+                    {i === 1 ? <span style={{ color: "#00D4B8" }}>{line}</span> : line}
+                    {i < hero.title.split("\n").length - 1 && <br />}
+                  </span>
+                ))}
+              </h1>
+              <p className="text-sm mb-5 relative" style={{ color: "rgba(255,255,255,0.58)" }}>
+                {hero.subtitle}
               </p>
-            )}
-            <h1 className="font-black mb-3" style={{ fontSize: "clamp(1.5rem,3vw,2.2rem)", color: "#ffffff", lineHeight: 1.15 }}>
-              {hero.title.split("\n").map((line, i) => (
-                <span key={i}>
-                  {i === 1 ? <span style={{ color: "#00D4B8" }}>{line}</span> : line}
-                  {i < hero.title.split("\n").length - 1 && <br />}
-                </span>
-              ))}
-            </h1>
-            <p className="text-sm mb-5" style={{ color: "rgba(255,255,255,0.58)" }}>
-              {hero.subtitle}
-            </p>
-            <div className="flex flex-wrap gap-3">
-              <button onClick={handleStart}
-                className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-white transition-all hover:opacity-90 active:scale-95"
-                style={{ backgroundColor: "#00D4B8", color: "#000" }}>
-                {hero.ctaLabel} <ChevronRight className="w-4 h-4" />
-              </button>
-              {onJoinCode && (
-                <button onClick={onJoinCode}
-                  className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold transition-all hover:bg-white/10"
-                  style={{ color: "rgba(255,255,255,0.7)", border: "1px solid rgba(255,255,255,0.15)" }}>
-                  🔑 Enter Join Code
+              <div className="flex flex-wrap gap-3 relative">
+                <button onClick={handleStart}
+                  className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold transition-all hover:opacity-90 active:scale-95"
+                  style={{ backgroundColor: "#00D4B8", color: "#000" }}>
+                  {hero.ctaLabel} <ChevronRight className="w-4 h-4" />
                 </button>
+                {onJoinCode && (
+                  <button onClick={onJoinCode}
+                    className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold transition-all hover:bg-white/10"
+                    style={{ color: "rgba(255,255,255,0.7)", border: "1px solid rgba(255,255,255,0.15)" }}>
+                    🔑 Enter Join Code
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* ── Right: FIFA image — full, uncropped ── */}
+            <div className="hidden lg:flex flex-col flex-1 relative overflow-hidden rounded-r-2xl min-h-0">
+              {hero.imageUrl && !heroImgError ? (
+                <>
+                  {/* Left-edge gradient so text column blends cleanly */}
+                  <div className="absolute left-0 top-0 bottom-0 w-16 z-10 pointer-events-none"
+                    style={{ background: "linear-gradient(90deg, #0D2A20, transparent)" }} />
+                  <img
+                    src={hero.imageUrl}
+                    alt="Hisense Official FIFA World Cup 2026 Sponsor"
+                    className="w-full h-full"
+                    style={{ objectFit: "contain", objectPosition: "center center", maxHeight: 320 }}
+                    onError={() => setHeroImgError(true)}
+                  />
+                  {hero.showFifaBadge && (
+                    <div className="absolute top-3 right-3 z-20 px-2.5 py-1.5 rounded-xl text-xs font-black shadow-xl backdrop-blur-sm pointer-events-none"
+                      style={{ backgroundColor: "rgba(0,0,0,0.65)", border: "1px solid rgba(255,215,0,0.5)", color: "#FFD700" }}>
+                      ⚽ FIFA World Cup 2026™ Official Sponsor
+                    </div>
+                  )}
+                </>
+              ) : (
+                <div className="w-full h-full min-h-[160px] flex items-center justify-center" style={{ backgroundColor: "rgba(0,0,0,0.2)" }}>
+                  <div className="text-center">
+                    <div className="text-4xl mb-1">⚽</div>
+                    <p className="text-xs font-bold" style={{ color: "rgba(255,255,255,0.5)" }}>FIFA World Cup 2026™</p>
+                    <p className="text-xs" style={{ color: "rgba(255,255,255,0.3)" }}>Official Sponsor</p>
+                  </div>
+                </div>
               )}
             </div>
-          </div>
-
-          {/* ── FIFA World Cup sponsor image ── */}
-          <div className="absolute right-0 top-0 bottom-0 hidden lg:block pointer-events-none overflow-hidden rounded-r-2xl" style={{ width: "48%" }}>
-            {hero.imageUrl && !heroImgError ? (
-              <>
-                {/* Gradient fade-left so text stays readable */}
-                <div className="absolute inset-0 z-10" style={{ background: "linear-gradient(90deg, #0D2A20 0%, rgba(10,30,24,0.35) 35%, transparent 100%)" }} />
-                <img
-                  src={hero.imageUrl}
-                  alt="Hisense Official FIFA World Cup 2026 Sponsor"
-                  className="w-full h-full object-cover object-center"
-                  style={{ objectPosition: "center center" }}
-                  onError={() => setHeroImgError(true)}
-                />
-                {hero.showFifaBadge && (
-                  <div className="absolute top-3 right-3 z-20 px-2.5 py-1.5 rounded-xl text-xs font-black shadow-xl backdrop-blur-sm"
-                    style={{ backgroundColor: "rgba(0,0,0,0.65)", border: "1px solid rgba(255,215,0,0.5)", color: "#FFD700" }}>
-                    ⚽ FIFA World Cup 2026™
-                  </div>
-                )}
-              </>
-            ) : (
-              <div className="w-full h-full flex items-center justify-center" style={{ backgroundColor: "rgba(0,0,0,0.3)" }}>
-                <div className="text-center">
-                  <div className="text-4xl mb-1">⚽</div>
-                  <p className="text-xs font-bold" style={{ color: "rgba(255,255,255,0.5)" }}>FIFA World Cup 2026™</p>
-                  <p className="text-xs" style={{ color: "rgba(255,255,255,0.3)" }}>Official Sponsor</p>
-                </div>
-              </div>
-            )}
           </div>
         </motion.div>
 
