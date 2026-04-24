@@ -56,7 +56,7 @@ const BRAND_CATEGORIES: Record<BrandId, ProductCategory[]> = {
 function FeatureBadge({ on, label }: { on?: boolean; label: string }) {
   return (
     <span className="flex items-center gap-1 text-xs px-2 py-1 rounded-full font-semibold"
-      style={{ backgroundColor: on ? "rgba(0,174,240,0.12)" : "rgba(0,0,0,0.04)", color: on ? "#0077B6" : "#94A3B8" }}>
+      style={{ backgroundColor: on ? "rgba(0,174,240,0.15)" : "rgba(255,255,255,0.06)", color: on ? "#00AEF0" : "rgba(255,255,255,0.35)" }}>
       {on ? <Check className="w-3 h-3" /> : <X className="w-3 h-3" />}
       {label}
     </span>
@@ -66,24 +66,24 @@ function FeatureBadge({ on, label }: { on?: boolean; label: string }) {
 function SpecRow({ label, value }: { label: string; value?: string | number }) {
   if (value === undefined || value === null || value === "") return null;
   return (
-    <div className="flex items-start gap-3 py-2 border-b last:border-0" style={{ borderColor: "#F1F5F9" }}>
-      <span className="text-xs font-semibold min-w-[150px] shrink-0 pt-0.5" style={{ color: "#94A3B8" }}>{label}</span>
-      <span className="text-xs font-bold flex-1" style={{ color: "#1E293B" }}>{value}</span>
+    <div className="flex items-start gap-3 py-2 border-b last:border-0" style={{ borderColor: "rgba(255,255,255,0.07)" }}>
+      <span className="text-xs font-semibold min-w-[150px] shrink-0 pt-0.5" style={{ color: "rgba(255,255,255,0.42)" }}>{label}</span>
+      <span className="text-xs font-bold flex-1" style={{ color: "rgba(255,255,255,0.82)" }}>{value}</span>
     </div>
   );
 }
 
 function ComingSoonPanel({ category, brand }: { category: ProductCategory; brand: typeof BRANDS[number] }) {
   return (
-    <div className="flex flex-col items-center justify-center py-20 px-6 text-center rounded-2xl border-2 border-dashed" style={{ borderColor: "#E2E8F0" }}>
+    <div className="flex flex-col items-center justify-center py-20 px-6 text-center rounded-2xl border-2 border-dashed" style={{ borderColor: "rgba(255,255,255,0.12)" }}>
       <div className="text-5xl mb-4">{category.icon}</div>
-      <h3 className="font-black text-xl mb-2" style={{ color: "#0F172A" }}>{brand.name} {category.label}</h3>
-      <p className="text-sm max-w-sm" style={{ color: "#64748B" }}>
+      <h3 className="font-black text-xl mb-2" style={{ color: "rgba(255,255,255,0.9)" }}>{brand.name} {category.label}</h3>
+      <p className="text-sm max-w-sm" style={{ color: "rgba(255,255,255,0.45)" }}>
         Share the {brand.name} {category.label.toLowerCase()} spec file and we'll import it right away.
       </p>
-      <div className="flex items-center gap-2 mt-5 px-4 py-2 rounded-full" style={{ backgroundColor: "#F1F5F9" }}>
-        <Package className="w-4 h-4" style={{ color: "#94A3B8" }} />
-        <span className="text-xs font-semibold" style={{ color: "#94A3B8" }}>Awaiting spec sheet</span>
+      <div className="flex items-center gap-2 mt-5 px-4 py-2 rounded-full" style={{ backgroundColor: "rgba(255,255,255,0.07)" }}>
+        <Package className="w-4 h-4" style={{ color: "rgba(255,255,255,0.38)" }} />
+        <span className="text-xs font-semibold" style={{ color: "rgba(255,255,255,0.38)" }}>Awaiting spec sheet</span>
       </div>
     </div>
   );
@@ -97,31 +97,31 @@ function CoolingCard({ product }: { product: CoolingSpec }) {
   const [gs, ge] = cat.gradient;
   return (
     <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
-      className="rounded-2xl overflow-hidden" style={{ backgroundColor: "#fff", border: "1px solid #E2E8F0", boxShadow: "0 2px 12px rgba(0,0,0,0.05)" }}>
+      className="rounded-2xl overflow-hidden" style={{ backgroundColor: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.09)", boxShadow: "0 2px 16px rgba(0,0,0,0.35)" }}>
       <div className="h-1" style={{ background: `linear-gradient(90deg,${gs},${ge})` }} />
-      <button onClick={() => setOpen(p => !p)} className="w-full text-start p-4 flex items-start gap-3 hover:bg-gray-50/50 transition-colors">
+      <button onClick={() => setOpen(p => !p)} className="w-full text-start p-4 flex items-start gap-3 hover:bg-white/5 transition-colors">
         <div className="w-13 h-13 w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shrink-0" style={{ background: `linear-gradient(135deg,${gs},${ge})` }}>{product.icon}</div>
         <div className="flex-1 min-w-0">
           <div className="flex flex-wrap items-start gap-2 mb-0.5">
-            <span className="font-bold text-sm" style={{ color: "#0F172A" }}>{product.name}</span>
+            <span className="font-bold text-sm" style={{ color: "rgba(255,255,255,0.9)" }}>{product.name}</span>
             <span className="text-xs font-bold px-2 py-0.5 rounded-full shrink-0" style={{ backgroundColor: gs+"18", color: ge }}>{cat.icon} {cat.label}</span>
           </div>
           <div className="text-xs font-mono font-bold mb-1.5" style={{ color: ge }}>{product.model}</div>
           <div className="flex flex-wrap gap-1.5">
-            {product.specs.netCapacity && <span className="text-xs font-semibold px-2 py-0.5 rounded-full flex items-center gap-1" style={{ backgroundColor: "#EFF8FF", color: "#0077B6" }}><Thermometer className="w-3 h-3" />Net: {product.specs.netCapacity}</span>}
-            {product.specs.annualEnergy && <span className="text-xs font-semibold px-2 py-0.5 rounded-full flex items-center gap-1" style={{ backgroundColor: "#F0FDF4", color: "#166534" }}><Zap className="w-3 h-3" />{product.specs.annualEnergy}</span>}
-            {product.colors.map(c => <span key={c} className="text-xs px-2 py-0.5 rounded-full border font-medium" style={{ borderColor: "#E2E8F0", color: "#64748B" }}>{c}</span>)}
+            {product.specs.netCapacity && <span className="text-xs font-semibold px-2 py-0.5 rounded-full flex items-center gap-1" style={{ backgroundColor: "rgba(0,174,240,0.14)", color: "#00AEF0" }}><Thermometer className="w-3 h-3" />Net: {product.specs.netCapacity}</span>}
+            {product.specs.annualEnergy && <span className="text-xs font-semibold px-2 py-0.5 rounded-full flex items-center gap-1" style={{ backgroundColor: "rgba(16,185,129,0.14)", color: "#10B981" }}><Zap className="w-3 h-3" />{product.specs.annualEnergy}</span>}
+            {product.colors.map(c => <span key={c} className="text-xs px-2 py-0.5 rounded-full border font-medium" style={{ borderColor: "rgba(255,255,255,0.15)", color: "rgba(255,255,255,0.5)" }}>{c}</span>)}
           </div>
         </div>
-        <div className="shrink-0 mt-1">{open ? <ChevronUp className="w-4 h-4" style={{ color: ge }} /> : <ChevronDown className="w-4 h-4" style={{ color: "#94A3B8" }} />}</div>
+        <div className="shrink-0 mt-1">{open ? <ChevronUp className="w-4 h-4" style={{ color: ge }} /> : <ChevronDown className="w-4 h-4" style={{ color: "rgba(255,255,255,0.4)" }} />}</div>
       </button>
       <AnimatePresence>
         {open && (
           <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.2 }} className="overflow-hidden">
             <div className="px-4 pb-5 grid grid-cols-1 sm:grid-cols-2 gap-5">
               <div>
-                <p className="text-xs font-bold uppercase tracking-wider mb-2" style={{ color: "#94A3B8" }}>Specifications</p>
-                <div className="rounded-xl border px-4" style={{ borderColor: "#E2E8F0" }}>
+                <p className="text-xs font-bold uppercase tracking-wider mb-2" style={{ color: "rgba(255,255,255,0.4)" }}>Specifications</p>
+                <div className="rounded-xl border px-4" style={{ borderColor: "rgba(255,255,255,0.08)" }}>
                   <SpecRow label="Customer Model" value={product.model} />
                   <SpecRow label="Factory Model" value={product.factoryModel} />
                   <SpecRow label="Gross Capacity" value={product.specs.grossCapacity} />
@@ -135,7 +135,7 @@ function CoolingCard({ product }: { product: CoolingSpec }) {
                 </div>
               </div>
               <div>
-                <p className="text-xs font-bold uppercase tracking-wider mb-2" style={{ color: "#94A3B8" }}>Features</p>
+                <p className="text-xs font-bold uppercase tracking-wider mb-2" style={{ color: "rgba(255,255,255,0.4)" }}>Features</p>
                 <div className="flex flex-wrap gap-1.5 mb-4">
                   {product.features.inverter !== undefined && <FeatureBadge on={product.features.inverter} label="Inverter" />}
                   {product.features.frostFree !== undefined && <FeatureBadge on={product.features.frostFree} label="Frost Free" />}
@@ -145,9 +145,9 @@ function CoolingCard({ product }: { product: CoolingSpec }) {
                   {product.features.metalCooling !== undefined && <FeatureBadge on={product.features.metalCooling} label="Metal Cooling" />}
                 </div>
                 {product.features.display && <div className="mb-3 text-xs font-semibold px-3 py-2 rounded-xl" style={{ backgroundColor: gs+"18", color: ge }}>📱 {product.features.display}</div>}
-                <p className="text-xs font-bold uppercase tracking-wider mb-2" style={{ color: "#94A3B8" }}>Highlights</p>
+                <p className="text-xs font-bold uppercase tracking-wider mb-2" style={{ color: "rgba(255,255,255,0.4)" }}>Highlights</p>
                 <div className="space-y-1">
-                  {product.highlights.map(h => <div key={h} className="flex gap-2 text-xs" style={{ color: "#374151" }}><span style={{ color: ge }}>✓</span>{h}</div>)}
+                  {product.highlights.map(h => <div key={h} className="flex gap-2 text-xs" style={{ color: "rgba(255,255,255,0.65)" }}><span style={{ color: ge }}>✓</span>{h}</div>)}
                 </div>
               </div>
             </div>
@@ -166,46 +166,46 @@ function WmCard({ product }: { product: WmSpec }) {
   const [gs, ge] = cat.gradient;
   return (
     <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
-      className="rounded-2xl overflow-hidden" style={{ backgroundColor: "#fff", border: "1px solid #E2E8F0", boxShadow: "0 2px 12px rgba(0,0,0,0.05)" }}>
+      className="rounded-2xl overflow-hidden" style={{ backgroundColor: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.09)", boxShadow: "0 2px 16px rgba(0,0,0,0.35)" }}>
       <div className="h-1" style={{ background: `linear-gradient(90deg,${gs},${ge})` }} />
-      <button onClick={() => setOpen(p => !p)} className="w-full text-start p-4 flex items-start gap-3 hover:bg-gray-50/50 transition-colors">
+      <button onClick={() => setOpen(p => !p)} className="w-full text-start p-4 flex items-start gap-3 hover:bg-white/5 transition-colors">
         <div className="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shrink-0" style={{ background: `linear-gradient(135deg,${gs},${ge})` }}>{product.icon}</div>
         <div className="flex-1 min-w-0">
           <div className="flex flex-wrap items-start gap-2 mb-0.5">
-            <span className="font-bold text-sm" style={{ color: "#0F172A" }}>{product.name}</span>
+            <span className="font-bold text-sm" style={{ color: "rgba(255,255,255,0.9)" }}>{product.name}</span>
             <span className="text-xs font-bold px-2 py-0.5 rounded-full shrink-0" style={{ backgroundColor: gs+"22", color: ge }}>{cat.icon} {cat.label}</span>
-            {product.features.wifi && <span className="flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-full" style={{ backgroundColor: "#EFF8FF", color: "#0077B6" }}><Wifi className="w-3 h-3" />WiFi</span>}
-            {product.features.heatPump && <span className="text-xs font-bold px-2 py-0.5 rounded-full" style={{ backgroundColor: "#FFF7ED", color: "#C2410C" }}>Heat Pump</span>}
+            {product.features.wifi && <span className="flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-full" style={{ backgroundColor: "rgba(0,174,240,0.14)", color: "#00AEF0" }}><Wifi className="w-3 h-3" />WiFi</span>}
+            {product.features.heatPump && <span className="text-xs font-bold px-2 py-0.5 rounded-full" style={{ backgroundColor: "rgba(249,115,22,0.14)", color: "#F97316" }}>Heat Pump</span>}
           </div>
           <div className="text-xs font-mono font-bold mb-1.5" style={{ color: ge }}>{product.model}</div>
           <div className="flex flex-wrap gap-1.5">
             {product.specs.washCapacity && (
-              <span className="text-xs font-semibold px-2 py-0.5 rounded-full flex items-center gap-1" style={{ backgroundColor: "#EFF8FF", color: "#0077B6" }}>
+              <span className="text-xs font-semibold px-2 py-0.5 rounded-full flex items-center gap-1" style={{ backgroundColor: "rgba(0,174,240,0.14)", color: "#00AEF0" }}>
                 <Droplets className="w-3 h-3" />Wash: {product.specs.washCapacity}
               </span>
             )}
             {product.specs.dryCapacity && (
-              <span className="text-xs font-semibold px-2 py-0.5 rounded-full flex items-center gap-1" style={{ backgroundColor: "#FFF7ED", color: "#C2410C" }}>
+              <span className="text-xs font-semibold px-2 py-0.5 rounded-full flex items-center gap-1" style={{ backgroundColor: "rgba(249,115,22,0.14)", color: "#F97316" }}>
                 <Wind className="w-3 h-3" />Dry: {product.specs.dryCapacity}
               </span>
             )}
             {product.specs.spinCapacity && (
-              <span className="text-xs font-semibold px-2 py-0.5 rounded-full" style={{ backgroundColor: "#F0FDF4", color: "#166534" }}>
+              <span className="text-xs font-semibold px-2 py-0.5 rounded-full" style={{ backgroundColor: "rgba(16,185,129,0.14)", color: "#10B981" }}>
                 Spin: {product.specs.spinCapacity}
               </span>
             )}
-            {product.colors.map(c => <span key={c} className="text-xs px-2 py-0.5 rounded-full border font-medium" style={{ borderColor: "#E2E8F0", color: "#64748B" }}>{c}</span>)}
+            {product.colors.map(c => <span key={c} className="text-xs px-2 py-0.5 rounded-full border font-medium" style={{ borderColor: "rgba(255,255,255,0.15)", color: "rgba(255,255,255,0.5)" }}>{c}</span>)}
           </div>
         </div>
-        <div className="shrink-0 mt-1">{open ? <ChevronUp className="w-4 h-4" style={{ color: ge }} /> : <ChevronDown className="w-4 h-4" style={{ color: "#94A3B8" }} />}</div>
+        <div className="shrink-0 mt-1">{open ? <ChevronUp className="w-4 h-4" style={{ color: ge }} /> : <ChevronDown className="w-4 h-4" style={{ color: "rgba(255,255,255,0.4)" }} />}</div>
       </button>
       <AnimatePresence>
         {open && (
           <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.2 }} className="overflow-hidden">
             <div className="px-4 pb-5 grid grid-cols-1 sm:grid-cols-2 gap-5">
               <div>
-                <p className="text-xs font-bold uppercase tracking-wider mb-2" style={{ color: "#94A3B8" }}>Specifications</p>
-                <div className="rounded-xl border px-4" style={{ borderColor: "#E2E8F0" }}>
+                <p className="text-xs font-bold uppercase tracking-wider mb-2" style={{ color: "rgba(255,255,255,0.4)" }}>Specifications</p>
+                <div className="rounded-xl border px-4" style={{ borderColor: "rgba(255,255,255,0.08)" }}>
                   <SpecRow label="Model" value={product.model} />
                   <SpecRow label="Wash Capacity" value={product.specs.washCapacity} />
                   <SpecRow label="Dry Capacity" value={product.specs.dryCapacity} />
@@ -219,7 +219,7 @@ function WmCard({ product }: { product: WmSpec }) {
                 </div>
               </div>
               <div>
-                <p className="text-xs font-bold uppercase tracking-wider mb-2" style={{ color: "#94A3B8" }}>Features</p>
+                <p className="text-xs font-bold uppercase tracking-wider mb-2" style={{ color: "rgba(255,255,255,0.4)" }}>Features</p>
                 <div className="flex flex-wrap gap-1.5 mb-4">
                   {product.features.inverterMotor !== undefined && <FeatureBadge on={product.features.inverterMotor} label="Inverter Motor" />}
                   {product.features.wifi !== undefined && <FeatureBadge on={product.features.wifi} label="WiFi (ConnectLife)" />}
@@ -235,9 +235,9 @@ function WmCard({ product }: { product: WmSpec }) {
                   {product.features.drainPump !== undefined && <FeatureBadge on={product.features.drainPump} label="Drain Pump" />}
                   {product.features.airDry !== undefined && <FeatureBadge on={product.features.airDry} label="Air Dry" />}
                 </div>
-                <p className="text-xs font-bold uppercase tracking-wider mb-2" style={{ color: "#94A3B8" }}>Highlights</p>
+                <p className="text-xs font-bold uppercase tracking-wider mb-2" style={{ color: "rgba(255,255,255,0.4)" }}>Highlights</p>
                 <div className="space-y-1">
-                  {product.highlights.map(h => <div key={h} className="flex gap-2 text-xs" style={{ color: "#374151" }}><span style={{ color: ge }}>✓</span>{h}</div>)}
+                  {product.highlights.map(h => <div key={h} className="flex gap-2 text-xs" style={{ color: "rgba(255,255,255,0.65)" }}><span style={{ color: ge }}>✓</span>{h}</div>)}
                 </div>
               </div>
             </div>
@@ -258,14 +258,14 @@ const STATUS_LABEL: Record<string, string> = {
   "phase-out": "Phase Out",
 };
 const STATUS_COLOR: Record<string, string> = {
-  live: "#166534",
-  "phase-in": "#0077B6",
-  "phase-out": "#94A3B8",
+  live: "#10B981",
+  "phase-in": "#00AEF0",
+  "phase-out": "rgba(255,255,255,0.4)",
 };
 const STATUS_BG: Record<string, string> = {
-  live: "#F0FDF4",
-  "phase-in": "#EFF8FF",
-  "phase-out": "#F1F5F9",
+  live: "rgba(16,185,129,0.14)",
+  "phase-in": "rgba(0,174,240,0.14)",
+  "phase-out": "rgba(255,255,255,0.07)",
 };
 
 function GorenjeCard({ product }: { product: GorenjeSpec }) {
@@ -275,47 +275,47 @@ function GorenjeCard({ product }: { product: GorenjeSpec }) {
   const accent = GORENJE_ACCENT;
   return (
     <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
-      className="rounded-2xl overflow-hidden" style={{ backgroundColor: "#fff", border: "1px solid #E2E8F0", boxShadow: "0 2px 12px rgba(0,0,0,0.05)" }}>
+      className="rounded-2xl overflow-hidden" style={{ backgroundColor: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.09)", boxShadow: "0 2px 16px rgba(0,0,0,0.35)" }}>
       <div className="h-1" style={{ background: `linear-gradient(90deg,${gs},${ge})` }} />
-      <button onClick={() => setOpen(p => !p)} className="w-full text-start p-4 flex items-start gap-3 hover:bg-gray-50/50 transition-colors">
+      <button onClick={() => setOpen(p => !p)} className="w-full text-start p-4 flex items-start gap-3 hover:bg-white/5 transition-colors">
         <div className="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shrink-0" style={{ background: `linear-gradient(135deg,${gs},${ge})` }}>{product.icon}</div>
         <div className="flex-1 min-w-0">
           <div className="flex flex-wrap items-center gap-2 mb-0.5">
-            <span className="font-bold text-sm" style={{ color: "#0F172A" }}>{product.model}</span>
+            <span className="font-bold text-sm" style={{ color: "rgba(255,255,255,0.9)" }}>{product.model}</span>
             <span className="text-xs font-bold px-2 py-0.5 rounded-full" style={{ backgroundColor: gs+"22", color: ge }}>{product.line}</span>
             <span className="text-xs font-bold px-2 py-0.5 rounded-full" style={{ backgroundColor: STATUS_BG[product.status], color: STATUS_COLOR[product.status] }}>
               {STATUS_LABEL[product.status]}
             </span>
-            {product.features.wifi && <span className="flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-full" style={{ backgroundColor: "#EFF8FF", color: "#0077B6" }}><Wifi className="w-3 h-3" />WiFi</span>}
-            {product.features.heatPump && <span className="text-xs font-bold px-2 py-0.5 rounded-full" style={{ backgroundColor: "#FFF7ED", color: "#C2410C" }}>Heat Pump</span>}
-            {product.features.tftDisplay && <span className="text-xs font-bold px-2 py-0.5 rounded-full" style={{ backgroundColor: "#F5F3FF", color: "#6D28D9" }}>TFT</span>}
-            {product.features.induction && <span className="text-xs font-bold px-2 py-0.5 rounded-full" style={{ backgroundColor: "#EFF6FF", color: "#1D4ED8" }}>Induction</span>}
-            {product.features.airFry && <span className="text-xs font-bold px-2 py-0.5 rounded-full" style={{ backgroundColor: "#FFF7ED", color: "#EA580C" }}>AirFry</span>}
-            {product.features.pyrolysis && <span className="text-xs font-bold px-2 py-0.5 rounded-full" style={{ backgroundColor: "#FEF2F2", color: "#B91C1C" }}>Pyrolysis</span>}
-            {product.features.fullSteam && <span className="text-xs font-bold px-2 py-0.5 rounded-full" style={{ backgroundColor: "#F0FDF4", color: "#15803D" }}>FullSteam</span>}
-            {product.features.touchControl && <span className="text-xs font-bold px-2 py-0.5 rounded-full" style={{ backgroundColor: "#F8FAFC", color: "#475569" }}>Touch</span>}
+            {product.features.wifi && <span className="flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-full" style={{ backgroundColor: "rgba(0,174,240,0.14)", color: "#00AEF0" }}><Wifi className="w-3 h-3" />WiFi</span>}
+            {product.features.heatPump && <span className="text-xs font-bold px-2 py-0.5 rounded-full" style={{ backgroundColor: "rgba(249,115,22,0.14)", color: "#F97316" }}>Heat Pump</span>}
+            {product.features.tftDisplay && <span className="text-xs font-bold px-2 py-0.5 rounded-full" style={{ backgroundColor: "rgba(139,92,246,0.14)", color: "#A78BFA" }}>TFT</span>}
+            {product.features.induction && <span className="text-xs font-bold px-2 py-0.5 rounded-full" style={{ backgroundColor: "rgba(96,165,250,0.14)", color: "#60A5FA" }}>Induction</span>}
+            {product.features.airFry && <span className="text-xs font-bold px-2 py-0.5 rounded-full" style={{ backgroundColor: "rgba(249,115,22,0.14)", color: "#FB923C" }}>AirFry</span>}
+            {product.features.pyrolysis && <span className="text-xs font-bold px-2 py-0.5 rounded-full" style={{ backgroundColor: "rgba(248,113,113,0.14)", color: "#F87171" }}>Pyrolysis</span>}
+            {product.features.fullSteam && <span className="text-xs font-bold px-2 py-0.5 rounded-full" style={{ backgroundColor: "rgba(16,185,129,0.14)", color: "#34D399" }}>FullSteam</span>}
+            {product.features.touchControl && <span className="text-xs font-bold px-2 py-0.5 rounded-full" style={{ backgroundColor: "rgba(255,255,255,0.07)", color: "rgba(255,255,255,0.5)" }}>Touch</span>}
           </div>
-          <p className="text-xs mb-1.5 leading-relaxed" style={{ color: "#64748B" }}>{product.description}</p>
+          <p className="text-xs mb-1.5 leading-relaxed" style={{ color: "rgba(255,255,255,0.5)" }}>{product.description}</p>
           <div className="flex flex-wrap gap-1.5">
-            {product.colors.map(c => <span key={c} className="text-xs px-2 py-0.5 rounded-full border font-medium" style={{ borderColor: "#E2E8F0", color: "#64748B" }}>{c}</span>)}
+            {product.colors.map(c => <span key={c} className="text-xs px-2 py-0.5 rounded-full border font-medium" style={{ borderColor: "rgba(255,255,255,0.15)", color: "rgba(255,255,255,0.5)" }}>{c}</span>)}
           </div>
         </div>
-        <div className="shrink-0 mt-1">{open ? <ChevronUp className="w-4 h-4" style={{ color: ge }} /> : <ChevronDown className="w-4 h-4" style={{ color: "#94A3B8" }} />}</div>
+        <div className="shrink-0 mt-1">{open ? <ChevronUp className="w-4 h-4" style={{ color: ge }} /> : <ChevronDown className="w-4 h-4" style={{ color: "rgba(255,255,255,0.4)" }} />}</div>
       </button>
       <AnimatePresence>
         {open && (
           <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.2 }} className="overflow-hidden">
             <div className="px-4 pb-5 grid grid-cols-1 sm:grid-cols-2 gap-5">
               <div>
-                <p className="text-xs font-bold uppercase tracking-wider mb-2" style={{ color: "#94A3B8" }}>Specifications</p>
-                <div className="rounded-xl border px-4" style={{ borderColor: "#E2E8F0" }}>
+                <p className="text-xs font-bold uppercase tracking-wider mb-2" style={{ color: "rgba(255,255,255,0.4)" }}>Specifications</p>
+                <div className="rounded-xl border px-4" style={{ borderColor: "rgba(255,255,255,0.08)" }}>
                   {Object.entries(product.specs).map(([k, v]) =>
                     v !== undefined ? <SpecRow key={k} label={k} value={String(v)} /> : null
                   )}
                 </div>
               </div>
               <div>
-                <p className="text-xs font-bold uppercase tracking-wider mb-2" style={{ color: "#94A3B8" }}>Features</p>
+                <p className="text-xs font-bold uppercase tracking-wider mb-2" style={{ color: "rgba(255,255,255,0.4)" }}>Features</p>
                 <div className="flex flex-wrap gap-1.5 mb-4">
                   {product.features.inverter !== undefined && <FeatureBadge on={product.features.inverter} label="Inverter" />}
                   {product.features.wifi !== undefined && <FeatureBadge on={product.features.wifi} label="WiFi" />}
@@ -336,9 +336,9 @@ function GorenjeCard({ product }: { product: GorenjeSpec }) {
                   {product.features.fullSteam !== undefined && <FeatureBadge on={product.features.fullSteam} label="FullSteam" />}
                   {product.features.softClose !== undefined && <FeatureBadge on={product.features.softClose} label="SoftClose Door" />}
                 </div>
-                <p className="text-xs font-bold uppercase tracking-wider mb-2" style={{ color: "#94A3B8" }}>Highlights</p>
+                <p className="text-xs font-bold uppercase tracking-wider mb-2" style={{ color: "rgba(255,255,255,0.4)" }}>Highlights</p>
                 <div className="space-y-1">
-                  {product.highlights.map(h => <div key={h} className="flex gap-2 text-xs" style={{ color: "#374151" }}><span style={{ color: accent }}>✓</span>{h}</div>)}
+                  {product.highlights.map(h => <div key={h} className="flex gap-2 text-xs" style={{ color: "rgba(255,255,255,0.65)" }}><span style={{ color: accent }}>✓</span>{h}</div>)}
                 </div>
               </div>
             </div>
@@ -357,35 +357,35 @@ function TvCard({ product }: { product: TvSpec }) {
   const [gs, ge] = cat.gradient;
   return (
     <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
-      className="rounded-2xl overflow-hidden" style={{ backgroundColor: "#fff", border: "1px solid #E2E8F0", boxShadow: "0 2px 12px rgba(0,0,0,0.05)" }}>
+      className="rounded-2xl overflow-hidden" style={{ backgroundColor: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.09)", boxShadow: "0 2px 16px rgba(0,0,0,0.35)" }}>
       <div className="h-1" style={{ background: `linear-gradient(90deg,${gs},${ge})` }} />
-      <button onClick={() => setOpen(p => !p)} className="w-full text-start p-4 flex items-start gap-3 hover:bg-gray-50/50 transition-colors">
+      <button onClick={() => setOpen(p => !p)} className="w-full text-start p-4 flex items-start gap-3 hover:bg-white/5 transition-colors">
         <div className="w-12 h-12 rounded-2xl flex items-center justify-center text-xl shrink-0" style={{ background: `linear-gradient(135deg,${gs},${ge})` }}>
           <Tv className="w-5 h-5 text-white" />
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex flex-wrap items-start gap-2 mb-0.5">
-            <span className="font-bold text-sm" style={{ color: "#0F172A" }}>{product.name}</span>
+            <span className="font-bold text-sm" style={{ color: "rgba(255,255,255,0.9)" }}>{product.name}</span>
             <span className="text-xs font-bold px-2 py-0.5 rounded-full shrink-0" style={{ backgroundColor: gs+"22", color: ge }}>{cat.icon} {cat.label}</span>
-            {product.audio.devialet && <span className="text-xs font-bold px-2 py-0.5 rounded-full" style={{ backgroundColor: "#FFF7ED", color: "#92400E" }}>Devialet</span>}
-            {product.picture.pantoneValidated && <span className="text-xs font-bold px-2 py-0.5 rounded-full" style={{ backgroundColor: "#F0FDF4", color: "#166534" }}>Pantone ✓</span>}
+            {product.audio.devialet && <span className="text-xs font-bold px-2 py-0.5 rounded-full" style={{ backgroundColor: "rgba(245,158,11,0.14)", color: "#F59E0B" }}>Devialet</span>}
+            {product.picture.pantoneValidated && <span className="text-xs font-bold px-2 py-0.5 rounded-full" style={{ backgroundColor: "rgba(16,185,129,0.14)", color: "#10B981" }}>Pantone ✓</span>}
           </div>
           <div className="text-xs font-semibold mb-1.5" style={{ color: ge }}>{product.sizes}</div>
           <div className="flex flex-wrap gap-1.5">
-            <span className="text-xs font-semibold px-2 py-0.5 rounded-full" style={{ backgroundColor: "#EFF8FF", color: "#0077B6" }}>{product.display.panel}</span>
-            <span className="text-xs font-semibold px-2 py-0.5 rounded-full" style={{ backgroundColor: "#FFF7ED", color: "#C2410C" }}>{product.display.refreshRate}</span>
-            {product.display.brightness !== "N/A" && <span className="text-xs font-semibold px-2 py-0.5 rounded-full flex items-center gap-1" style={{ backgroundColor: "#FEFCE8", color: "#92400E" }}><Zap className="w-3 h-3" />{product.display.brightness}</span>}
+            <span className="text-xs font-semibold px-2 py-0.5 rounded-full" style={{ backgroundColor: "rgba(0,174,240,0.14)", color: "#00AEF0" }}>{product.display.panel}</span>
+            <span className="text-xs font-semibold px-2 py-0.5 rounded-full" style={{ backgroundColor: "rgba(249,115,22,0.14)", color: "#F97316" }}>{product.display.refreshRate}</span>
+            {product.display.brightness !== "N/A" && <span className="text-xs font-semibold px-2 py-0.5 rounded-full flex items-center gap-1" style={{ backgroundColor: "rgba(245,158,11,0.14)", color: "#F59E0B" }}><Zap className="w-3 h-3" />{product.display.brightness}</span>}
           </div>
         </div>
-        <div className="shrink-0 mt-1">{open ? <ChevronUp className="w-4 h-4" style={{ color: ge }} /> : <ChevronDown className="w-4 h-4" style={{ color: "#94A3B8" }} />}</div>
+        <div className="shrink-0 mt-1">{open ? <ChevronUp className="w-4 h-4" style={{ color: ge }} /> : <ChevronDown className="w-4 h-4" style={{ color: "rgba(255,255,255,0.4)" }} />}</div>
       </button>
       <AnimatePresence>
         {open && (
           <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.2 }} className="overflow-hidden">
             <div className="px-4 pb-5 grid grid-cols-1 sm:grid-cols-2 gap-5">
               <div>
-                <p className="text-xs font-bold uppercase tracking-wider mb-2" style={{ color: "#94A3B8" }}>Display & Picture</p>
-                <div className="rounded-xl border px-4" style={{ borderColor: "#E2E8F0" }}>
+                <p className="text-xs font-bold uppercase tracking-wider mb-2" style={{ color: "rgba(255,255,255,0.4)" }}>Display & Picture</p>
+                <div className="rounded-xl border px-4" style={{ borderColor: "rgba(255,255,255,0.08)" }}>
                   <SpecRow label="Panel" value={product.display.panel} />
                   <SpecRow label="Peak Brightness" value={product.display.brightness !== "N/A" ? product.display.brightness : undefined} />
                   <SpecRow label="Refresh Rate" value={product.display.refreshRate} />
@@ -394,8 +394,8 @@ function TvCard({ product }: { product: TvSpec }) {
                   <SpecRow label="AI Engine" value={product.picture.engine !== "N/A" ? product.picture.engine : undefined} />
                   <SpecRow label="HDR Formats" value={product.picture.hdr.join(" · ")} />
                 </div>
-                <p className="text-xs font-bold uppercase tracking-wider mt-4 mb-2" style={{ color: "#94A3B8" }}>Connectivity</p>
-                <div className="rounded-xl border px-4" style={{ borderColor: "#E2E8F0" }}>
+                <p className="text-xs font-bold uppercase tracking-wider mt-4 mb-2" style={{ color: "rgba(255,255,255,0.4)" }}>Connectivity</p>
+                <div className="rounded-xl border px-4" style={{ borderColor: "rgba(255,255,255,0.08)" }}>
                   <SpecRow label="HDMI" value={product.connectivity.hdmi} />
                   <SpecRow label="USB" value={product.connectivity.usb} />
                   <SpecRow label="Wi-Fi" value={product.connectivity.wifi} />
@@ -404,14 +404,14 @@ function TvCard({ product }: { product: TvSpec }) {
                 </div>
               </div>
               <div>
-                <p className="text-xs font-bold uppercase tracking-wider mb-2" style={{ color: "#94A3B8" }}>Audio & Gaming</p>
-                <div className="rounded-xl border px-4 mb-4" style={{ borderColor: "#E2E8F0" }}>
+                <p className="text-xs font-bold uppercase tracking-wider mb-2" style={{ color: "rgba(255,255,255,0.4)" }}>Audio & Gaming</p>
+                <div className="rounded-xl border px-4 mb-4" style={{ borderColor: "rgba(255,255,255,0.08)" }}>
                   <SpecRow label="Audio System" value={product.audio.system} />
                   {product.audio.watts !== "N/A" && <SpecRow label="Total Output" value={product.audio.watts} />}
                   <SpecRow label="Game Mode" value={product.gaming.gameMode} />
                   {product.gaming.amdFreesync && <SpecRow label="AMD FreeSync" value={product.gaming.amdFreesync} />}
                 </div>
-                <p className="text-xs font-bold uppercase tracking-wider mb-2" style={{ color: "#94A3B8" }}>Features</p>
+                <p className="text-xs font-bold uppercase tracking-wider mb-2" style={{ color: "rgba(255,255,255,0.4)" }}>Features</p>
                 <div className="flex flex-wrap gap-1.5 mb-4">
                   <FeatureBadge on={product.audio.dolbyAtmos} label="Dolby Atmos" />
                   <FeatureBadge on={product.audio.dtsVirtualX} label="DTS Virtual:X" />
@@ -424,9 +424,9 @@ function TvCard({ product }: { product: TvSpec }) {
                   <FeatureBadge on={product.picture.antiReflection} label="Anti-Reflection PRO" />
                   <FeatureBadge on={product.connectivity.usbC} label="USB-C" />
                 </div>
-                <p className="text-xs font-bold uppercase tracking-wider mb-2" style={{ color: "#94A3B8" }}>Highlights</p>
+                <p className="text-xs font-bold uppercase tracking-wider mb-2" style={{ color: "rgba(255,255,255,0.4)" }}>Highlights</p>
                 <div className="space-y-1">
-                  {product.highlights.map(h => <div key={h} className="flex gap-2 text-xs" style={{ color: "#374151" }}><span style={{ color: ge }}>✓</span>{h}</div>)}
+                  {product.highlights.map(h => <div key={h} className="flex gap-2 text-xs" style={{ color: "rgba(255,255,255,0.65)" }}><span style={{ color: ge }}>✓</span>{h}</div>)}
                 </div>
               </div>
             </div>
@@ -463,7 +463,7 @@ function ProductListView<T extends { type: string }>({
       {/* Sub-category pills */}
       <div className="flex gap-2 flex-wrap mb-5">
         <button onClick={() => setSubCat("all")} className="px-3 py-1.5 rounded-xl text-xs font-bold transition-all"
-          style={{ backgroundColor: subCat === "all" ? accent : "#F1F5F9", color: subCat === "all" ? "#fff" : "#64748B" }}>
+          style={{ backgroundColor: subCat === "all" ? accent : "rgba(255,255,255,0.07)", color: subCat === "all" ? "#fff" : "rgba(255,255,255,0.5)" }}>
           All ({allProducts.length})
         </button>
         {categories.map(cat => {
@@ -472,9 +472,9 @@ function ProductListView<T extends { type: string }>({
           return (
             <button key={cat.type} onClick={() => setSubCat(active ? "all" : cat.type)}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all"
-              style={{ background: active ? `linear-gradient(135deg,${gs},${ge})` : "#F1F5F9", color: active ? "#fff" : "#64748B" }}>
+              style={{ background: active ? `linear-gradient(135deg,${gs},${ge})` : "rgba(255,255,255,0.07)", color: active ? "#fff" : "rgba(255,255,255,0.5)" }}>
               {cat.icon} {cat.label}
-              <span className="rounded-full px-1.5 py-0.5" style={{ backgroundColor: "rgba(0,0,0,0.15)" }}>{cat.count}</span>
+              <span className="rounded-full px-1.5 py-0.5" style={{ backgroundColor: "rgba(0,0,0,0.2)" }}>{cat.count}</span>
             </button>
           );
         })}
@@ -482,13 +482,13 @@ function ProductListView<T extends { type: string }>({
 
       {/* Search */}
       <div className="relative max-w-sm mb-6">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: "#94A3B8" }} />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: "rgba(255,255,255,0.4)" }} />
         <input type="text" value={search} onChange={e => setSearch(e.target.value)}
           placeholder="Search model, capacity, feature…"
           className="w-full pl-9 pr-4 py-2.5 rounded-xl border text-sm focus:outline-none"
-          style={{ borderColor: "#E2E8F0", backgroundColor: "#F8FAFC", color: "#0F172A" }}
+          style={{ borderColor: "rgba(255,255,255,0.09)", backgroundColor: "rgba(255,255,255,0.05)", color: "rgba(255,255,255,0.82)" }}
           onFocus={e => { e.currentTarget.style.borderColor = accent; e.currentTarget.style.boxShadow = `0 0 0 3px ${accent}22`; }}
-          onBlur={e => { e.currentTarget.style.borderColor = "#E2E8F0"; e.currentTarget.style.boxShadow = "none"; }} />
+          onBlur={e => { e.currentTarget.style.borderColor = "rgba(255,255,255,0.09)"; e.currentTarget.style.boxShadow = "none"; }} />
       </div>
 
       {/* Groups */}
@@ -500,7 +500,7 @@ function ProductListView<T extends { type: string }>({
           <div key={cat.type} className="mb-8">
             <div className="flex items-center gap-2 mb-3">
               <div className="w-8 h-8 rounded-xl flex items-center justify-center text-base" style={{ background: `linear-gradient(135deg,${gs},${ge})` }}>{cat.icon}</div>
-              <h3 className="font-black text-base" style={{ color: "#0F172A" }}>{cat.label}</h3>
+              <h3 className="font-black text-base" style={{ color: "rgba(255,255,255,0.9)" }}>{cat.label}</h3>
               <span className="text-xs font-bold px-2 py-0.5 rounded-full" style={{ backgroundColor: gs+"22", color: ge }}>{items.length}</span>
             </div>
             <div className="space-y-2">{items.map(p => renderCard(p))}</div>
@@ -511,11 +511,11 @@ function ProductListView<T extends { type: string }>({
       {!filtered.length && (
         <div className="text-center py-16">
           <div className="text-4xl mb-3">🔍</div>
-          <p className="font-bold" style={{ color: "#0F172A" }}>No products match</p>
-          <p className="text-sm mt-1" style={{ color: "#64748B" }}>Try a different search term</p>
+          <p className="font-bold" style={{ color: "rgba(255,255,255,0.9)" }}>No products match</p>
+          <p className="text-sm mt-1" style={{ color: "rgba(255,255,255,0.45)" }}>Try a different search term</p>
         </div>
       )}
-      {source && <p className="text-center text-xs mt-8" style={{ color: "#CBD5E1" }}>Source: {source}</p>}
+      {source && <p className="text-center text-xs mt-8" style={{ color: "rgba(255,255,255,0.28)" }}>Source: {source}</p>}
     </div>
   );
 }
@@ -590,18 +590,18 @@ export default function ProductLibraryPage({ onBack, onAdmin, onCompare }: Produ
       </div>
 
       {/* ── Category tab bar ────────────────────────────────────────────── */}
-      <div className="sticky top-16 z-30 border-b overflow-x-auto" style={{ backgroundColor: "#ffffff", borderColor: "#E2E8F0" }}>
+      <div className="sticky top-16 z-30 border-b overflow-x-auto" style={{ backgroundColor: "#0C1015", borderColor: "rgba(255,255,255,0.07)" }}>
         <div className="max-w-5xl mx-auto px-4 sm:px-6 flex gap-1 py-2 min-w-max">
           {categories.map(cat => {
             const active = cat.id === catId;
             return (
               <button key={cat.id} onClick={() => setCatId(cat.id)}
                 className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-bold transition-all whitespace-nowrap relative"
-                style={{ backgroundColor: active ? brand.accent+"15" : "transparent", color: active ? brand.accent : cat.available ? "#374151" : "#CBD5E1" }}>
+                style={{ backgroundColor: active ? brand.accent+"22" : "transparent", color: active ? brand.accent : cat.available ? "rgba(255,255,255,0.6)" : "rgba(255,255,255,0.25)" }}>
                 <span>{cat.icon}</span>
                 <span>{cat.label}</span>
                 {!cat.available && (
-                  <span className="text-xs font-bold px-1.5 py-0.5 rounded-full" style={{ backgroundColor: "#F1F5F9", color: "#94A3B8" }}>Soon</span>
+                  <span className="text-xs font-bold px-1.5 py-0.5 rounded-full" style={{ backgroundColor: "rgba(255,255,255,0.07)", color: "rgba(255,255,255,0.38)" }}>Soon</span>
                 )}
                 {active && (
                   <motion.div layoutId="cat-indicator" className="absolute bottom-0 left-0 right-0 h-0.5 rounded-full" style={{ backgroundColor: brand.accent }} />
@@ -613,7 +613,7 @@ export default function ProductLibraryPage({ onBack, onAdmin, onCompare }: Produ
       </div>
 
       {/* ── Content ───────────────────────────────────────────────────── */}
-      <div className="px-4 sm:px-6 py-8">
+      <div className="px-4 sm:px-6 py-8" style={{ backgroundColor: "#111720" }}>
         <div className="max-w-5xl mx-auto">
           <AnimatePresence mode="wait">
             <motion.div key={`${brandId}-${catId}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.18 }}>
@@ -703,13 +703,13 @@ export default function ProductLibraryPage({ onBack, onAdmin, onCompare }: Produ
         </div>
       </div>
 
-      <div className="text-center py-6 border-t" style={{ borderColor: "#E2E8F0" }}>
+      <div className="text-center py-6 border-t" style={{ borderColor: "rgba(255,255,255,0.08)" }}>
         <div className="flex items-center justify-center gap-4">
           <div className="font-display text-sm font-black tracking-widest" style={{ color: "#00AEF0" }}>HISENSE</div>
-          <div className="w-px h-4" style={{ backgroundColor: "#E2E8F0" }} />
+          <div className="w-px h-4" style={{ backgroundColor: "rgba(255,255,255,0.15)" }} />
           <div className="font-display text-sm font-black tracking-widest" style={{ color: "#E63329" }}>GORENJE</div>
         </div>
-        <div className="text-xs mt-1" style={{ color: "#94A3B8" }}>
+        <div className="text-xs mt-1" style={{ color: "rgba(255,255,255,0.4)" }}>
           {totalAvailable} of {categories.length} {brandId} categories loaded
         </div>
       </div>
