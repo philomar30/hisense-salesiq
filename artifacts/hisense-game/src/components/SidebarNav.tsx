@@ -14,6 +14,7 @@ interface SidebarNavProps {
   onPitchIQ: () => void;
   onAdmin: () => void;
   onLogout?: () => void;
+  compact?: boolean;
 }
 
 const TIPS = [
@@ -33,9 +34,9 @@ const ACTIVE_CLR   = "#00D4B8";
 const INACTIVE_CLR = "rgba(255,255,255,0.52)";
 const DIVIDER      = "rgba(255,255,255,0.07)";
 
-function NavBtn({ id, active, label, icon: Icon, action, soon }: {
+function NavBtn({ id, active, label, icon: Icon, action, soon, compact }: {
   id: NavItem; active: NavItem; label: string; icon: React.ElementType;
-  action: () => void; soon?: boolean;
+  action: () => void; soon?: boolean; compact?: boolean;
 }) {
   const [hov, setHov] = useState(false);
   const isActive = active === id;
@@ -43,39 +44,48 @@ function NavBtn({ id, active, label, icon: Icon, action, soon }: {
     <button
       onClick={action}
       disabled={soon}
+      title={compact ? label : undefined}
       onMouseEnter={() => setHov(true)}
       onMouseLeave={() => setHov(false)}
-      className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all text-left"
+      className={`w-full flex items-center rounded-xl text-sm font-semibold transition-all ${compact ? "justify-center py-2.5 px-0" : "gap-3 px-4 py-2.5 text-left"}`}
       style={{
         color: isActive ? ACTIVE_CLR : hov && !soon ? "rgba(255,255,255,0.85)" : INACTIVE_CLR,
         backgroundColor: isActive ? ACTIVE_BG : hov && !soon ? HOVER_BG : "transparent",
-        borderLeft: `2px solid ${isActive ? ACTIVE_CLR : "transparent"}`,
+        borderLeft: compact ? "none" : `2px solid ${isActive ? ACTIVE_CLR : "transparent"}`,
         cursor: soon ? "default" : "pointer",
+        opacity: soon ? 0.45 : 1,
       }}
     >
-      <Icon className="w-4 h-4 shrink-0" />
-      <span className="flex-1 truncate">{label}</span>
-      {soon && (
-        <span className="text-xs font-bold px-1.5 py-0.5 rounded"
-          style={{ backgroundColor: "rgba(255,255,255,0.06)", color: "rgba(255,255,255,0.28)", fontSize: "9px", letterSpacing: "0.05em" }}>
-          SOON
-        </span>
+      <Icon className="w-4.5 h-4.5 shrink-0" style={{ width: 18, height: 18 }} />
+      {!compact && (
+        <>
+          <span className="flex-1 truncate">{label}</span>
+          {soon && (
+            <span className="text-xs font-bold px-1.5 py-0.5 rounded"
+              style={{ backgroundColor: "rgba(255,255,255,0.06)", color: "rgba(255,255,255,0.28)", fontSize: "9px", letterSpacing: "0.05em" }}>
+              SOON
+            </span>
+          )}
+        </>
       )}
     </button>
   );
 }
 
-export default function SidebarNav({ active, onHome, onProductIQ, onCompareIQ, onPitchIQ, onAdmin, onLogout }: SidebarNavProps) {
+export default function SidebarNav({
+  active, onHome, onProductIQ, onCompareIQ, onPitchIQ, onAdmin, onLogout,
+  compact = false,
+}: SidebarNavProps) {
   const { user } = useAuth();
   const tip = TIPS[new Date().getDay() % TIPS.length];
 
   const primary = [
-    { id: "home"       as NavItem, label: "Home",          icon: Home,     action: onHome },
-    { id: "productIQ"  as NavItem, label: "Product IQ",    icon: Package,  action: onProductIQ },
-    { id: "compareIQ"  as NavItem, label: "Compare IQ",    icon: BarChart2, action: onCompareIQ },
-    { id: "pitchIQ"    as NavItem, label: "Quiz IQ",       icon: Megaphone, action: onPitchIQ },
-    { id: "objectionIQ" as NavItem, label: "Objection IQ", icon: Shield,   action: () => {}, soon: true },
-    { id: "quickIQ"    as NavItem, label: "Quick IQ",      icon: Zap,      action: () => {}, soon: true },
+    { id: "home"        as NavItem, label: "Home",          icon: Home,      action: onHome },
+    { id: "productIQ"   as NavItem, label: "Product IQ",    icon: Package,   action: onProductIQ },
+    { id: "compareIQ"   as NavItem, label: "Compare IQ",    icon: BarChart2, action: onCompareIQ },
+    { id: "pitchIQ"     as NavItem, label: "Quiz IQ",       icon: Megaphone, action: onPitchIQ },
+    { id: "objectionIQ" as NavItem, label: "Objection IQ",  icon: Shield,    action: () => {}, soon: true },
+    { id: "quickIQ"     as NavItem, label: "Quick IQ",      icon: Zap,       action: () => {}, soon: true },
   ];
 
   const secondary = [
@@ -86,66 +96,96 @@ export default function SidebarNav({ active, onHome, onProductIQ, onCompareIQ, o
 
   return (
     <div className="flex flex-col h-screen sticky top-0 shrink-0 overflow-hidden"
-      style={{ width: 252, backgroundColor: SIDEBAR_BG, borderRight: `1px solid ${DIVIDER}` }}>
+      style={{ width: compact ? 60 : 252, backgroundColor: SIDEBAR_BG, borderRight: `1px solid ${DIVIDER}`, transition: "width 0.2s ease" }}>
 
       {/* Logo */}
-      <div className="px-5 pt-6 pb-5">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl flex items-center justify-center shadow-lg shrink-0"
+      <div className={`${compact ? "px-0 pt-5 pb-4 flex justify-center" : "px-5 pt-6 pb-5"}`}>
+        {compact ? (
+          <div className="w-9 h-9 rounded-xl flex items-center justify-center shadow-lg"
             style={{ background: "linear-gradient(135deg, #00D4B8 0%, #009E8A 100%)" }}>
-            <BarChart2 className="w-5 h-5 text-white" />
+            <BarChart2 className="w-4.5 h-4.5 text-white" style={{ width: 18, height: 18 }} />
           </div>
-          <div className="leading-none">
-            <div className="font-black text-sm tracking-tight" style={{ color: "#ffffff" }}>Hisense</div>
-            <div className="font-black text-xl tracking-tight" style={{ color: "#00D4B8" }}>SalesIQ</div>
-          </div>
-        </div>
-        <p className="text-xs mt-2.5 pl-0.5" style={{ color: "rgba(255,255,255,0.28)", letterSpacing: "0.03em" }}>
-          Know More. Sell Better.
-        </p>
+        ) : (
+          <>
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl flex items-center justify-center shadow-lg shrink-0"
+                style={{ background: "linear-gradient(135deg, #00D4B8 0%, #009E8A 100%)" }}>
+                <BarChart2 className="w-5 h-5 text-white" />
+              </div>
+              <div className="leading-none">
+                <div className="font-black text-sm tracking-tight" style={{ color: "#ffffff" }}>Hisense</div>
+                <div className="font-black text-xl tracking-tight" style={{ color: "#00D4B8" }}>SalesIQ</div>
+              </div>
+            </div>
+            <p className="text-xs mt-2.5 pl-0.5" style={{ color: "rgba(255,255,255,0.28)", letterSpacing: "0.03em" }}>
+              Know More. Sell Better.
+            </p>
+          </>
+        )}
       </div>
 
-      <div className="mx-4 h-px" style={{ backgroundColor: DIVIDER }} />
+      <div className={`${compact ? "mx-2" : "mx-4"} h-px`} style={{ backgroundColor: DIVIDER }} />
 
       {/* Nav items */}
-      <nav className="flex-1 overflow-y-auto px-2 py-3 space-y-0.5">
-        {primary.map(item => <NavBtn key={item.id} active={active} {...item} />)}
+      <nav className={`flex-1 overflow-y-auto py-3 space-y-0.5 ${compact ? "px-1" : "px-2"}`}>
+        {primary.map(item => <NavBtn key={item.id} active={active} {...item} compact={compact} />)}
 
-        <div className="mx-2 my-3 h-px" style={{ backgroundColor: DIVIDER }} />
+        <div className={`${compact ? "mx-1" : "mx-2"} my-3 h-px`} style={{ backgroundColor: DIVIDER }} />
 
-        {secondary.map(item => <NavBtn key={item.id} active={active} {...item} />)}
+        {secondary.map(item => <NavBtn key={item.id} active={active} {...item} compact={compact} />)}
       </nav>
 
-      {/* Sales tip */}
-      <div className="mx-3 mb-3 p-3 rounded-xl"
-        style={{ backgroundColor: "rgba(0,212,184,0.07)", border: "1px solid rgba(0,212,184,0.14)" }}>
-        <div className="flex items-center gap-1.5 mb-1.5">
-          <span className="text-sm">💡</span>
-          <span className="text-xs font-bold" style={{ color: "#00D4B8" }}>Sales Tip of the Day</span>
+      {/* Sales tip — only in full mode */}
+      {!compact && (
+        <div className="mx-3 mb-3 p-3 rounded-xl"
+          style={{ backgroundColor: "rgba(0,212,184,0.07)", border: "1px solid rgba(0,212,184,0.14)" }}>
+          <div className="flex items-center gap-1.5 mb-1.5">
+            <span className="text-sm">💡</span>
+            <span className="text-xs font-bold" style={{ color: "#00D4B8" }}>Sales Tip of the Day</span>
+          </div>
+          <p className="text-xs leading-relaxed" style={{ color: "rgba(255,255,255,0.48)" }}>{tip}</p>
         </div>
-        <p className="text-xs leading-relaxed" style={{ color: "rgba(255,255,255,0.48)" }}>{tip}</p>
-      </div>
+      )}
 
       {/* Logged-in user strip */}
       {user && (
-        <div className="mx-3 mb-4 p-2.5 rounded-xl flex items-center gap-2"
-          style={{ backgroundColor: "rgba(255,255,255,0.04)", border: `1px solid ${DIVIDER}` }}>
-          <div className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-black text-white shrink-0"
-            style={{ backgroundColor: "#00D4B8" }}>
-            {user.name[0]?.toUpperCase()}
-          </div>
-          <div className="flex-1 min-w-0">
-            <p className="text-xs font-bold truncate" style={{ color: "#ffffff" }}>{user.name}</p>
-            <p className="text-xs truncate capitalize" style={{ color: "#00D4B8" }}>
-              {user.role === "developer_admin" ? "Dev Admin" : user.role}
-            </p>
-          </div>
-          {onLogout && (
-            <button onClick={onLogout} title="Sign out"
-              className="p-1.5 rounded-lg hover:bg-white/10 transition-colors shrink-0">
-              <LogOut className="w-3.5 h-3.5" style={{ color: "rgba(255,255,255,0.35)" }} />
-            </button>
+        <div className={`mb-4 ${compact ? "mx-1 flex justify-center" : "mx-3"}`}>
+          {compact ? (
+            <div className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-black text-white"
+              style={{ backgroundColor: "#00D4B8" }} title={user.name}>
+              {user.name[0]?.toUpperCase()}
+            </div>
+          ) : (
+            <div className="p-2.5 rounded-xl flex items-center gap-2"
+              style={{ backgroundColor: "rgba(255,255,255,0.04)", border: `1px solid ${DIVIDER}` }}>
+              <div className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-black text-white shrink-0"
+                style={{ backgroundColor: "#00D4B8" }}>
+                {user.name[0]?.toUpperCase()}
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-xs font-bold truncate" style={{ color: "#ffffff" }}>{user.name}</p>
+                <p className="text-xs truncate capitalize" style={{ color: "#00D4B8" }}>
+                  {user.role === "developer_admin" ? "Dev Admin" : user.role}
+                </p>
+              </div>
+              {onLogout && (
+                <button onClick={onLogout} title="Sign out"
+                  className="p-1.5 rounded-lg hover:bg-white/10 transition-colors shrink-0">
+                  <LogOut className="w-3.5 h-3.5" style={{ color: "rgba(255,255,255,0.35)" }} />
+                </button>
+              )}
+            </div>
           )}
+        </div>
+      )}
+
+      {/* Logout icon in compact mode */}
+      {compact && onLogout && (
+        <div className="mb-4 flex justify-center">
+          <button onClick={onLogout} title="Sign out"
+            className="p-2 rounded-lg hover:bg-white/10 transition-colors">
+            <LogOut className="w-4 h-4" style={{ color: "rgba(255,255,255,0.35)" }} />
+          </button>
         </div>
       )}
     </div>

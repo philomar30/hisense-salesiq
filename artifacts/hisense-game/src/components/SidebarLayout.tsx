@@ -13,12 +13,14 @@ interface SidebarLayoutProps {
   onAdmin: () => void;
   onLogout?: () => void;
   hideTopBar?: boolean;
+  compactSidebar?: boolean;
 }
 
 export default function SidebarLayout({
   active, children,
   onHome, onProductIQ, onCompareIQ, onPitchIQ, onAdmin, onLogout,
   hideTopBar = false,
+  compactSidebar = false,
 }: SidebarLayoutProps) {
   const { user } = useAuth();
 
@@ -34,6 +36,7 @@ export default function SidebarLayout({
           onPitchIQ={onPitchIQ}
           onAdmin={onAdmin}
           onLogout={onLogout}
+          compact={compactSidebar}
         />
       </div>
 

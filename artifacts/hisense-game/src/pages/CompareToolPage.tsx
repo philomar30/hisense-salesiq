@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ExternalLink, BarChart2 } from "lucide-react";
+import { BarChart2 } from "lucide-react";
 import SidebarLayout from "@/components/SidebarLayout";
 import { useAuth } from "@/context/AuthContext";
 
@@ -25,6 +25,7 @@ export default function CompareToolPage({ onBack, onAdmin }: CompareToolPageProp
       onAdmin={onAdmin}
       onLogout={() => { logout(); onBack(); }}
       hideTopBar={false}
+      compactSidebar={true}
     >
       <div style={{ display: "flex", flexDirection: "column", minHeight: "calc(100vh - 56px)" }}>
 
@@ -45,12 +46,6 @@ export default function CompareToolPage({ onBack, onAdmin }: CompareToolPageProp
                 </p>
               </div>
             </div>
-            <a href={COMPARE_URL} target="_blank" rel="noopener noreferrer"
-              className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-bold transition-all hover:opacity-80"
-              style={{ backgroundColor: "rgba(255,255,255,0.07)", color: "rgba(255,255,255,0.65)", border: "1px solid rgba(255,255,255,0.1)" }}>
-              <ExternalLink className="w-3.5 h-3.5" />
-              Open full screen
-            </a>
           </div>
         </div>
 

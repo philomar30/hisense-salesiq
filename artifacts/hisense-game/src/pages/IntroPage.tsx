@@ -1,9 +1,11 @@
 import { useState } from "react";
-import { motion } from "framer-motion";
-import { ChevronRight, Package, BarChart2, Megaphone, Shield, Zap, ArrowRight, Heart } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { ChevronRight, Package, BarChart2, Megaphone, Shield, Zap, ArrowRight, Heart, MessageCircle, X } from "lucide-react";
 import type { ProductConfig } from "@/data/types";
 import SidebarLayout from "@/components/SidebarLayout";
 import { useAuth } from "@/context/AuthContext";
+
+const CHAT_URL = "https://fve-chatbot.replit.app/";
 
 interface IntroPageProps {
   onStart: (name: string, country: string, storeLocation: string, initialCategory?: ProductConfig["type"] | null) => void;
@@ -71,7 +73,8 @@ export default function IntroPage({
   onStart, onAdmin, onProductLibrary, onCompare, onJoinCode,
 }: IntroPageProps) {
   const { user, logout } = useAuth();
-  const [favs, setFavs] = useState<Set<number>>(new Set());
+  const [favs, setFavs]       = useState<Set<number>>(new Set());
+  const [chatOpen, setChatOpen] = useState(false);
 
   const handleStart = () => {
     onStart(user?.name ?? "", user?.country ?? "", user?.store ?? "", null);
@@ -221,6 +224,65 @@ export default function IntroPage({
         </section>
 
       </div>
+
+      {/* ── Floating Chatbot ── */}
+      <AnimatePresence>
+        {chatOpen && (
+          <motion.div
+            key="chat-panel"
+            initial={{ opacity: 0, y: 24, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 24, scale: 0.96 }}
+            transition={{ duration: 0.22, ease: "easeOut" }}
+            className="fixed bottom-24 right-5 z-50 overflow-hidden rounded-2xl shadow-2xl"
+            style={{ width: 380, height: 560, border: "1px solid rgba(0,212,184,0.25)", backgroundColor: "#0C1015" }}>
+            <div className="flex items-center justify-between px-4 py-3"
+              style={{ backgroundColor: "#0C1015", borderBottom: "1px solid rgba(255,255,255,0.07)" }}>
+              <div className="flex items-center gap-2">
+                <div className="w-7 h-7 rounded-lg flex items-center justify-center"
+                  style={{ background: "linear-gradient(135deg, #00D4B8, #009E8A)" }}>
+                  <MessageCircle className="w-3.5 h-3.5 text-white" />
+                </div>
+                <div>
+                  <p className="text-xs font-black" style={{ color: "#ffffff" }}>SalesIQ Assistant</p>
+                  <p className="text-xs" style={{ color: "#00D4B8" }}>AI-powered selling help</p>
+                </div>
+              </div>
+              <button onClick={() => setChatOpen(false)}
+                className="p-1.5 rounded-lg hover:bg-white/10 transition-colors">
+                <X className="w-4 h-4" style={{ color: "rgba(255,255,255,0.5)" }} />
+              </button>
+            </div>
+            <iframe
+              src={CHAT_URL}
+              title="SalesIQ Chatbot"
+              className="w-full"
+              style={{ height: "calc(100% - 52px)", border: "none" }}
+              allow="fullscreen"
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Chat bubble trigger */}
+      <motion.button
+        onClick={() => setChatOpen(v => !v)}
+        whileHover={{ scale: 1.08 }}
+        whileTap={{ scale: 0.94 }}
+        className="fixed bottom-5 right-5 z-50 w-14 h-14 rounded-full flex items-center justify-center shadow-2xl"
+        style={{ background: "linear-gradient(135deg, #00D4B8, #009E8A)", border: "2px solid rgba(255,255,255,0.15)" }}
+        title="SalesIQ Assistant">
+        <AnimatePresence mode="wait" initial={false}>
+          {chatOpen
+            ? <motion.span key="x"  initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} transition={{ duration: 0.15 }}>
+                <X className="w-6 h-6 text-white" />
+              </motion.span>
+            : <motion.span key="chat" initial={{ rotate: 90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: -90, opacity: 0 }} transition={{ duration: 0.15 }}>
+                <MessageCircle className="w-6 h-6 text-white" />
+              </motion.span>
+          }
+        </AnimatePresence>
+      </motion.button>
     </SidebarLayout>
   );
 }
