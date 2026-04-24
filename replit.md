@@ -73,6 +73,15 @@ Branded name: **Hisense Quiztastic** — an interactive promoter training game c
 - Entry points: floating teal bubble on IntroPage + Objection IQ tool card (auto-sends objection prompt) + Quick IQ tool card (auto-sends key facts prompt)
 - No chat history persistence — each session is stateless
 
+**How it Works — Handout System (Object Storage):**
+- `HowItWorksPage.tsx` — 6 technology categories (cooling, display, washing, air, smart, energy); fetches handouts from DB and renders per-category; admin can upload/delete PDFs; promoters can download with auth
+- `artifacts/api-server/src/routes/handouts.ts` — `GET /api/handouts?category=`, `POST /api/handouts` (admin), `DELETE /api/handouts/:id` (admin)
+- `artifacts/api-server/src/routes/storage.ts` — `POST /api/storage/uploads/request-url` (returns GCS presigned URL + objectPath), `GET /api/storage/objects/*` (serves stored files with auth), `GET /api/storage/public-objects/*` (public assets)
+- `artifacts/api-server/src/lib/objectStorage.ts` — GCS object storage service (bucket: replit-objstore-0a1e9c89-5a95-4d5d-89fa-d772f894ff0b)
+- `lib/db/src/schema/index.ts` — `handoutsTable`: id, category, title, description, objectPath, fileName, fileSize, uploadedBy, createdAt
+- Upload flow: admin clicks "+ Upload" → modal → presigned URL from API → PUT file to GCS → POST metadata to `/api/handouts`
+- Download flow: authenticated fetch to `/api/storage${handout.objectPath}` with JWT → Blob URL → `<a>` click download
+
 **Certification ranks:** Trainee → 🥉 Bronze (1000+) → 🥈 Silver (1600+) → 🥇 Gold (2200+) → 💎 Platinum (3000+)
 
 **Game features per product:**

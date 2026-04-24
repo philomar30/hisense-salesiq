@@ -7,6 +7,8 @@ import codesRouter from "./codes";
 import authRouter from "./auth";
 import usersRouter from "./users";
 import chatRouter from "./chat";
+import storageRouter from "./storage";
+import handoutsRouter from "./handouts";
 
 const router: IRouter = Router();
 
@@ -18,5 +20,7 @@ router.use(codesRouter);
 router.use("/auth", authRouter);
 router.use(usersRouter);
 router.use(chatRouter);
+router.use(storageRouter);
+router.use(handoutsRouter);
 
 export default router;

@@ -124,3 +124,20 @@ export const sessionCodesTable = pgTable("session_codes", {
 
 export type SessionCode = typeof sessionCodesTable.$inferSelect;
 export type InsertSessionCode = typeof sessionCodesTable.$inferInsert;
+
+// ─── Technology handouts (How It Works page) ──────────────────────────────────
+
+export const handoutsTable = pgTable("handouts", {
+  id: serial("id").primaryKey(),
+  category: text("category").notNull(),          // e.g. "cooling", "display"
+  title: text("title").notNull(),
+  description: text("description").notNull().default(""),
+  objectPath: text("object_path").notNull(),      // e.g. /objects/uploads/uuid
+  fileName: text("file_name").notNull().default(""),
+  fileSize: integer("file_size").notNull().default(0),
+  uploadedBy: text("uploaded_by").notNull().default(""),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export type Handout = typeof handoutsTable.$inferSelect;
+export type InsertHandout = typeof handoutsTable.$inferInsert;
