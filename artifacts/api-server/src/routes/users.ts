@@ -112,7 +112,7 @@ router.get("/users/pending", requireAuth(["developer_admin", "trainer"]), async 
   const rows = await db.select({
     id: usersTable.id, email: usersTable.email, name: usersTable.name,
     role: usersTable.role, country: usersTable.country, status: usersTable.status,
-    store: usersTable.store, createdAt: usersTable.createdAt,
+    store: usersTable.store, description: usersTable.description, createdAt: usersTable.createdAt,
   }).from(usersTable);
 
   const pending = rows.filter(u => u.status === "pending");

@@ -99,6 +99,7 @@ export const usersTable = pgTable("users", {
   active: boolean("active").notNull().default(true),
   status: text("status").notNull().default("approved"), // pending | approved | rejected
   store: text("store").notNull().default(""),
+  description: text("description").notNull().default(""),
   createdBy: text("created_by").notNull().default("system"),
   lastLoginAt: timestamp("last_login_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),

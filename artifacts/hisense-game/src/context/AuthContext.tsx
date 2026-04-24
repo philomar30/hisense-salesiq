@@ -25,6 +25,7 @@ interface RegisterData {
   name: string;
   country: string;
   store?: string;
+  description?: string;
 }
 
 interface AuthContextValue extends AuthState {

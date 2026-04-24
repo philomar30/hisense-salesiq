@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { CheckCircle, XCircle, RefreshCw, MapPin, Store, Mail, Clock } from "lucide-react";
+import { CheckCircle, XCircle, RefreshCw, MapPin, Store, Mail, Clock, Briefcase } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 
 const ACCENT = "#00D4B8";
@@ -11,6 +11,7 @@ interface PendingUser {
   email: string;
   country: string;
   store: string;
+  description: string;
   createdAt: string;
 }
 
@@ -166,6 +167,12 @@ export default function ApprovalsTab() {
                     <span className="flex items-center gap-1 text-xs" style={{ color: "rgba(255,255,255,0.4)" }}>
                       <MapPin className="w-3 h-3" /> {user.country}
                     </span>
+                    {user.description && (
+                      <span className="flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full"
+                        style={{ backgroundColor: "rgba(0,212,184,0.1)", color: "#00D4B8" }}>
+                        <Briefcase className="w-3 h-3" /> {user.description}
+                      </span>
+                    )}
                     {user.store && (
                       <span className="flex items-center gap-1 text-xs" style={{ color: "rgba(255,255,255,0.4)" }}>
                         <Store className="w-3 h-3" /> {user.store}

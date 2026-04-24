@@ -69,8 +69,8 @@ router.post("/login", async (req, res) => {
 
 // POST /api/auth/register — self-registration for promoters (saved as pending)
 router.post("/register", async (req, res) => {
-  const { email, password, name, country, store } = req.body as {
-    email?: string; password?: string; name?: string; country?: string; store?: string;
+  const { email, password, name, country, store, description } = req.body as {
+    email?: string; password?: string; name?: string; country?: string; store?: string; description?: string;
   };
 
   if (!email || !password || !name || !country) {
@@ -102,6 +102,7 @@ router.post("/register", async (req, res) => {
     role: "promoter",
     country,
     store: store?.trim() ?? "",
+    description: description?.trim() ?? "",
     active: false,
     status: "pending",
     createdBy: "self-registration",

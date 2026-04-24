@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Eye, EyeOff, Lock, Mail, User, MapPin, Store, BarChart2, CheckCircle, Clock } from "lucide-react";
+import { Eye, EyeOff, Lock, Mail, User, MapPin, Store, BarChart2, CheckCircle, Clock, Briefcase } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 
 const ACCENT = "#00D4B8";
@@ -10,6 +10,15 @@ const CARD_BG = "rgba(255,255,255,0.04)";
 const CARD_BORDER = "rgba(255,255,255,0.08)";
 const LABEL_CLR = "rgba(255,255,255,0.55)";
 const GCC_COUNTRIES = ["UAE", "Oman", "Bahrain", "Qatar", "Kuwait"];
+
+const DESCRIPTION_OPTIONS = [
+  "Promoter",
+  "Store Manager",
+  "Brand Ambassador",
+  "Hisense Trainer",
+  "Hisense Staff",
+  "Other",
+];
 
 type Tab = "login" | "signup";
 type SignupState = "form" | "pending";
@@ -72,15 +81,16 @@ export default function AuthGatePage({ onLoginSuccess }: Props) {
   const [loginError, setLoginError]       = useState("");
   const [pendingMsg, setPendingMsg]       = useState("");
 
-  const [regName, setRegName]         = useState("");
-  const [regEmail, setRegEmail]       = useState("");
-  const [regPassword, setRegPassword] = useState("");
-  const [regCountry, setRegCountry]   = useState("");
-  const [regStore, setRegStore]       = useState("");
-  const [showRegPw, setShowRegPw]     = useState(false);
-  const [regLoading, setRegLoading]   = useState(false);
-  const [regError, setRegError]       = useState("");
-  const [regState, setRegState]       = useState<SignupState>("form");
+  const [regName, setRegName]               = useState("");
+  const [regEmail, setRegEmail]             = useState("");
+  const [regPassword, setRegPassword]       = useState("");
+  const [regCountry, setRegCountry]         = useState("");
+  const [regDescription, setRegDescription] = useState("");
+  const [regStore, setRegStore]             = useState("");
+  const [showRegPw, setShowRegPw]           = useState(false);
+  const [regLoading, setRegLoading]         = useState(false);
+  const [regError, setRegError]             = useState("");
+  const [regState, setRegState]             = useState<SignupState>("form");
 
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
@@ -100,7 +110,7 @@ export default function AuthGatePage({ onLoginSuccess }: Props) {
     e.preventDefault();
     setRegError("");
     setRegLoading(true);
-    const result = await register({ email: regEmail.trim(), password: regPassword, name: regName.trim(), country: regCountry, store: regStore.trim() });
+    const result = await register({ email: regEmail.trim(), password: regPassword, name: regName.trim(), country: regCountry, store: regStore.trim(), description: regDescription });
     setRegLoading(false);
     if (result.error) { setRegError(result.error); return; }
     setRegState("pending");
@@ -262,6 +272,26 @@ export default function AuthGatePage({ onLoginSuccess }: Props) {
                           onBlur={e => { e.currentTarget.style.borderColor = "rgba(255,255,255,0.1)"; e.currentTarget.style.boxShadow = "none"; }}>
                           <option value="" style={{ backgroundColor: "#0C1015" }}>Select your country…</option>
                           {GCC_COUNTRIES.map(c => <option key={c} value={c} style={{ backgroundColor: "#0C1015" }}>{c}</option>)}
+                        </select>
+                      </div>
+                    </div>
+
+                    {/* Description / Role */}
+                    <div>
+                      <label className="block text-xs font-semibold mb-1.5" style={{ color: LABEL_CLR }}>
+                        Your role / description
+                      </label>
+                      <div className="relative">
+                        <Briefcase className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 z-10" style={{ color: "rgba(255,255,255,0.3)" }} />
+                        <select required value={regDescription} onChange={e => setRegDescription(e.target.value)}
+                          className="pl-9 pr-4 py-2.5 text-sm appearance-none"
+                          style={{ ...inputBase, color: regDescription ? "#ffffff" : "rgba(255,255,255,0.35)" }}
+                          onFocus={e => { e.currentTarget.style.borderColor = ACCENT; e.currentTarget.style.boxShadow = "0 0 0 3px rgba(0,212,184,0.12)"; }}
+                          onBlur={e => { e.currentTarget.style.borderColor = "rgba(255,255,255,0.1)"; e.currentTarget.style.boxShadow = "none"; }}>
+                          <option value="" style={{ backgroundColor: "#0C1015" }}>Select your role…</option>
+                          {DESCRIPTION_OPTIONS.map(opt => (
+                            <option key={opt} value={opt} style={{ backgroundColor: "#0C1015" }}>{opt}</option>
+                          ))}
                         </select>
                       </div>
                     </div>
