@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ChevronRight, Package, BarChart2, Megaphone, Shield, Zap, ArrowRight, Heart, MessageCircle, X } from "lucide-react";
+import { ChevronRight, Package, BarChart2, Megaphone, Shield, Zap, ArrowRight, Heart, MessageCircle, X, GraduationCap } from "lucide-react";
 import type { ProductConfig } from "@/data/types";
 import SidebarLayout from "@/components/SidebarLayout";
 import { useAuth } from "@/context/AuthContext";
@@ -13,12 +13,13 @@ interface IntroPageProps {
   onCompare?: () => void;
   onJoinCode?: () => void;
   onCategorySelect?: (categoryId: string) => void;
+  onTrainingIQ?: () => void;
 }
 
 const TOOLS = [
   {
     id: "product",
-    label: "Product IQ",
+    label: "Spec IQ",
     icon: Package,
     iconBg: "linear-gradient(135deg, #00D4B8, #009E8A)",
     desc: "Explore features, benefits and technologies.",
@@ -39,6 +40,14 @@ const TOOLS = [
     iconBg: "linear-gradient(135deg, #0EA5E9, #0284C7)",
     desc: "Ready-to-use selling points.",
     action: "pitch" as const,
+  },
+  {
+    id: "training",
+    label: "Training IQ",
+    icon: GraduationCap,
+    iconBg: "linear-gradient(135deg, #6366F1, #8B5CF6)",
+    desc: "Training materials, guides and videos.",
+    action: "trainingIQ" as const,
   },
   {
     id: "objection",
@@ -71,7 +80,7 @@ const CARD_BG  = "rgba(255,255,255,0.04)";
 const CARD_BDR = "1px solid rgba(255,255,255,0.08)";
 
 export default function IntroPage({
-  onStart, onAdmin, onProductLibrary, onCompare, onJoinCode,
+  onStart, onAdmin, onProductLibrary, onCompare, onJoinCode, onTrainingIQ,
 }: IntroPageProps) {
   const { user, logout } = useAuth();
   const [favs, setFavs]         = useState<Set<number>>(new Set());
@@ -90,6 +99,7 @@ export default function IntroPage({
   function handleToolClick(tool: typeof TOOLS[number]) {
     if (tool.action === "productLibrary") { onProductLibrary?.(); return; }
     if (tool.action === "compare")        { onCompare?.(); return; }
+    if (tool.action === "trainingIQ")     { onTrainingIQ?.(); return; }
     if (tool.action === "chat")           { openChat((tool as { chatPrompt?: string }).chatPrompt); return; }
     handleStart();
   }
@@ -98,9 +108,10 @@ export default function IntroPage({
     <SidebarLayout
       active="home"
       onHome={() => {}}
-      onProductIQ={onProductLibrary ?? (() => {})}
+      onSpecIQ={onProductLibrary ?? (() => {})}
       onCompareIQ={onCompare ?? (() => {})}
       onPitchIQ={handleStart}
+      onTrainingIQ={onTrainingIQ ?? (() => {})}
       onAdmin={onAdmin}
       onLogout={() => { logout(); }}
     >

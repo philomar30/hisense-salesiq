@@ -1,17 +1,18 @@
 import { useState } from "react";
-import { Home, Package, BarChart2, Megaphone, Shield, Zap, Heart, BookOpen, User, LogOut } from "lucide-react";
+import { Home, Package, BarChart2, Megaphone, Shield, Zap, Heart, BookOpen, User, LogOut, GraduationCap } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 
 export type NavItem =
-  | "home" | "productIQ" | "compareIQ" | "pitchIQ"
+  | "home" | "specIQ" | "compareIQ" | "pitchIQ" | "trainingIQ"
   | "objectionIQ" | "quickIQ" | "favorites" | "resources" | "profile";
 
 interface SidebarNavProps {
   active: NavItem;
   onHome: () => void;
-  onProductIQ: () => void;
+  onSpecIQ: () => void;
   onCompareIQ: () => void;
   onPitchIQ: () => void;
+  onTrainingIQ: () => void;
   onAdmin: () => void;
   onLogout?: () => void;
   compact?: boolean;
@@ -73,19 +74,20 @@ function NavBtn({ id, active, label, icon: Icon, action, soon, compact }: {
 }
 
 export default function SidebarNav({
-  active, onHome, onProductIQ, onCompareIQ, onPitchIQ, onAdmin, onLogout,
+  active, onHome, onSpecIQ, onCompareIQ, onPitchIQ, onTrainingIQ, onAdmin, onLogout,
   compact = false,
 }: SidebarNavProps) {
   const { user } = useAuth();
   const tip = TIPS[new Date().getDay() % TIPS.length];
 
   const primary = [
-    { id: "home"        as NavItem, label: "Home",          icon: Home,      action: onHome },
-    { id: "productIQ"   as NavItem, label: "Product IQ",    icon: Package,   action: onProductIQ },
-    { id: "compareIQ"   as NavItem, label: "Compare IQ",    icon: BarChart2, action: onCompareIQ },
-    { id: "pitchIQ"     as NavItem, label: "Quiz IQ",       icon: Megaphone, action: onPitchIQ },
-    { id: "objectionIQ" as NavItem, label: "Objection IQ",  icon: Shield,    action: () => {}, soon: true },
-    { id: "quickIQ"     as NavItem, label: "Quick IQ",      icon: Zap,       action: () => {}, soon: true },
+    { id: "home"        as NavItem, label: "Home",          icon: Home,           action: onHome },
+    { id: "specIQ"      as NavItem, label: "Spec IQ",       icon: Package,        action: onSpecIQ },
+    { id: "compareIQ"   as NavItem, label: "Compare IQ",    icon: BarChart2,      action: onCompareIQ },
+    { id: "pitchIQ"     as NavItem, label: "Quiz IQ",       icon: Megaphone,      action: onPitchIQ },
+    { id: "trainingIQ"  as NavItem, label: "Training IQ",   icon: GraduationCap,  action: onTrainingIQ },
+    { id: "objectionIQ" as NavItem, label: "Objection IQ",  icon: Shield,         action: () => {}, soon: true },
+    { id: "quickIQ"     as NavItem, label: "Quick IQ",      icon: Zap,            action: () => {}, soon: true },
   ];
 
   const secondary = [

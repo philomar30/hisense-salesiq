@@ -541,11 +541,12 @@ export default function ProductLibraryPage({ onBack, onAdmin, onCompare }: Produ
 
   return (
     <SidebarLayout
-      active="productIQ"
+      active="specIQ"
       onHome={onBack}
-      onProductIQ={() => {}}
+      onSpecIQ={() => {}}
       onCompareIQ={onCompare ?? (() => {})}
       onPitchIQ={onBack}
+      onTrainingIQ={() => {}}
       onAdmin={onAdmin}
       onLogout={() => { logout(); onBack(); }}
     >

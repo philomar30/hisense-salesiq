@@ -7,9 +7,10 @@ interface SidebarLayoutProps {
   active: NavItem;
   children: ReactNode;
   onHome: () => void;
-  onProductIQ: () => void;
+  onSpecIQ: () => void;
   onCompareIQ: () => void;
   onPitchIQ: () => void;
+  onTrainingIQ: () => void;
   onAdmin: () => void;
   onLogout?: () => void;
   hideTopBar?: boolean;
@@ -18,7 +19,7 @@ interface SidebarLayoutProps {
 
 export default function SidebarLayout({
   active, children,
-  onHome, onProductIQ, onCompareIQ, onPitchIQ, onAdmin, onLogout,
+  onHome, onSpecIQ, onCompareIQ, onPitchIQ, onTrainingIQ, onAdmin, onLogout,
   hideTopBar = false,
   compactSidebar = false,
 }: SidebarLayoutProps) {
@@ -31,9 +32,10 @@ export default function SidebarLayout({
         <SidebarNav
           active={active}
           onHome={onHome}
-          onProductIQ={onProductIQ}
+          onSpecIQ={onSpecIQ}
           onCompareIQ={onCompareIQ}
           onPitchIQ={onPitchIQ}
+          onTrainingIQ={onTrainingIQ}
           onAdmin={onAdmin}
           onLogout={onLogout}
           compact={compactSidebar}
