@@ -4,8 +4,7 @@ import { ChevronRight, Package, BarChart2, Megaphone, Shield, Zap, ArrowRight, H
 import type { ProductConfig } from "@/data/types";
 import SidebarLayout from "@/components/SidebarLayout";
 import { useAuth } from "@/context/AuthContext";
-
-const CHAT_URL = "https://fve-chatbot.replit.app/";
+import ChatWidget from "@/components/ChatWidget";
 
 interface IntroPageProps {
   onStart: (name: string, country: string, storeLocation: string, initialCategory?: ProductConfig["type"] | null) => void;
@@ -47,7 +46,8 @@ const TOOLS = [
     icon: Shield,
     iconBg: "linear-gradient(135deg, #F59E0B, #D97706)",
     desc: "Handle customer objections with ease.",
-    soon: true,
+    action: "chat" as const,
+    chatPrompt: "Give me the top 3 customer objections I'll face today and how to handle each one in 2 sentences.",
   },
   {
     id: "quick",
@@ -55,7 +55,8 @@ const TOOLS = [
     icon: Zap,
     iconBg: "linear-gradient(135deg, #10B981, #059669)",
     desc: "Quick answers to common questions.",
-    soon: true,
+    action: "chat" as const,
+    chatPrompt: "What are the 5 most important facts a promoter needs to know about Hisense products right now?",
   },
 ];
 
@@ -73,17 +74,23 @@ export default function IntroPage({
   onStart, onAdmin, onProductLibrary, onCompare, onJoinCode,
 }: IntroPageProps) {
   const { user, logout } = useAuth();
-  const [favs, setFavs]       = useState<Set<number>>(new Set());
-  const [chatOpen, setChatOpen] = useState(false);
+  const [favs, setFavs]         = useState<Set<number>>(new Set());
+  const [chatOpen, setChatOpen]   = useState(false);
+  const [chatPrompt, setChatPrompt] = useState<string | undefined>(undefined);
 
   const handleStart = () => {
     onStart(user?.name ?? "", user?.country ?? "", user?.store ?? "", null);
   };
 
+  function openChat(prompt?: string) {
+    setChatPrompt(prompt);
+    setChatOpen(true);
+  }
+
   function handleToolClick(tool: typeof TOOLS[number]) {
-    if (tool.soon) return;
     if (tool.action === "productLibrary") { onProductLibrary?.(); return; }
     if (tool.action === "compare")        { onCompare?.(); return; }
+    if (tool.action === "chat")           { openChat((tool as { chatPrompt?: string }).chatPrompt); return; }
     handleStart();
   }
 
@@ -253,20 +260,14 @@ export default function IntroPage({
                 <X className="w-4 h-4" style={{ color: "rgba(255,255,255,0.5)" }} />
               </button>
             </div>
-            <iframe
-              src={CHAT_URL}
-              title="SalesIQ Chatbot"
-              className="w-full"
-              style={{ height: "calc(100% - 52px)", border: "none" }}
-              allow="fullscreen"
-            />
+            <ChatWidget key={chatPrompt ?? "default"} initialPrompt={chatPrompt} />
           </motion.div>
         )}
       </AnimatePresence>
 
       {/* Chat bubble trigger */}
       <motion.button
-        onClick={() => setChatOpen(v => !v)}
+        onClick={() => chatOpen ? setChatOpen(false) : openChat()}
         whileHover={{ scale: 1.08 }}
         whileTap={{ scale: 0.94 }}
         className="fixed bottom-5 right-5 z-50 w-14 h-14 rounded-full flex items-center justify-center shadow-2xl"

@@ -65,6 +65,14 @@ Branded name: **Hisense Quiztastic** — an interactive promoter training game c
 - Tab 2: Content Library — Wayground-inspired CMS; select a product → manage Questions / Features / Match Pairs; Add/Edit/Delete with modals; "Load Defaults" seeds from static data
 - Tab 3: Categories — view all HA/TV categories; add custom categories (name, icon emoji, gradient color); delete custom (not built-in) categories
 
+**AI Chatbot (SalesIQ Assistant):**
+- Powered by OpenAI via Replit AI Integrations (env vars: `AI_INTEGRATIONS_OPENAI_BASE_URL`, `AI_INTEGRATIONS_OPENAI_API_KEY`)
+- Backend: `POST /api/chat` in `artifacts/api-server/src/routes/chat.ts` — stateless SSE streaming endpoint using `gpt-5.1`
+- System prompt encodes all Hisense + Gorenje product knowledge, competitor comparisons, promoter tips, and objection-handling scripts
+- Frontend: `ChatWidget.tsx` component — streaming message display, suggestion chips, inline markdown formatting, `initialPrompt` prop for pre-filled auto-send
+- Entry points: floating teal bubble on IntroPage + Objection IQ tool card (auto-sends objection prompt) + Quick IQ tool card (auto-sends key facts prompt)
+- No chat history persistence — each session is stateless
+
 **Certification ranks:** Trainee → 🥉 Bronze (1000+) → 🥈 Silver (1600+) → 🥇 Gold (2200+) → 💎 Platinum (3000+)
 
 **Game features per product:**

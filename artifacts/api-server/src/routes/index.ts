@@ -6,6 +6,7 @@ import categoriesRouter from "./categories";
 import codesRouter from "./codes";
 import authRouter from "./auth";
 import usersRouter from "./users";
+import chatRouter from "./chat";
 
 const router: IRouter = Router();
 
@@ -16,5 +17,6 @@ router.use(categoriesRouter);
 router.use(codesRouter);
 router.use("/auth", authRouter);
 router.use(usersRouter);
+router.use(chatRouter);
 
 export default router;
