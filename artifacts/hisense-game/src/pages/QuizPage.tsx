@@ -138,7 +138,7 @@ export default function QuizPage({ playerName, product, onComplete, onAchievemen
   };
 
   return (
-    <div className="min-h-screen flex flex-col" style={{ background: "linear-gradient(160deg, hsl(262 72% 10%) 0%, hsl(262 65% 14%) 100%)" }}>
+    <div className="min-h-screen flex flex-col" style={{ background: "#111720" }}>
 
       {/* Top bar */}
       <div className="px-4 pt-4 pb-3 max-w-2xl mx-auto w-full">
@@ -212,9 +212,9 @@ export default function QuizPage({ playerName, product, onComplete, onAchievemen
               </div>
             </div>
 
-            {/* Question card — white Kahoot-style */}
-            <div className="bg-white rounded-2xl p-5 mb-4 shadow-lg">
-              <h2 className="text-gray-900 font-black text-xl leading-snug text-center">
+            {/* Question card */}
+            <div className="rounded-2xl p-5 mb-4" style={{ backgroundColor: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.1)" }}>
+              <h2 className="font-black text-xl leading-snug text-center" style={{ color: "#ffffff" }}>
                 {displayQuestion?.question}
               </h2>
             </div>
@@ -279,7 +279,8 @@ export default function QuizPage({ playerName, product, onComplete, onAchievemen
                   <button
                     data-testid="button-next-question"
                     onClick={handleNext}
-                    className="w-full bg-white text-purple-900 font-black py-3 rounded-xl flex items-center justify-center gap-2 hover:bg-white/90 active:scale-95 transition-all text-sm shadow-md"
+                    className="w-full font-black py-3 rounded-xl flex items-center justify-center gap-2 active:scale-95 transition-all text-sm"
+                    style={{ backgroundColor: "#00D4B8", color: "#000" }}
                   >
                     {currentQ + 1 >= questions.length ? t("reviewAnswers") : t("nextQuestion")}
                     <ArrowRight className="w-4 h-4" />
