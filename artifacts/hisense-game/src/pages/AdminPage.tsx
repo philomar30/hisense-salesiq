@@ -1,11 +1,12 @@
 import { useState, useMemo, useCallback, useEffect } from "react";
 import { motion } from "framer-motion";
-import { Download, Trash2, LogOut, Search, ChevronUp, ChevronDown, RefreshCw, Wifi, WifiOff, BarChart3, BookOpen, Layers, KeyRound, Users, ClipboardList, Home } from "lucide-react";
+import { Download, Trash2, LogOut, Search, ChevronUp, ChevronDown, RefreshCw, Wifi, WifiOff, BarChart3, BookOpen, Layers, KeyRound, Users, ClipboardList, Home, LayoutDashboard } from "lucide-react";
 import CategoriesTab from "./CategoriesTab";
 import SessionCodesTab from "./SessionCodesTab";
 import UserManagementPage from "./UserManagementPage";
 import ApprovalsTab from "./ApprovalsTab";
 import TrainerDashboard from "./TrainerDashboard";
+import LandingPageTab from "./LandingPageTab";
 import {
   apiLoadAllScores,
   apiClearAllScores,
@@ -24,7 +25,7 @@ interface AdminPageProps {
 
 type SortKey = keyof ScoreEntry;
 type SortDir = "asc" | "desc";
-type AdminTab = "approvals" | "scores" | "content" | "categories" | "codes" | "users";
+type AdminTab = "landing" | "approvals" | "scores" | "content" | "categories" | "codes" | "users";
 
 const CERT_COLOR: Record<string, string> = {
   Platinum: "text-cyan-300",
@@ -43,7 +44,7 @@ function certColor(rank: string) {
 
 export default function AdminPage({ onLogout, onHome }: AdminPageProps) {
   const { isRole } = useAuth();
-  const [adminTab, setAdminTab] = useState<AdminTab>("approvals");
+  const [adminTab, setAdminTab] = useState<AdminTab>("landing");
   const [scores, setScores] = useState<ScoreEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [source, setSource] = useState<"db" | "local" | "none">("none");
@@ -207,12 +208,13 @@ export default function AdminPage({ onLogout, onHome }: AdminPageProps) {
         {/* Admin tab switcher */}
         <div className="flex gap-1 mb-5 rounded-xl p-1" style={{ backgroundColor: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.07)" }}>
           {([
-            { id: "approvals", label: "Approvals", icon: ClipboardList },
-            { id: "scores",    label: "Scores",    icon: BarChart3 },
-            { id: "content",   label: "Content",   icon: BookOpen },
-            { id: "categories",label: "Categories",icon: Layers },
-            { id: "codes",     label: "Codes",     icon: KeyRound },
-            { id: "users",     label: "Users",     icon: Users },
+            { id: "landing",    label: "Landing",    icon: LayoutDashboard },
+            { id: "approvals",  label: "Approvals",  icon: ClipboardList },
+            { id: "scores",     label: "Scores",     icon: BarChart3 },
+            { id: "content",    label: "Content",    icon: BookOpen },
+            { id: "categories", label: "Categories", icon: Layers },
+            { id: "codes",      label: "Codes",      icon: KeyRound },
+            { id: "users",      label: "Users",      icon: Users },
           ] as { id: AdminTab; label: string; icon: React.ElementType }[]).map(({ id, label, icon: Icon }) => (
             <button key={id}
               onClick={() => setAdminTab(id)}
@@ -226,6 +228,13 @@ export default function AdminPage({ onLogout, onHome }: AdminPageProps) {
             </button>
           ))}
         </div>
+
+        {/* Landing Page Editor tab */}
+        {adminTab === "landing" && (
+          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
+            <LandingPageTab />
+          </motion.div>
+        )}
 
         {/* Approvals tab */}
         {adminTab === "approvals" && (
