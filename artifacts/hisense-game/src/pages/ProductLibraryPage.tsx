@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronDown, ChevronUp, ArrowLeft, Search, Zap, Thermometer, Wind, Check, X, Package, Wifi, Droplets, Tv } from "lucide-react";
 import SidebarLayout from "@/components/SidebarLayout";
@@ -7,11 +7,14 @@ import { ALL_COOLING_PRODUCTS, COOLING_CATEGORIES, type CoolingSpec } from "@/da
 import { ALL_WM_PRODUCTS, WM_CATEGORIES, type WmSpec } from "@/data/wmSpecData";
 import { ALL_GORENJE_PRODUCTS, GORENJE_CATEGORIES, type GorenjeSpec } from "@/data/gorenjeSpecData";
 import { ALL_TV_PRODUCTS, TV_CATEGORIES, type TvSpec } from "@/data/tvSpecData";
+import { fuzzyFilter } from "@/utils/fuzzySearch";
 
 interface ProductLibraryPageProps {
   onBack: () => void;
   onAdmin: () => void;
   onCompare?: () => void;
+  initialSearch?: string;
+  onSearch?: (q: string) => void;
 }
 
 // ─── Brand / Category config ───────────────────────────────────────────────────
@@ -440,23 +443,25 @@ function TvCard({ product }: { product: TvSpec }) {
 // ─── Product list view (generic) ───────────────────────────────────────────────
 
 function ProductListView<T extends { type: string }>({
-  allProducts, categories, renderCard, accent, source,
+  allProducts, categories, renderCard, accent, source, initialSearch = "",
 }: {
   allProducts: T[];
   categories: readonly { type: string; label: string; icon: string; count: number; gradient: readonly [string, string] }[];
   renderCard: (p: T) => React.ReactNode;
   accent: string;
   source?: string;
+  initialSearch?: string;
 }) {
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(initialSearch);
   const [subCat, setSubCat] = useState("all");
 
-  const q = search.toLowerCase().trim();
-  const filtered = allProducts.filter(p => {
-    const matchSub = subCat === "all" || p.type === subCat;
-    const matchQ = !q || JSON.stringify(p).toLowerCase().includes(q);
-    return matchSub && matchQ;
-  });
+  // Fuzzy-filter across the full JSON representation of each product
+  const fuzzyFiltered = fuzzyFilter(
+    allProducts,
+    search,
+    p => JSON.stringify(p),
+  );
+  const filtered = fuzzyFiltered.filter(p => subCat === "all" || p.type === subCat);
 
   return (
     <div>
@@ -538,10 +543,14 @@ function ProductListView<T extends { type: string }>({
 
 // ─── Main Page ─────────────────────────────────────────────────────────────────
 
-export default function ProductLibraryPage({ onBack, onAdmin, onCompare }: ProductLibraryPageProps) {
+export default function ProductLibraryPage({ onBack, onAdmin, onCompare, initialSearch = "", onSearch }: ProductLibraryPageProps) {
   const { logout } = useAuth();
-  const [brandId, setBrandId] = useState<BrandId>("hisense");
-  const [catId,   setCatId]   = useState("refrigerators");
+  const [brandId,   setBrandId]   = useState<BrandId>("hisense");
+  const [catId,     setCatId]     = useState("refrigerators");
+  // libSearch is driven either by the top-bar global search or the initialSearch seed
+  const [libSearch, setLibSearch] = useState(initialSearch);
+  // Sync if parent passes a new initialSearch after mount (e.g. user searches from another page)
+  useEffect(() => { setLibSearch(initialSearch); }, [initialSearch]);
 
   const brand      = BRANDS.find(b => b.id === brandId)!;
   const categories = BRAND_CATEGORIES[brandId];
@@ -566,6 +575,7 @@ export default function ProductLibraryPage({ onBack, onAdmin, onCompare }: Produ
       onHowItWorks={onBack}
       onAdmin={onAdmin}
       onLogout={() => { logout(); onBack(); }}
+      onSearch={q => { setLibSearch(q); if (onSearch) onSearch(q); }}
     >
     <div>
 
@@ -636,21 +646,25 @@ export default function ProductLibraryPage({ onBack, onAdmin, onCompare }: Produ
 
               {brandId === "hisense" && catId === "refrigerators" && (
                 <ProductListView
+                  key={libSearch}
                   allProducts={ALL_COOLING_PRODUCTS}
                   categories={COOLING_CATEGORIES}
                   renderCard={p => <CoolingCard key={p.id} product={p} />}
                   accent={brand.accent}
                   source="2026 Hisense Dubai Cooling Spec Sheet"
+                  initialSearch={libSearch}
                 />
               )}
 
               {brandId === "hisense" && catId === "washing-machines" && (
                 <ProductListView
+                  key={libSearch}
                   allProducts={ALL_WM_PRODUCTS}
                   categories={WM_CATEGORIES}
                   renderCard={p => <WmCard key={p.id} product={p} />}
                   accent={brand.accent}
                   source="2024 Hisense Dubai Washing Machine Spec Sheet"
+                  initialSearch={libSearch}
                 />
               )}
 
@@ -685,22 +699,26 @@ export default function ProductLibraryPage({ onBack, onAdmin, onCompare }: Produ
                   : GORENJE_CATEGORIES;
                 return (
                   <ProductListView
+                    key={libSearch}
                     allProducts={mapped}
                     categories={cats.map(c => ({ ...c, count: filtered.filter(p => p.category === c.type).length }))}
                     renderCard={p => <GorenjeCard key={p.id} product={p} />}
                     accent={brand.accent}
                     source="Gorenje GCC Listing 2026"
+                    initialSearch={libSearch}
                   />
                 );
               })()}
 
               {brandId === "hisense" && catId === "televisions" && (
                 <ProductListView
+                  key={libSearch}
                   allProducts={ALL_TV_PRODUCTS.map(p => ({ ...p, type: p.tier }))}
                   categories={TV_CATEGORIES.map(c => ({ ...c, count: ALL_TV_PRODUCTS.filter(p => p.tier === c.type).length }))}
                   renderCard={p => <TvCard key={p.id} product={p} />}
                   accent={brand.accent}
                   source="2025 Hisense GCC TV Spec Sheet"
+                  initialSearch={libSearch}
                 />
               )}
 

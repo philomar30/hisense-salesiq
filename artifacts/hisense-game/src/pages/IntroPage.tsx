@@ -16,6 +16,7 @@ interface IntroPageProps {
   onCategorySelect?: (categoryId: string) => void;
   onTrainingIQ?: () => void;
   onHowItWorks?: () => void;
+  onSearch?: (q: string) => void;
 }
 
 const ICON_MAP: Record<string, React.ElementType> = {
@@ -112,7 +113,7 @@ function getDailyFocus() {
 }
 
 export default function IntroPage({
-  onStart, onAdmin, onProductLibrary, onCompare, onJoinCode, onTrainingIQ, onHowItWorks,
+  onStart, onAdmin, onProductLibrary, onCompare, onJoinCode, onTrainingIQ, onHowItWorks, onSearch,
 }: IntroPageProps) {
   const { user, logout } = useAuth();
   const { settings } = useLandingSettings();
@@ -153,6 +154,7 @@ export default function IntroPage({
       onAdmin={onAdmin}
       onLogout={() => { logout(); }}
       externalChatTrigger={chatTrigger}
+      onSearch={onSearch}
     >
       <div className="px-4 sm:px-6 py-4 sm:py-6 space-y-5 sm:space-y-7" style={{ backgroundColor: "#0E1F33", minHeight: "100%" }}>
 

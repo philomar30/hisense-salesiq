@@ -13,6 +13,7 @@ interface HowItWorksPageProps {
   onCompare?: () => void;
   onSpecIQ?: () => void;
   onTrainingIQ?: () => void;
+  onSearch?: (q: string) => void;
 }
 
 interface Handout {
@@ -51,7 +52,7 @@ function formatBytes(bytes: number) {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-export default function HowItWorksPage({ onBack, onAdmin, onCompare, onSpecIQ, onTrainingIQ }: HowItWorksPageProps) {
+export default function HowItWorksPage({ onBack, onAdmin, onCompare, onSpecIQ, onTrainingIQ, onSearch }: HowItWorksPageProps) {
   const { user, logout } = useAuth();
   const isAdmin = user?.role === "developer_admin" || user?.role === "trainer";
 
@@ -196,6 +197,7 @@ export default function HowItWorksPage({ onBack, onAdmin, onCompare, onSpecIQ, o
       onHowItWorks={() => {}}
       onAdmin={onAdmin}
       onLogout={() => { logout(); onBack(); }}
+      onSearch={onSearch}
     >
       <div className="px-6 py-6 space-y-6" style={{ backgroundColor: "#0E1F33", minHeight: "100%" }}>
 

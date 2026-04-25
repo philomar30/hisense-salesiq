@@ -9,6 +9,7 @@ interface TrainingIQPageProps {
   onAdmin: () => void;
   onCompare?: () => void;
   onSpecIQ?: () => void;
+  onSearch?: (q: string) => void;
 }
 
 type StatusFilter = "all" | "inprogress" | "completed";
@@ -207,7 +208,7 @@ function ModuleItem({ mod, defaultOpen }: { mod: Module; defaultOpen?: boolean }
 }
 
 /* ── Main Page ─────────────────────────────────────────────────────────── */
-export default function TrainingIQPage({ onBack, onAdmin, onCompare, onSpecIQ }: TrainingIQPageProps) {
+export default function TrainingIQPage({ onBack, onAdmin, onCompare, onSpecIQ, onSearch }: TrainingIQPageProps) {
   const { user, logout } = useAuth();
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const isAdmin = user?.role === "developer_admin" || user?.role === "trainer";
@@ -241,6 +242,7 @@ export default function TrainingIQPage({ onBack, onAdmin, onCompare, onSpecIQ }:
       onHowItWorks={onBack}
       onAdmin={onAdmin}
       onLogout={() => { logout(); onBack(); }}
+      onSearch={onSearch}
     >
       <div className="px-6 py-6 space-y-6" style={{ backgroundColor: "#0E1F33", minHeight: "100%" }}>
 

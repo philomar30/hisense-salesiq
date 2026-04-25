@@ -11,6 +11,7 @@ import {
 interface CompareToolPageProps {
   onBack: () => void;
   onAdmin: () => void;
+  onSearch?: (q: string) => void;
 }
 
 const ACCENT   = "#00D4B8";
@@ -229,7 +230,7 @@ function CompareTable({
 
 // ─── Main page ─────────────────────────────────────────────────────────────────
 
-export default function CompareToolPage({ onBack, onAdmin }: CompareToolPageProps) {
+export default function CompareToolPage({ onBack, onAdmin, onSearch }: CompareToolPageProps) {
   const { user, logout } = useAuth();
   const { categories: catalogCategories, products: catalogProducts } = useCompareIQCatalog();
 
@@ -276,6 +277,7 @@ export default function CompareToolPage({ onBack, onAdmin }: CompareToolPageProp
       onHowItWorks={onBack}
       onAdmin={onAdmin}
       onLogout={() => { logout(); onBack(); }}
+      onSearch={onSearch}
       hideTopBar={false}
       compactSidebar={true}
     >

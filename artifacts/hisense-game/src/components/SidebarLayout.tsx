@@ -1,10 +1,58 @@
-import { type ReactNode, useState, useEffect } from "react";
-import { Search, Bell, MessageCircle, X } from "lucide-react";
+import { type ReactNode, useState, useEffect, useRef } from "react";
+import { Search, Bell, MessageCircle, X, Tv, Thermometer, Wind } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import SidebarNav, { type NavItem } from "./SidebarNav";
 import ChatWidget from "./ChatWidget";
 import { useAuth } from "@/context/AuthContext";
+import { fuzzyFilter } from "@/utils/fuzzySearch";
+import { ALL_TV_PRODUCTS } from "@/data/tvSpecData";
+import { ALL_COOLING_PRODUCTS } from "@/data/coolingSpecData";
+import { ALL_WM_PRODUCTS } from "@/data/wmSpecData";
 
+// ── Build flat search index ──────────────────────────────────────────────────
+interface SearchItem {
+  id: string;
+  name: string;
+  subtitle: string;
+  category: "TV" | "Cooling" | "Washing";
+  icon: ReactNode;
+  searchText: string;
+}
+
+const SEARCH_INDEX: SearchItem[] = [
+  ...ALL_TV_PRODUCTS.map(p => ({
+    id: p.id,
+    name: p.name,
+    subtitle: `${p.tier} · ${(p.specs?.display?.resolution ?? "")}`,
+    category: "TV" as const,
+    icon: <Tv className="w-3.5 h-3.5" />,
+    searchText: [p.name, p.tier, JSON.stringify(p.specs ?? {}), JSON.stringify(p.highlights ?? [])].join(" "),
+  })),
+  ...ALL_COOLING_PRODUCTS.map(p => ({
+    id: p.id,
+    name: p.name,
+    subtitle: `${p.typeLabel} · ${p.model}`,
+    category: "Cooling" as const,
+    icon: <Thermometer className="w-3.5 h-3.5" />,
+    searchText: [p.name, p.typeLabel, p.model, JSON.stringify(p.features ?? [])].join(" "),
+  })),
+  ...ALL_WM_PRODUCTS.map(p => ({
+    id: p.id,
+    name: p.name,
+    subtitle: `${p.typeLabel} · ${p.model}`,
+    category: "Washing" as const,
+    icon: <Wind className="w-3.5 h-3.5" />,
+    searchText: [p.name, p.typeLabel, p.model, JSON.stringify((p as Record<string,unknown>).features ?? [])].join(" "),
+  })),
+];
+
+const CAT_COLOR: Record<string, string> = {
+  TV:      "#0095D5",
+  Cooling: "#00D4B8",
+  Washing: "#6366F1",
+};
+
+// ── Props ────────────────────────────────────────────────────────────────────
 interface SidebarLayoutProps {
   active: NavItem;
   children: ReactNode;
@@ -19,6 +67,8 @@ interface SidebarLayoutProps {
   hideTopBar?: boolean;
   compactSidebar?: boolean;
   externalChatTrigger?: { prompt?: string; key: string };
+  /** Called when user submits a search — navigate to Spec IQ with this query pre-filled */
+  onSearch?: (query: string) => void;
 }
 
 export default function SidebarLayout({
@@ -27,12 +77,45 @@ export default function SidebarLayout({
   hideTopBar = false,
   compactSidebar = false,
   externalChatTrigger,
+  onSearch,
 }: SidebarLayoutProps) {
   const { user } = useAuth();
 
-  const [chatOpen, setChatOpen]   = useState(false);
+  const [chatOpen,   setChatOpen]   = useState(false);
   const [chatPrompt, setChatPrompt] = useState<string | undefined>(undefined);
 
+  // ── Search state ──────────────────────────────────────────────────────────
+  const [searchQuery,   setSearchQuery]   = useState("");
+  const [dropdownOpen,  setDropdownOpen]  = useState(false);
+  const searchRef = useRef<HTMLDivElement>(null);
+
+  const results = searchQuery.trim().length >= 2
+    ? fuzzyFilter(SEARCH_INDEX, searchQuery, item => item.searchText, 0.30).slice(0, 6)
+    : [];
+
+  // Close dropdown on outside click
+  useEffect(() => {
+    function handleClick(e: MouseEvent) {
+      if (searchRef.current && !searchRef.current.contains(e.target as Node)) {
+        setDropdownOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClick);
+    return () => document.removeEventListener("mousedown", handleClick);
+  }, []);
+
+  function handleSearchSubmit(query = searchQuery) {
+    if (!query.trim()) return;
+    setDropdownOpen(false);
+    if (onSearch) {
+      onSearch(query.trim());
+    } else {
+      // Fallback: navigate to Spec IQ
+      onSpecIQ();
+    }
+  }
+
+  // ── Chat ──────────────────────────────────────────────────────────────────
   useEffect(() => {
     if (externalChatTrigger) {
       setChatPrompt(externalChatTrigger.prompt);
@@ -82,21 +165,91 @@ export default function SidebarLayout({
               <span className="font-black text-sm" style={{ color: "#00D4B8" }}>SalesIQ</span>
             </div>
 
-            <div className="flex-1 relative max-w-lg">
-              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2"
-                style={{ color: "rgba(255,255,255,0.28)" }} />
+            {/* ── Search with live dropdown ── */}
+            <div className="flex-1 relative max-w-lg" ref={searchRef}>
+              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 z-10 pointer-events-none"
+                style={{ color: dropdownOpen ? "rgba(0,212,184,0.7)" : "rgba(255,255,255,0.28)" }} />
               <input
                 type="text"
+                value={searchQuery}
                 placeholder="Search products, features, comparisons…"
-                className="w-full rounded-xl py-2.5 pl-9 pr-4 text-sm focus:outline-none"
+                className="w-full rounded-xl py-2.5 pl-9 pr-4 text-sm focus:outline-none transition-colors"
                 style={{
                   backgroundColor: "rgba(255,255,255,0.06)",
-                  border: "1px solid rgba(255,255,255,0.09)",
-                  color: "rgba(255,255,255,0.75)",
+                  border: `1px solid ${dropdownOpen ? "rgba(0,212,184,0.45)" : "rgba(255,255,255,0.09)"}`,
+                  color: "rgba(255,255,255,0.85)",
+                  borderRadius: dropdownOpen && results.length > 0 ? "0.75rem 0.75rem 0 0" : "0.75rem",
                 }}
-                onFocus={e => { e.currentTarget.style.borderColor = "rgba(0,212,184,0.45)"; }}
-                onBlur={e => { e.currentTarget.style.borderColor = "rgba(255,255,255,0.09)"; }}
+                onChange={e => { setSearchQuery(e.target.value); setDropdownOpen(true); }}
+                onFocus={() => setDropdownOpen(true)}
+                onKeyDown={e => {
+                  if (e.key === "Enter") handleSearchSubmit();
+                  if (e.key === "Escape") { setDropdownOpen(false); setSearchQuery(""); }
+                }}
               />
+
+              {/* Live results dropdown */}
+              <AnimatePresence>
+                {dropdownOpen && results.length > 0 && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -4 }}
+                    transition={{ duration: 0.12 }}
+                    className="absolute left-0 right-0 top-full z-50 overflow-hidden"
+                    style={{
+                      backgroundColor: "#091729",
+                      border: "1px solid rgba(0,212,184,0.3)",
+                      borderTop: "none",
+                      borderRadius: "0 0 0.75rem 0.75rem",
+                      boxShadow: "0 8px 32px rgba(0,10,30,0.7)",
+                    }}>
+                    {results.map((item, i) => (
+                      <button
+                        key={item.id}
+                        className="w-full flex items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-white/6"
+                        style={{ borderTop: i > 0 ? "1px solid rgba(255,255,255,0.05)" : "none" }}
+                        onMouseDown={e => { e.preventDefault(); handleSearchSubmit(item.name); }}
+                      >
+                        <span className="flex items-center justify-center w-7 h-7 rounded-lg shrink-0"
+                          style={{ backgroundColor: CAT_COLOR[item.category] + "22", color: CAT_COLOR[item.category] }}>
+                          {item.icon}
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <p className="text-xs font-bold truncate" style={{ color: "#fff" }}>{item.name}</p>
+                          <p className="text-xs truncate" style={{ color: "rgba(255,255,255,0.42)" }}>{item.subtitle}</p>
+                        </div>
+                        <span className="text-xs px-2 py-0.5 rounded-full shrink-0 font-semibold"
+                          style={{ backgroundColor: CAT_COLOR[item.category] + "18", color: CAT_COLOR[item.category] }}>
+                          {item.category}
+                        </span>
+                      </button>
+                    ))}
+                    {/* View all link */}
+                    <button
+                      className="w-full px-4 py-2.5 text-xs font-bold text-left transition-colors hover:bg-white/6"
+                      style={{ color: "#00D4B8", borderTop: "1px solid rgba(255,255,255,0.06)" }}
+                      onMouseDown={e => { e.preventDefault(); handleSearchSubmit(); }}>
+                      View all results for "{searchQuery}" →
+                    </button>
+                  </motion.div>
+                )}
+                {dropdownOpen && searchQuery.trim().length >= 2 && results.length === 0 && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
+                    transition={{ duration: 0.12 }}
+                    className="absolute left-0 right-0 top-full z-50 px-4 py-3 text-xs text-center"
+                    style={{
+                      backgroundColor: "#091729",
+                      border: "1px solid rgba(255,255,255,0.09)",
+                      borderTop: "none",
+                      borderRadius: "0 0 0.75rem 0.75rem",
+                      color: "rgba(255,255,255,0.42)",
+                    }}>
+                    No products found — try "TV", "fridge", "washer", or a model name
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
 
             <button className="p-2.5 rounded-xl transition-colors hover:bg-white/8"

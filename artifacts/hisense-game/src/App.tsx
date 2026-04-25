@@ -49,6 +49,9 @@ function Game() {
     isAdminUrl() ? (localStorage.getItem("hq_auth_token") ? "admin" : "admin-login") : "intro"
   );
 
+  // Global search — set when user searches from any top bar and navigates to Spec IQ
+  const [globalSearch, setGlobalSearch] = useState("");
+
   // Keep-alive: ping the API server every 4 minutes
   useEffect(() => {
     const ping = () => fetch("/api/healthz", { method: "GET" }).catch(() => {});
@@ -265,15 +268,28 @@ function Game() {
             onCategorySelect={handleCategorySelect}
             onTrainingIQ={() => setStage("trainingIQ")}
             onHowItWorks={() => setStage("howItWorks")}
+            onSearch={q => { setGlobalSearch(q); setStage("productLibrary"); }}
           />
         )}
 
         {stage === "productLibrary" && (
-          <ProductLibraryPage key="productLibrary" onBack={handleBackToIntro} onAdmin={handleAdmin} onCompare={() => setStage("compare")} />
+          <ProductLibraryPage
+            key="productLibrary"
+            onBack={handleBackToIntro}
+            onAdmin={handleAdmin}
+            onCompare={() => setStage("compare")}
+            initialSearch={globalSearch}
+            onSearch={q => setGlobalSearch(q)}
+          />
         )}
 
         {stage === "compare" && (
-          <CompareToolPage key="compare" onBack={handleBackToIntro} onAdmin={handleAdmin} />
+          <CompareToolPage
+            key="compare"
+            onBack={handleBackToIntro}
+            onAdmin={handleAdmin}
+            onSearch={q => { setGlobalSearch(q); setStage("productLibrary"); }}
+          />
         )}
 
         {stage === "trainingIQ" && (
@@ -283,6 +299,7 @@ function Game() {
             onAdmin={handleAdmin}
             onCompare={() => setStage("compare")}
             onSpecIQ={() => setStage("productLibrary")}
+            onSearch={q => { setGlobalSearch(q); setStage("productLibrary"); }}
           />
         )}
 
@@ -294,6 +311,7 @@ function Game() {
             onCompare={() => setStage("compare")}
             onSpecIQ={() => setStage("productLibrary")}
             onTrainingIQ={() => setStage("trainingIQ")}
+            onSearch={q => { setGlobalSearch(q); setStage("productLibrary"); }}
           />
         )}
 
