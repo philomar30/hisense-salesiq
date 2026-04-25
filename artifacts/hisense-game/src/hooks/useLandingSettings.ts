@@ -13,6 +13,7 @@ export interface PopularProduct {
   img: string;
   name: string;
   sub: string;
+  link?: "specIQ" | "trainingIQ" | "quiz" | "compare";
 }
 
 export interface HeroSettings {
@@ -51,10 +52,10 @@ const DEFAULT_SETTINGS: LandingSettings = {
     { id: "howItWorks", label: "How it Works",   desc: "Technology handouts and product explainers.",  enabled: true, iconBg: "linear-gradient(135deg, #F59E0B, #D97706)" },
   ],
   popularProducts: [
-    { id: "p1", img: "/ur9-tv.jpg",          name: "ULED TV UR9",       sub: "MiniLED | 144Hz | Dolby Vision IQ" },
-    { id: "p2", img: "/pureview-door.jpg",   name: "PureView PX3-Pro",  sub: "601L | Multi Air Flow | Inverter"   },
-    { id: "p3", img: "/gorenje-g800.jpg",    name: "Gorenje G800",      sub: "Gas Range | Retro Style | 90cm"     },
-    { id: "p4", img: "/l9q-laser.jpg",       name: "Laser TV L9Q",      sub: "4K | Ultra-Short Throw | HiView"    },
+    { id: "p1", img: "/ur9-tv.jpg",          name: "ULED TV UR9",       sub: "MiniLED | 144Hz | Dolby Vision IQ", link: "specIQ"    },
+    { id: "p2", img: "/pureview-door.jpg",   name: "PureView PX3-Pro",  sub: "601L | Multi Air Flow | Inverter",   link: "specIQ"    },
+    { id: "p3", img: "/gorenje-g800.jpg",    name: "Gorenje G800",      sub: "Gas Range | Retro Style | 90cm",     link: "specIQ"    },
+    { id: "p4", img: "/l9q-laser.jpg",       name: "Laser TV L9Q",      sub: "4K | Ultra-Short Throw | HiView",    link: "trainingIQ" },
   ],
 };
 

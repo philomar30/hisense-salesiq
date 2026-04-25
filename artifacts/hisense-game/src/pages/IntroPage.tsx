@@ -189,25 +189,41 @@ export default function IntroPage({
               </button>
             </div>
             <div className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))" }}>
-              {popularProducts.map((prod, i) => (
-                <motion.div key={prod.id}
-                  initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 + i * 0.06 }}
-                  className="rounded-2xl overflow-hidden group cursor-pointer"
-                  style={{ backgroundColor: CARD_BG, border: CARD_BDR }}
-                  onClick={onProductLibrary}>
-                  <div className="relative" style={{ height: 140, backgroundColor: "#0C1015" }}>
-                    <img src={prod.img} alt={prod.name}
-                      className="w-full h-full object-contain p-3 transition-transform group-hover:scale-105" />
-                  </div>
-                  <div className="p-3.5">
-                    <p className="font-bold text-sm mb-0.5" style={{ color: "#ffffff" }}>{prod.name}</p>
-                    <p className="text-xs mb-2" style={{ color: "rgba(255,255,255,0.42)" }}>{prod.sub}</p>
-                    <button className="text-xs font-semibold hover:opacity-70 transition-opacity" style={{ color: "#00D4B8" }}>
-                      View Details →
-                    </button>
-                  </div>
-                </motion.div>
-              ))}
+              {popularProducts.map((prod, i) => {
+                const link = prod.link ?? "specIQ";
+                const ctaLabel =
+                  link === "trainingIQ" ? "Open Training →" :
+                  link === "quiz"       ? "Start Quiz →"    :
+                  link === "compare"    ? "Compare →"       :
+                                         "View Specs →";
+                const handleProdClick = () => {
+                  if (link === "trainingIQ") { onTrainingIQ?.(); return; }
+                  if (link === "quiz")       { handleStart(); return; }
+                  if (link === "compare")    { onCompare?.(); return; }
+                  onProductLibrary?.();
+                };
+                return (
+                  <motion.button key={prod.id}
+                    initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 + i * 0.06 }}
+                    className="rounded-2xl overflow-hidden group cursor-pointer text-left w-full"
+                    style={{ backgroundColor: CARD_BG, border: CARD_BDR }}
+                    onClick={handleProdClick}
+                    whileHover={{ scale: 1.02, borderColor: "rgba(0,212,184,0.25)" } as never}
+                    whileTap={{ scale: 0.98 } as never}>
+                    <div className="relative" style={{ height: 140, backgroundColor: "#0C1015" }}>
+                      <img src={prod.img} alt={prod.name}
+                        className="w-full h-full object-contain p-3 transition-transform group-hover:scale-105" />
+                    </div>
+                    <div className="p-3.5">
+                      <p className="font-bold text-sm mb-0.5" style={{ color: "#ffffff" }}>{prod.name}</p>
+                      <p className="text-xs mb-2" style={{ color: "rgba(255,255,255,0.42)" }}>{prod.sub}</p>
+                      <span className="text-xs font-semibold" style={{ color: "#00D4B8" }}>
+                        {ctaLabel}
+                      </span>
+                    </div>
+                  </motion.button>
+                );
+              })}
             </div>
           </section>
         )}

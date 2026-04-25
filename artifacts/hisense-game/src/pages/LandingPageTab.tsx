@@ -194,13 +194,28 @@ function ToolCardItem({
   );
 }
 
+const LINK_OPTIONS = [
+  { value: "specIQ",     label: "Spec IQ — Product Details" },
+  { value: "trainingIQ", label: "Training IQ — Training Material" },
+  { value: "quiz",       label: "Quiz IQ — Start Quiz" },
+  { value: "compare",    label: "Compare IQ — Competitor Comparison" },
+] as const;
+
+const LINK_BADGE: Record<string, { label: string; color: string }> = {
+  specIQ:     { label: "Spec IQ",     color: "#00D4B8" },
+  trainingIQ: { label: "Training IQ", color: "#8B5CF6" },
+  quiz:       { label: "Quiz IQ",     color: "#0EA5E9" },
+  compare:    { label: "Compare IQ",  color: "#4F46E5" },
+};
+
 /* ── Popular Product Editor ──────────────────────────────────────────── */
 function ProductItem({ product, onChange, onDelete }: { product: PopularProduct; onChange: (p: PopularProduct) => void; onDelete: () => void }) {
   const [open, setOpen] = useState(false);
   const [imgError, setImgError] = useState(false);
+  const badge = LINK_BADGE[product.link ?? "specIQ"] ?? LINK_BADGE["specIQ"];
 
   return (
-    <div className="rounded-xl border" style={{ borderColor: "rgba(255,255,255,0.08)", backgroundColor: "rgba(255,255,255,0.04)" }}>
+    <div className="rounded-xl border transition-all" style={{ borderColor: open ? "rgba(0,212,184,0.2)" : "rgba(255,255,255,0.08)", backgroundColor: "rgba(255,255,255,0.04)" }}>
       <div className="flex items-center gap-3 p-3">
         <div className="w-12 h-10 rounded-lg overflow-hidden shrink-0 flex items-center justify-center" style={{ backgroundColor: "#0C1015" }}>
           {product.img && !imgError
@@ -209,11 +224,20 @@ function ProductItem({ product, onChange, onDelete }: { product: PopularProduct;
         </div>
         <div className="flex-1 min-w-0">
           <p className="font-bold text-sm truncate" style={{ color: "#fff" }}>{product.name}</p>
-          <p className="text-xs truncate" style={{ color: "rgba(255,255,255,0.4)" }}>{product.sub}</p>
+          <div className="flex items-center gap-2 mt-0.5">
+            <p className="text-xs truncate" style={{ color: "rgba(255,255,255,0.4)" }}>{product.sub}</p>
+            <span className="text-xs font-bold px-1.5 py-0.5 rounded-md shrink-0"
+              style={{ backgroundColor: `${badge.color}20`, color: badge.color, border: `1px solid ${badge.color}40` }}>
+              → {badge.label}
+            </span>
+          </div>
         </div>
         <div className="flex items-center gap-1.5 shrink-0">
-          <button onClick={() => setOpen(o => !o)} className="p-1.5 rounded-lg" style={{ backgroundColor: "rgba(255,255,255,0.06)" }}>
-            {open ? <ChevronUp className="w-3.5 h-3.5" style={{ color: "rgba(255,255,255,0.5)" }} /> : <Edit3 className="w-3.5 h-3.5" style={{ color: "rgba(255,255,255,0.5)" }} />}
+          <button
+            onClick={() => setOpen(o => !o)}
+            className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all"
+            style={{ backgroundColor: open ? "rgba(0,212,184,0.12)" : "rgba(255,255,255,0.06)", color: open ? ACCENT : "rgba(255,255,255,0.5)", border: open ? `1px solid rgba(0,212,184,0.25)` : "1px solid transparent" }}>
+            {open ? <><ChevronUp className="w-3.5 h-3.5" /> Close</> : <><Edit3 className="w-3.5 h-3.5" /> Edit</>}
           </button>
           <button onClick={onDelete} className="p-1.5 rounded-lg" style={{ backgroundColor: "rgba(239,68,68,0.1)" }}>
             <Trash2 className="w-3.5 h-3.5" style={{ color: "#EF4444" }} />
@@ -238,6 +262,24 @@ function ProductItem({ product, onChange, onDelete }: { product: PopularProduct;
               <div>
                 <Label>Image URL or Path</Label>
                 <TextInput value={product.img} onChange={v => { setImgError(false); onChange({ ...product, img: v }); }} placeholder="/ur9-tv.jpg or https://…" />
+              </div>
+              <div>
+                <Label>When clicked — opens</Label>
+                <select
+                  value={product.link ?? "specIQ"}
+                  onChange={e => onChange({ ...product, link: e.target.value as PopularProduct["link"] })}
+                  className="w-full px-3 py-2 rounded-xl text-sm"
+                  style={{ backgroundColor: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.1)", color: "rgba(255,255,255,0.88)", outline: "none" }}
+                  onFocus={e => { e.currentTarget.style.borderColor = ACCENT; }}
+                  onBlur={e => { e.currentTarget.style.borderColor = "rgba(255,255,255,0.1)"; }}
+                >
+                  {LINK_OPTIONS.map(opt => (
+                    <option key={opt.value} value={opt.value} style={{ backgroundColor: "#0C1015" }}>{opt.label}</option>
+                  ))}
+                </select>
+                <p className="text-xs mt-1" style={{ color: "rgba(255,255,255,0.3)" }}>
+                  Promoters are taken to this section when they tap the product card on the home screen.
+                </p>
               </div>
             </div>
           </motion.div>
