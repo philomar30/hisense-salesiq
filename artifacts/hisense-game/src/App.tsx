@@ -16,6 +16,7 @@ import ResultsPage from "@/pages/ResultsPage";
 import AdminPage from "@/pages/AdminPage";
 import LoginPage from "@/pages/LoginPage";
 import AuthGatePage from "@/pages/AuthGatePage";
+import DivisionPickerModal from "@/pages/DivisionPickerModal";
 import { AchievementToast } from "@/components/AchievementToast";
 import { saveScore, buildScoreEntry } from "@/utils/scoreTracker";
 import type { ProductConfig, QuizAnswerRecord } from "@/data/types";
@@ -230,6 +231,11 @@ function Game() {
   // Gate: show login/signup page for all unauthenticated users (except admin-login flow)
   if (!user && stage !== "admin-login") {
     return <AuthGatePage onLoginSuccess={() => setStage("intro")} />;
+  }
+
+  // Gate: promoters must pick their division before entering the app
+  if (user?.role === "promoter" && !user.division) {
+    return <DivisionPickerModal />;
   }
 
   return (

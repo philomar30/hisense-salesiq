@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Eye, EyeOff, Lock, Mail, User, MapPin, Store, BarChart2, CheckCircle, Clock, Briefcase } from "lucide-react";
+import { Eye, EyeOff, Lock, Mail, User, MapPin, Store, BarChart2, CheckCircle, Clock, Briefcase, Tv2, WashingMachine, LayoutGrid } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 
 const ACCENT = "#00D4B8";
@@ -87,6 +87,7 @@ export default function AuthGatePage({ onLoginSuccess }: Props) {
   const [regCountry, setRegCountry]         = useState("");
   const [regDescription, setRegDescription] = useState("");
   const [regStore, setRegStore]             = useState("");
+  const [regDivision, setRegDivision]       = useState("");
   const [showRegPw, setShowRegPw]           = useState(false);
   const [regLoading, setRegLoading]         = useState(false);
   const [regError, setRegError]             = useState("");
@@ -110,7 +111,7 @@ export default function AuthGatePage({ onLoginSuccess }: Props) {
     e.preventDefault();
     setRegError("");
     setRegLoading(true);
-    const result = await register({ email: regEmail.trim(), password: regPassword, name: regName.trim(), country: regCountry, store: regStore.trim(), description: regDescription });
+    const result = await register({ email: regEmail.trim(), password: regPassword, name: regName.trim(), country: regCountry, store: regStore.trim(), description: regDescription, division: regDescription === "Promoter" ? regDivision || undefined : undefined });
     setRegLoading(false);
     if (result.error) { setRegError(result.error); return; }
     setRegState("pending");
@@ -301,6 +302,37 @@ export default function AuthGatePage({ onLoginSuccess }: Props) {
                     {regDescription === "Promoter" && (
                       <InputField label="Store / Location" value={regStore} onChange={setRegStore}
                         placeholder="e.g. LuLu Hypermarket, Dubai" icon={Store} />
+                    )}
+
+                    {/* ── 4. Division — only for Promoters ── */}
+                    {regDescription === "Promoter" && (
+                      <div>
+                        <label className="block text-xs font-semibold mb-2" style={{ color: LABEL_CLR }}>
+                          Which products do you sell?
+                        </label>
+                        <div className="grid grid-cols-3 gap-2">
+                          {([
+                            { id: "HA",   Icon: WashingMachine, label: "Home Appliances", short: "HA",     bg: "#0077B6" },
+                            { id: "AV",   Icon: Tv2,            label: "Audio & Visual",  short: "AV",     bg: "#7B2FF7" },
+                            { id: "both", Icon: LayoutGrid,     label: "Both",            short: "HA+AV",  bg: ACCENT_DARK },
+                          ] as const).map(({ id, Icon, short, bg }) => {
+                            const active = regDivision === id;
+                            return (
+                              <button key={id} type="button" onClick={() => setRegDivision(id)}
+                                className="flex flex-col items-center gap-1.5 py-3 rounded-xl border transition-all text-xs font-bold"
+                                style={{
+                                  backgroundColor: active ? `${bg}22` : "rgba(255,255,255,0.03)",
+                                  borderColor: active ? bg : "rgba(255,255,255,0.1)",
+                                  color: active ? "#fff" : "rgba(255,255,255,0.4)",
+                                  boxShadow: active ? `0 0 0 1px ${bg}` : "none",
+                                }}>
+                                <Icon className="w-4 h-4" style={{ color: active ? bg : "rgba(255,255,255,0.3)" }} />
+                                <span>{short}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
                     )}
 
                     {regError && (

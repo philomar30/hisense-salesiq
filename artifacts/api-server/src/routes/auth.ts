@@ -18,6 +18,7 @@ export interface JWTPayload {
   role: string;
   country: string;
   name: string;
+  division?: string | null;
 }
 
 export function signToken(payload: JWTPayload) {
@@ -62,15 +63,15 @@ router.post("/login", async (req, res) => {
 
   await db.update(usersTable).set({ lastLoginAt: new Date() }).where(eq(usersTable.id, user.id));
 
-  const token = signToken({ userId: user.id, email: user.email, role: user.role, country: user.country, name: user.name });
+  const token = signToken({ userId: user.id, email: user.email, role: user.role, country: user.country, name: user.name, division: user.division });
   const { passwordHash: _ph, ...safeUser } = user;
   return res.json({ token, user: safeUser });
 });
 
 // POST /api/auth/register — self-registration for promoters (saved as pending)
 router.post("/register", async (req, res) => {
-  const { email, password, name, country, store, description } = req.body as {
-    email?: string; password?: string; name?: string; country?: string; store?: string; description?: string;
+  const { email, password, name, country, store, description, division } = req.body as {
+    email?: string; password?: string; name?: string; country?: string; store?: string; description?: string; division?: string;
   };
 
   if (!email || !password || !name || !country) {
@@ -103,6 +104,7 @@ router.post("/register", async (req, res) => {
     country,
     store: store?.trim() ?? "",
     description: description?.trim() ?? "",
+    division: division ?? null,
     active: false,
     status: "pending",
     createdBy: "self-registration",
@@ -132,8 +134,8 @@ router.put("/me", async (req, res) => {
   const payload = verifyToken(auth.slice(7));
   if (!payload) return res.status(401).json({ error: "Invalid token" });
 
-  const { name, email, currentPassword, newPassword } = req.body as {
-    name?: string; email?: string; currentPassword?: string; newPassword?: string;
+  const { name, email, currentPassword, newPassword, division } = req.body as {
+    name?: string; email?: string; currentPassword?: string; newPassword?: string; division?: string;
   };
 
   const [user] = await db.select().from(usersTable).where(eq(usersTable.id, payload.userId)).limit(1);
@@ -152,6 +154,8 @@ router.put("/me", async (req, res) => {
 
   if (name?.trim()) updates.name = name.trim();
 
+  if (division !== undefined) updates.division = division || null;
+
   if (email?.trim()) {
     const emailNorm = email.toLowerCase().trim();
     if (emailNorm !== user.email) {
@@ -169,7 +173,7 @@ router.put("/me", async (req, res) => {
 
   // Return a fresh token with updated info
   const updated = { ...user, ...updates };
-  const token = signToken({ userId: updated.id, email: updated.email!, role: updated.role, country: updated.country, name: updated.name });
+  const token = signToken({ userId: updated.id, email: updated.email!, role: updated.role, country: updated.country, name: updated.name, division: updated.division });
   return res.json({ ok: true, token });
 });
 

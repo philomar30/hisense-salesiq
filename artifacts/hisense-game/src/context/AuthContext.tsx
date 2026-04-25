@@ -11,6 +11,7 @@ export interface AuthUser {
   store: string;
   active: boolean;
   status: string;
+  division?: string | null;
 }
 
 interface AuthState {
@@ -26,6 +27,7 @@ interface RegisterData {
   country: string;
   store?: string;
   description?: string;
+  division?: string;
 }
 
 interface AuthContextValue extends AuthState {
