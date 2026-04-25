@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { ChevronRight, Package, BarChart2, Megaphone, Shield, Zap, ArrowRight, GraduationCap, HelpCircle } from "lucide-react";
+import { ChevronRight, Package, BarChart2, Megaphone, Shield, Zap, ArrowRight, GraduationCap, HelpCircle, Star, TrendingUp, Target, Lightbulb } from "lucide-react";
 import type { ProductConfig } from "@/data/types";
 import SidebarLayout from "@/components/SidebarLayout";
 import { useAuth } from "@/context/AuthContext";
 import { useLandingSettings } from "@/hooks/useLandingSettings";
+import { useMyProgress } from "@/hooks/useMyProgress";
 
 interface IntroPageProps {
   onStart: (name: string, country: string, storeLocation: string, initialCategory?: ProductConfig["type"] | null) => void;
@@ -45,11 +46,78 @@ const CHAT_PROMPTS: Record<string, string> = {
 const CARD_BG  = "rgba(255,255,255,0.04)";
 const CARD_BDR = "1px solid rgba(255,255,255,0.08)";
 
+const DAILY_FOCUS = [
+  {
+    product: "ULED TV U7Q",
+    category: "TV",
+    tip: "Lead with Mini-LED backlighting — customers rarely expect this at the price. Mention 1,000+ dimming zones versus Samsung's 400.",
+    competitor: "vs Samsung Q70B: Same tier, Hisense delivers 40% more local dimming zones.",
+    icon: "📺",
+    color: "#0095D5",
+  },
+  {
+    product: "French Door Fridge RF525N4WC1",
+    category: "Cooling",
+    tip: "Ask if they store fruit and veg. Multi Air Flow with humidity control is the answer — it's invisible but felt every day.",
+    competitor: "vs LG LRMVS3006S: Equivalent capacity, Hisense adds Multi Air Flow at lower cost.",
+    icon: "🌡️",
+    color: "#00D4B8",
+  },
+  {
+    product: "Washer WF5S1245BW",
+    category: "Washing",
+    tip: "BLDC Inverter motor means quieter cycles and a 10-year motor warranty — that's a strong close for any hesitant buyer.",
+    competitor: "vs Samsung WW12T: Same drum capacity, Hisense wins on warranty and noise.",
+    icon: "🫧",
+    color: "#6366F1",
+  },
+  {
+    product: "ULED TV Q7Q",
+    category: "TV",
+    tip: "Quantum Dot + 144Hz is your gaming household pitch. Ask about their setup — PS5 and Xbox both run at 120Hz.",
+    competitor: "vs TCL QM8: Hisense Q7Q offers IMAX Enhanced certification TCL doesn't have.",
+    icon: "📺",
+    color: "#0095D5",
+  },
+  {
+    product: "Side-by-Side Fridge HS622E90XUK",
+    category: "Cooling",
+    tip: "Side-by-sides suit busy families who access both fridge and freezer constantly. Pitch the NoFrost system — no manual defrosting ever.",
+    competitor: "vs LG LSXS26326S: Comparable storage, Hisense costs AED 400–600 less.",
+    icon: "🌡️",
+    color: "#00D4B8",
+  },
+  {
+    product: "Washer WF10HD645BW",
+    category: "Washing",
+    tip: "10kg drum is the sweet spot for GCC families. Jet Wash cuts a 60-minute cycle to 15 minutes — lead with that for time-pressed customers.",
+    competitor: "vs Samsung WW10T: Same load, Hisense wins on speed wash and price.",
+    icon: "🫧",
+    color: "#6366F1",
+  },
+  {
+    product: "ULED TV A6Q",
+    category: "TV",
+    tip: "Entry-level doesn't mean basic. The A6Q delivers Dolby Vision + DTS:X at a price that shuts down competitor entry models.",
+    competitor: "vs TCL 55C635: Hisense A6Q has better HDR support and smoother motion handling.",
+    icon: "📺",
+    color: "#0095D5",
+  },
+];
+
+function getDailyFocus() {
+  const start = new Date(new Date().getFullYear(), 0, 0);
+  const dayOfYear = Math.floor((Date.now() - start.getTime()) / 86_400_000);
+  return DAILY_FOCUS[dayOfYear % DAILY_FOCUS.length];
+}
+
 export default function IntroPage({
   onStart, onAdmin, onProductLibrary, onCompare, onJoinCode, onTrainingIQ, onHowItWorks,
 }: IntroPageProps) {
   const { user, logout } = useAuth();
   const { settings } = useLandingSettings();
+  const progress = useMyProgress();
+  const focus = getDailyFocus();
   const [chatTrigger, setChatTrigger] = useState<{ prompt?: string; key: string } | undefined>(undefined);
   const [heroImgError, setHeroImgError] = useState(false);
 
@@ -123,7 +191,7 @@ export default function IntroPage({
                   <button onClick={onJoinCode}
                     className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-all hover:bg-white/10"
                     style={{ color: "rgba(255,255,255,0.7)", border: "1px solid rgba(255,255,255,0.15)" }}>
-                    🔑 Enter Join Code
+                    🔑 Join Session
                   </button>
                 )}
               </div>
@@ -146,6 +214,46 @@ export default function IntroPage({
             ) : null}
           </div>
         </motion.div>
+
+        {/* ── Progress Card ── */}
+        {!progress.loading && progress.quizzesTaken > 0 && (
+          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
+            className="rounded-2xl p-4 sm:p-5"
+            style={{ background: "linear-gradient(135deg, rgba(0,149,213,0.12) 0%, rgba(0,212,184,0.08) 100%)", border: "1px solid rgba(0,149,213,0.25)" }}>
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2">
+                <TrendingUp className="w-4 h-4" style={{ color: "#00D4B8" }} />
+                <span className="text-sm font-bold" style={{ color: "#ffffff" }}>Your Progress</span>
+              </div>
+              {progress.lastProductStudied && (
+                <button onClick={handleStart}
+                  className="text-xs font-semibold px-3 py-1 rounded-lg transition-all hover:opacity-80"
+                  style={{ backgroundColor: "rgba(0,212,184,0.15)", color: "#00D4B8", border: "1px solid rgba(0,212,184,0.2)" }}>
+                  Continue Training →
+                </button>
+              )}
+            </div>
+            <div className="grid grid-cols-3 gap-3">
+              <div className="text-center">
+                <p className="font-black text-xl sm:text-2xl" style={{ color: "#00D4B8" }}>{progress.quizzesTaken}</p>
+                <p className="text-xs mt-0.5" style={{ color: "rgba(255,255,255,0.5)" }}>Quizzes Done</p>
+              </div>
+              <div className="text-center">
+                <p className="font-black text-xl sm:text-2xl" style={{ color: "#00D4B8" }}>{progress.totalPoints.toLocaleString()}</p>
+                <p className="text-xs mt-0.5" style={{ color: "rgba(255,255,255,0.5)" }}>Total Points</p>
+              </div>
+              <div className="text-center">
+                <p className="font-black text-xl sm:text-2xl" style={{ color: "#00D4B8" }}>{progress.bestAccuracy}</p>
+                <p className="text-xs mt-0.5" style={{ color: "rgba(255,255,255,0.5)" }}>Best Score</p>
+              </div>
+            </div>
+            {progress.lastProductStudied && (
+              <p className="text-xs mt-3 pt-3" style={{ color: "rgba(255,255,255,0.4)", borderTop: "1px solid rgba(255,255,255,0.07)" }}>
+                Last studied: <span style={{ color: "rgba(255,255,255,0.7)" }}>{progress.lastProductStudied}</span>
+              </p>
+            )}
+          </motion.div>
+        )}
 
         {/* ── Smart Tools ── */}
         <section>
@@ -176,6 +284,60 @@ export default function IntroPage({
             })}
           </div>
         </section>
+
+        {/* ── Today's Focus ── */}
+        <motion.section initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.18 }}>
+          <div className="flex items-center gap-2 mb-3">
+            <Target className="w-4 h-4" style={{ color: "#F59E0B" }} />
+            <h2 className="font-bold text-lg" style={{ color: "#ffffff" }}>Today's Focus</h2>
+            <span className="text-xs px-2 py-0.5 rounded-full font-semibold ml-1"
+              style={{ backgroundColor: "rgba(245,158,11,0.15)", color: "#F59E0B", border: "1px solid rgba(245,158,11,0.25)" }}>
+              Daily
+            </span>
+          </div>
+          <div className="rounded-2xl overflow-hidden" style={{ border: "1px solid rgba(255,255,255,0.08)", backgroundColor: CARD_BG }}>
+            {/* Header */}
+            <div className="flex items-center gap-3 px-4 sm:px-5 py-3.5" style={{ borderBottom: "1px solid rgba(255,255,255,0.06)", background: `linear-gradient(90deg, ${focus.color}18, transparent)` }}>
+              <span className="text-xl">{focus.icon}</span>
+              <div>
+                <p className="font-bold text-sm" style={{ color: "#ffffff" }}>{focus.product}</p>
+                <p className="text-xs" style={{ color: "rgba(255,255,255,0.4)" }}>{focus.category} · Feature of the day</p>
+              </div>
+            </div>
+            {/* Content */}
+            <div className="grid sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x" style={{ borderColor: "rgba(255,255,255,0.06)" }}>
+              {/* Selling tip */}
+              <div className="px-4 sm:px-5 py-4 flex gap-3">
+                <Lightbulb className="w-4 h-4 mt-0.5 shrink-0" style={{ color: "#F59E0B" }} />
+                <div>
+                  <p className="text-xs font-bold mb-1.5 tracking-wide uppercase" style={{ color: "#F59E0B" }}>Selling Tip</p>
+                  <p className="text-xs leading-relaxed" style={{ color: "rgba(255,255,255,0.72)" }}>{focus.tip}</p>
+                </div>
+              </div>
+              {/* Competitor angle */}
+              <div className="px-4 sm:px-5 py-4 flex gap-3">
+                <Star className="w-4 h-4 mt-0.5 shrink-0" style={{ color: "#00D4B8" }} />
+                <div>
+                  <p className="text-xs font-bold mb-1.5 tracking-wide uppercase" style={{ color: "#00D4B8" }}>Competitor Edge</p>
+                  <p className="text-xs leading-relaxed" style={{ color: "rgba(255,255,255,0.72)" }}>{focus.competitor}</p>
+                </div>
+              </div>
+            </div>
+            {/* CTA */}
+            <div className="px-4 sm:px-5 py-3 flex gap-2" style={{ borderTop: "1px solid rgba(255,255,255,0.06)" }}>
+              <button onClick={onCompare}
+                className="text-xs font-semibold px-3 py-1.5 rounded-lg transition-all hover:opacity-80"
+                style={{ backgroundColor: "rgba(0,212,184,0.12)", color: "#00D4B8", border: "1px solid rgba(0,212,184,0.2)" }}>
+                Compare IQ →
+              </button>
+              <button onClick={handleStart}
+                className="text-xs font-semibold px-3 py-1.5 rounded-lg transition-all hover:opacity-80"
+                style={{ backgroundColor: "rgba(255,255,255,0.06)", color: "rgba(255,255,255,0.7)", border: "1px solid rgba(255,255,255,0.1)" }}>
+                Quiz IQ →
+              </button>
+            </div>
+          </div>
+        </motion.section>
 
         {/* ── Popular Products ── */}
         {popularProducts.length > 0 && (
