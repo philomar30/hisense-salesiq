@@ -100,31 +100,31 @@ export default function TrainerDashboard({ onLogout, onHome }: TrainerDashboardP
         </div>
       </nav>
 
-      <div className="max-w-5xl mx-auto px-4 pt-6">
+      <div className="max-w-5xl mx-auto px-3 sm:px-4 pt-3 sm:pt-6">
 
         {/* ── Welcome banner ── */}
-        <div className="rounded-2xl p-5 mb-6 border"
+        <div className="rounded-2xl p-3 sm:p-5 mb-3 sm:mb-6 border"
           style={{ background: "linear-gradient(135deg, rgba(0,212,184,0.08) 0%, rgba(0,158,138,0.06) 100%)", borderColor: "rgba(0,212,184,0.18)" }}>
-          <div className="flex items-center justify-between flex-wrap gap-4">
+          <div className="flex items-center justify-between flex-wrap gap-2 sm:gap-4">
             <div>
-              <p className="text-xs font-bold uppercase tracking-wider mb-1" style={{ color: "#00D4B8" }}>Welcome back</p>
-              <h1 className="font-black text-xl text-white">{user?.name}</h1>
-              <p className="text-sm mt-0.5" style={{ color: "rgba(255,255,255,0.5)" }}>
+              <p className="text-[10px] sm:text-xs font-bold uppercase tracking-wider mb-0.5" style={{ color: "#00D4B8" }}>Welcome back</p>
+              <h1 className="font-black text-base sm:text-xl text-white leading-tight">{user?.name}</h1>
+              <p className="text-[11px] sm:text-sm mt-0.5" style={{ color: "rgba(255,255,255,0.5)" }}>
                 Managing promoters in <span className="font-bold" style={{ color: "#00D4B8" }}>
                   {COUNTRY_FLAG[user?.country ?? ""] ?? ""} {user?.country}
                 </span>
               </p>
             </div>
             {/* Quick stats */}
-            <div className="flex gap-4 flex-wrap">
+            <div className="flex gap-3 sm:gap-4 flex-wrap">
               {[
                 { label: "Sessions",   value: loading ? "…" : String(stats.sessions),                           color: "#00D4B8" },
                 { label: "Avg Points", value: loading ? "…" : String(stats.avgScore),                           color: "#4ADE80" },
                 { label: "Top Score",  value: loading || !stats.top ? "…" : String(stats.top.totalPoints),      color: "#FBBF24" },
               ].map(s => (
                 <div key={s.label} className="text-center">
-                  <p className="font-black text-xl" style={{ color: s.color }}>{s.value}</p>
-                  <p className="text-xs font-semibold" style={{ color: "#64748B" }}>{s.label}</p>
+                  <p className="font-black text-base sm:text-xl" style={{ color: s.color }}>{s.value}</p>
+                  <p className="text-[10px] sm:text-xs font-semibold" style={{ color: "#64748B" }}>{s.label}</p>
                 </div>
               ))}
             </div>
@@ -132,18 +132,18 @@ export default function TrainerDashboard({ onLogout, onHome }: TrainerDashboardP
         </div>
 
         {/* ── Tab navigation ── */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-6">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2 mb-3 sm:mb-6">
           {TAB_CONFIG.map(t => (
             <button key={t.id} onClick={() => setTab(t.id)}
-              className="flex flex-col items-center gap-1.5 px-4 py-3 rounded-xl border transition-all text-center"
+              className="flex flex-col items-center gap-1 sm:gap-1.5 px-2 sm:px-4 py-2 sm:py-3 rounded-xl border transition-all text-center"
               style={{
                 backgroundColor: tab === t.id ? "rgba(0,212,184,0.10)" : "rgba(255,255,255,0.03)",
                 borderColor: tab === t.id ? "#00D4B8" : "rgba(255,255,255,0.08)",
                 color: tab === t.id ? "#00D4B8" : "#64748B",
               }}>
               <span style={{ color: tab === t.id ? "#00D4B8" : "#475569" }}>{t.icon}</span>
-              <span className="font-bold text-sm" style={{ color: tab === t.id ? "#fff" : "#94A3B8" }}>{t.label}</span>
-              <span className="text-xs hidden sm:block" style={{ color: tab === t.id ? "rgba(0,212,184,0.7)" : "#475569" }}>{t.desc}</span>
+              <span className="font-bold text-xs sm:text-sm" style={{ color: tab === t.id ? "#fff" : "#94A3B8" }}>{t.label}</span>
+              <span className="text-[10px] hidden sm:block" style={{ color: tab === t.id ? "rgba(0,212,184,0.7)" : "#475569" }}>{t.desc}</span>
             </button>
           ))}
         </div>

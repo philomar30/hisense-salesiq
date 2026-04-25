@@ -24,16 +24,16 @@ function CodeBadge({ code, isActive }: { code: string; isActive: boolean }) {
   return (
     <button
       onClick={copy}
-      className="flex items-center gap-2 px-3 py-1.5 rounded-xl font-mono font-bold text-sm transition-all hover:opacity-80"
+      className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg sm:rounded-xl font-mono font-bold text-[11px] sm:text-sm transition-all hover:opacity-80 shrink-0"
       style={{
         backgroundColor: isActive ? "rgba(0,174,240,0.15)" : "rgba(255,255,255,0.07)",
         color: isActive ? "#00AEF0" : "rgba(255,255,255,0.3)",
-        letterSpacing: "0.1em",
+        letterSpacing: "0.08em",
       }}
       title="Click to copy"
     >
       {code}
-      {copied ? <Check className="w-3.5 h-3.5 text-green-400" /> : <Copy className="w-3.5 h-3.5" />}
+      {copied ? <Check className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-green-400" /> : <Copy className="w-3 h-3 sm:w-3.5 sm:h-3.5" />}
     </button>
   );
 }
@@ -184,25 +184,25 @@ export default function SessionCodesTab() {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-5">
+      <div className="flex items-center justify-between mb-3 sm:mb-5">
         <div>
-          <h2 className="font-bold text-white text-base">Session Join Codes</h2>
-          <p className="text-xs text-muted-foreground mt-0.5">Generate codes for promoters to join training sessions without logging in</p>
+          <h2 className="font-bold text-white text-sm sm:text-base">Session Join Codes</h2>
+          <p className="text-[11px] sm:text-xs text-muted-foreground mt-0.5">Generate codes for promoters to join training sessions without logging in</p>
         </div>
         <button
           onClick={() => setShowAddModal(true)}
-          className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold text-black transition-all hover:opacity-90 shadow"
+          className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-bold text-black transition-all hover:opacity-90 shadow shrink-0"
           style={{ backgroundColor: "#00AEF0" }}
         >
-          <Plus className="w-4 h-4" />
+          <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           Generate Code
         </button>
       </div>
 
       {/* How it works note */}
-      <div className="rounded-2xl p-4 mb-5 border" style={{ backgroundColor: "rgba(0,174,240,0.06)", borderColor: "rgba(0,174,240,0.2)" }}>
-        <p className="text-xs font-semibold" style={{ color: "#00AEF0" }}>How join codes work</p>
-        <p className="text-xs mt-1" style={{ color: "rgba(255,255,255,0.5)" }}>
+      <div className="rounded-xl sm:rounded-2xl p-2.5 sm:p-4 mb-3 sm:mb-5 border" style={{ backgroundColor: "rgba(0,174,240,0.06)", borderColor: "rgba(0,174,240,0.2)" }}>
+        <p className="text-[11px] sm:text-xs font-semibold" style={{ color: "#00AEF0" }}>How join codes work</p>
+        <p className="text-[11px] sm:text-xs mt-0.5 sm:mt-1" style={{ color: "rgba(255,255,255,0.5)" }}>
           Share a code with promoters → they go to the app → click "Enter Code" → enter the code + their name, country, store → training begins. No login required.
         </p>
       </div>
@@ -210,13 +210,13 @@ export default function SessionCodesTab() {
       {loading ? (
         <div className="text-xs text-muted-foreground py-8 text-center">Loading codes…</div>
       ) : codes.length === 0 ? (
-        <div className="text-center py-12">
-          <div className="text-4xl mb-3">🔑</div>
+        <div className="text-center py-10 sm:py-12">
+          <div className="text-3xl sm:text-4xl mb-2 sm:mb-3">🔑</div>
           <p className="font-bold text-white text-sm mb-1">No codes yet</p>
           <p className="text-xs text-muted-foreground">Generate your first join code above</p>
         </div>
       ) : (
-        <div className="space-y-2">
+        <div className="space-y-1.5 sm:space-y-2">
           {codes.map(c => {
             const badge = divisionBadge(c.division);
             return (
@@ -225,7 +225,7 @@ export default function SessionCodesTab() {
                 layout
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="flex items-center gap-3 rounded-2xl px-4 py-3 border"
+                className="flex items-center gap-2 sm:gap-3 rounded-xl sm:rounded-2xl px-3 sm:px-4 py-2 sm:py-3 border"
                 style={{
                   backgroundColor: c.isActive ? "rgba(255,255,255,0.04)" : "rgba(255,255,255,0.02)",
                   borderColor: c.isActive ? "rgba(255,255,255,0.1)" : "rgba(255,255,255,0.05)",
@@ -234,15 +234,15 @@ export default function SessionCodesTab() {
               >
                 <CodeBadge code={c.code} isActive={c.isActive} />
                 <div className="flex-1 min-w-0">
-                  <div className="font-semibold text-sm text-white truncate">{c.name}</div>
-                  <div className="flex items-center gap-2 mt-0.5">
-                    <span className="text-xs rounded-full px-2 py-0.5 font-semibold" style={{ backgroundColor: badge.color, color: c.isActive ? "rgba(255,255,255,0.8)" : "rgba(255,255,255,0.4)" }}>
+                  <div className="font-semibold text-xs sm:text-sm text-white truncate">{c.name}</div>
+                  <div className="flex items-center gap-1.5 sm:gap-2 mt-0.5">
+                    <span className="text-[10px] sm:text-xs rounded-full px-1.5 sm:px-2 py-0.5 font-semibold" style={{ backgroundColor: badge.color, color: c.isActive ? "rgba(255,255,255,0.8)" : "rgba(255,255,255,0.4)" }}>
                       {badge.label}
                     </span>
-                    <span className="text-xs" style={{ color: "rgba(255,255,255,0.35)" }}>
+                    <span className="text-[10px] sm:text-xs" style={{ color: "rgba(255,255,255,0.35)" }}>
                       {c.usageCount} use{c.usageCount !== 1 ? "s" : ""}
                     </span>
-                    <span className="text-xs" style={{ color: "rgba(255,255,255,0.25)" }}>
+                    <span className="text-[10px] sm:text-xs" style={{ color: "rgba(255,255,255,0.25)" }}>
                       {new Date(c.createdAt).toLocaleDateString()}
                     </span>
                   </div>
