@@ -209,10 +209,20 @@ const LINK_BADGE: Record<string, { label: string; color: string }> = {
 };
 
 /* ── Popular Product Editor ──────────────────────────────────────────── */
-function ProductItem({ product, onChange, onDelete }: { product: PopularProduct; onChange: (p: PopularProduct) => void; onDelete: () => void }) {
+function ProductItem({ product, onChange, onDelete, onSave }: { product: PopularProduct; onChange: (p: PopularProduct) => void; onDelete: () => void; onSave: () => void }) {
   const [open, setOpen] = useState(false);
   const [imgError, setImgError] = useState(false);
+  const [justSaved, setJustSaved] = useState(false);
   const badge = LINK_BADGE[product.link ?? "specIQ"] ?? LINK_BADGE["specIQ"];
+
+  const handleSaveAndClose = () => {
+    onSave();
+    setJustSaved(true);
+    setTimeout(() => {
+      setJustSaved(false);
+      setOpen(false);
+    }, 900);
+  };
 
   return (
     <div className="rounded-xl border transition-all" style={{ borderColor: open ? "rgba(0,212,184,0.2)" : "rgba(255,255,255,0.08)", backgroundColor: "rgba(255,255,255,0.04)" }}>
@@ -280,6 +290,16 @@ function ProductItem({ product, onChange, onDelete }: { product: PopularProduct;
                 <p className="text-xs mt-1" style={{ color: "rgba(255,255,255,0.3)" }}>
                   Promoters are taken to this section when they tap the product card on the home screen.
                 </p>
+              </div>
+              <div className="pt-1 flex justify-end">
+                <button
+                  onClick={handleSaveAndClose}
+                  className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all active:scale-95"
+                  style={{ backgroundColor: justSaved ? "#10B981" : ACCENT, color: "#000", minWidth: 110 }}
+                >
+                  {justSaved ? <Check className="w-3.5 h-3.5" /> : <Save className="w-3.5 h-3.5" />}
+                  {justSaved ? "Saved!" : "Save Product"}
+                </button>
               </div>
             </div>
           </motion.div>
@@ -398,6 +418,7 @@ export default function LandingPageTab() {
               product={p}
               onChange={prod => updateProduct(i, prod)}
               onDelete={() => removeProduct(i)}
+              onSave={handleSave}
             />
           ))}
         </div>
