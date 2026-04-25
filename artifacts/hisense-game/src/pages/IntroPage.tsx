@@ -131,15 +131,15 @@ export default function IntroPage({
 
             {/* ── Right: FIFA image — full, uncropped, visible on all screen sizes ── */}
             {hero.imageUrl && !heroImgError ? (
-              <div className="relative flex-1 overflow-hidden rounded-b-2xl sm:rounded-r-2xl sm:rounded-bl-none" style={{ minHeight: 160 }}>
+              <div className="relative flex-1 rounded-b-2xl sm:rounded-r-2xl sm:rounded-bl-none" style={{ minHeight: 180 }}>
                 {/* Left-edge gradient blend */}
                 <div className="absolute left-0 top-0 bottom-0 w-12 z-10 pointer-events-none"
                   style={{ background: "linear-gradient(90deg, #0D2A20, transparent)" }} />
                 <img
                   src={hero.imageUrl}
                   alt="Hisense Official FIFA World Cup 2026 Sponsor"
-                  className="w-full h-full"
-                  style={{ objectFit: "cover", objectPosition: "center center", display: "block", maxHeight: 240 }}
+                  className="w-full"
+                  style={{ objectFit: "contain", objectPosition: "center bottom", display: "block", height: "auto" }}
                   onError={() => setHeroImgError(true)}
                 />
               </div>

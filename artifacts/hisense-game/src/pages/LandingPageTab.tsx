@@ -67,12 +67,13 @@ function HeroEditor({ settings, onChange }: { settings: ReturnType<typeof useLan
       </div>
 
       {/* Image preview */}
-      <div className="rounded-xl overflow-hidden border relative" style={{ borderColor: "rgba(255,255,255,0.1)", backgroundColor: "#091729", height: 180 }}>
+      <div className="rounded-xl overflow-hidden border relative" style={{ borderColor: "rgba(255,255,255,0.1)", backgroundColor: "#091729", minHeight: 180 }}>
         {settings.imageUrl && !imageError ? (
           <img
             src={settings.imageUrl}
             alt="Hero preview"
-            className="w-full h-full object-cover object-center"
+            className="w-full h-auto"
+            style={{ objectFit: "contain", objectPosition: "center bottom", display: "block" }}
             onError={() => setImageError(true)}
           />
         ) : (
