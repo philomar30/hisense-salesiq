@@ -18,6 +18,7 @@ import {
 import ContentLibraryTab from "./ContentLibraryTab";
 import AccountSettingsTab from "./AccountSettingsTab";
 import SpecIQAdminTab from "./SpecIQAdminTab";
+import CompareIQAdminTab from "./CompareIQAdminTab";
 import { useAuth } from "@/context/AuthContext";
 
 interface AdminPageProps {
@@ -27,7 +28,7 @@ interface AdminPageProps {
 
 type SortKey = keyof ScoreEntry;
 type SortDir = "asc" | "desc";
-type AdminTab = "landing" | "approvals" | "scores" | "content" | "categories" | "codes" | "users" | "account" | "speciq";
+type AdminTab = "landing" | "approvals" | "scores" | "content" | "categories" | "codes" | "users" | "account" | "speciq" | "compareiq";
 
 const CERT_COLOR: Record<string, string> = {
   Platinum: "text-cyan-300",
@@ -170,6 +171,7 @@ export default function AdminPage({ onLogout, onHome }: AdminPageProps) {
     { id: "codes",      label: "Codes",      icon: KeyRound },
     { id: "users",      label: "Users",      icon: Users },
     { id: "speciq",     label: "Spec IQ",    icon: TableIcon },
+    { id: "compareiq",  label: "Compare IQ", icon: BarChart3 },
     { id: "account",    label: "Account",    icon: Settings },
   ] as { id: AdminTab; label: string; icon: React.ElementType }[];
 
@@ -337,6 +339,12 @@ export default function AdminPage({ onLogout, onHome }: AdminPageProps) {
         {adminTab === "speciq" && (
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
             <SpecIQAdminTab />
+          </motion.div>
+        )}
+
+        {adminTab === "compareiq" && (
+          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="h-full">
+            <CompareIQAdminTab />
           </motion.div>
         )}
 
