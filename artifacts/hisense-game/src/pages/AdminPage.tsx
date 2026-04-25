@@ -185,7 +185,7 @@ export default function AdminPage({ onLogout, onHome }: AdminPageProps) {
   return (
     <div className="min-h-screen grid-bg pb-10">
       {/* Admin nav bar */}
-      <nav style={{ backgroundColor: "#0C1015", borderBottom: "1px solid rgba(0,212,184,0.12)", position: "sticky", top: 0, zIndex: 40 }}>
+      <nav style={{ backgroundColor: "#091729", borderBottom: "1px solid rgba(0,212,184,0.12)", position: "sticky", top: 0, zIndex: 40 }}>
         <div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-xl flex items-center justify-center font-black text-base text-white" style={{ background: "linear-gradient(135deg, #00D4B8, #009E8A)" }}>H</div>
@@ -276,7 +276,7 @@ export default function AdminPage({ onLogout, onHome }: AdminPageProps) {
               transition={{ duration: 0.15 }}
               className="absolute top-full left-0 right-0 mt-1 rounded-xl overflow-hidden"
               style={{
-                backgroundColor: "#0C1015",
+                backgroundColor: "#091729",
                 border: "1px solid rgba(0,212,184,0.18)",
                 boxShadow: "0 16px 48px rgba(0,0,0,0.6)",
               }}

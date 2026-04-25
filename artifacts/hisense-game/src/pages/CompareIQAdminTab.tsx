@@ -206,7 +206,7 @@ function NewProductForm({ catId, specRows, existingKeys, onSave, onCancel }:
             style={{ backgroundColor: "rgba(255,255,255,0.08)", border: `1px solid ${BORDER}`, color: "rgba(255,255,255,0.9)" }}
           >
             {BRAND_IDS.map(b => (
-              <option key={b} value={b} style={{ backgroundColor: "#0C1015" }}>{BRANDS[b].name}</option>
+              <option key={b} value={b} style={{ backgroundColor: "#091729" }}>{BRANDS[b].name}</option>
             ))}
           </select>
         </div>
@@ -385,10 +385,10 @@ export default function CompareIQAdminTab() {
   };
 
   return (
-    <div className="flex h-full" style={{ backgroundColor: "#111720", minHeight: "100%" }}>
+    <div className="flex h-full" style={{ backgroundColor: "#0E1F33", minHeight: "100%" }}>
 
       {/* ── Category sidebar ── */}
-      <aside className="w-48 shrink-0 border-r overflow-y-auto" style={{ borderColor: BORDER, backgroundColor: "#0C1015" }}>
+      <aside className="w-48 shrink-0 border-r overflow-y-auto" style={{ borderColor: BORDER, backgroundColor: "#091729" }}>
         <div className="px-3 py-3 border-b" style={{ borderColor: BORDER }}>
           <p className="text-xs font-black uppercase tracking-widest" style={{ color: "rgba(255,255,255,0.35)" }}>Categories</p>
         </div>

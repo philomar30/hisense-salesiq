@@ -46,7 +46,7 @@ export default function SidebarLayout({
   }
 
   return (
-    <div className="flex" style={{ minHeight: "100vh", backgroundColor: "#111720" }}>
+    <div className="flex" style={{ minHeight: "100vh", backgroundColor: "#0E1F33" }}>
       {/* Sidebar — hidden on small screens, shown md+ */}
       <div className="hidden md:flex">
         <SidebarNav
@@ -71,7 +71,7 @@ export default function SidebarLayout({
         {/* Top bar */}
         {!hideTopBar && (
           <div className="sticky top-0 z-30 px-5 py-3.5 flex items-center gap-3"
-            style={{ backgroundColor: "#0C1015", borderBottom: "1px solid rgba(255,255,255,0.07)" }}>
+            style={{ backgroundColor: "#091729", borderBottom: "1px solid rgba(255,255,255,0.07)" }}>
 
             {/* Mobile logo */}
             <div className="flex md:hidden items-center gap-2 mr-2">
@@ -137,9 +137,9 @@ export default function SidebarLayout({
             exit={{ opacity: 0, y: 24, scale: 0.96 }}
             transition={{ duration: 0.22, ease: "easeOut" }}
             className="fixed bottom-24 right-5 z-50 overflow-hidden rounded-2xl shadow-2xl"
-            style={{ width: 380, height: 560, border: "1px solid rgba(0,212,184,0.25)", backgroundColor: "#0C1015" }}>
+            style={{ width: 380, height: 560, border: "1px solid rgba(0,212,184,0.25)", backgroundColor: "#091729" }}>
             <div className="flex items-center justify-between px-4 py-3"
-              style={{ backgroundColor: "#0C1015", borderBottom: "1px solid rgba(255,255,255,0.07)" }}>
+              style={{ backgroundColor: "#091729", borderBottom: "1px solid rgba(255,255,255,0.07)" }}>
               <div className="flex items-center gap-2">
                 <div className="w-7 h-7 rounded-lg flex items-center justify-center"
                   style={{ background: "linear-gradient(135deg, #00D4B8, #009E8A)" }}>

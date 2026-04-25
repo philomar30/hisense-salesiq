@@ -67,7 +67,7 @@ function HeroEditor({ settings, onChange }: { settings: ReturnType<typeof useLan
       </div>
 
       {/* Image preview */}
-      <div className="rounded-xl overflow-hidden border relative" style={{ borderColor: "rgba(255,255,255,0.1)", backgroundColor: "#0C1015", height: 180 }}>
+      <div className="rounded-xl overflow-hidden border relative" style={{ borderColor: "rgba(255,255,255,0.1)", backgroundColor: "#091729", height: 180 }}>
         {settings.imageUrl && !imageError ? (
           <img
             src={settings.imageUrl}
@@ -264,7 +264,7 @@ function ProductItem({ product, onChange, onDelete, onSave }: { product: Popular
   return (
     <div className="rounded-xl border transition-all" style={{ borderColor: open ? "rgba(0,212,184,0.2)" : "rgba(255,255,255,0.08)", backgroundColor: "rgba(255,255,255,0.04)" }}>
       <div className="flex items-center gap-3 p-3">
-        <div className="w-12 h-10 rounded-lg overflow-hidden shrink-0 flex items-center justify-center" style={{ backgroundColor: "#0C1015" }}>
+        <div className="w-12 h-10 rounded-lg overflow-hidden shrink-0 flex items-center justify-center" style={{ backgroundColor: "#091729" }}>
           {product.img && !imgError
             ? <img src={product.img} alt={product.name} className="w-full h-full object-contain p-1" onError={() => setImgError(true)} />
             : <Image className="w-4 h-4" style={{ color: "rgba(255,255,255,0.2)" }} />}
@@ -364,7 +364,7 @@ function ProductItem({ product, onChange, onDelete, onSave }: { product: Popular
                   onBlur={e => { e.currentTarget.style.borderColor = "rgba(255,255,255,0.1)"; }}
                 >
                   {LINK_OPTIONS.map(opt => (
-                    <option key={opt.value} value={opt.value} style={{ backgroundColor: "#0C1015" }}>{opt.label}</option>
+                    <option key={opt.value} value={opt.value} style={{ backgroundColor: "#091729" }}>{opt.label}</option>
                   ))}
                 </select>
                 <p className="text-xs mt-1" style={{ color: "rgba(255,255,255,0.3)" }}>

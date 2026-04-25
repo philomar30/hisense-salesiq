@@ -31,7 +31,7 @@ const TIPS = [
   "Know your products better than your competitors know theirs.",
 ];
 
-const SIDEBAR_BG   = "#0C1015";
+const SIDEBAR_BG   = "#091729";
 const ACTIVE_BG    = "rgba(0,212,184,0.12)";
 const HOVER_BG     = "rgba(255,255,255,0.04)";
 const ACTIVE_CLR   = "#00D4B8";

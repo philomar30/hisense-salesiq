@@ -75,7 +75,7 @@ function AddCodeModal({ onClose, onCreated }: AddCodeModalProps) {
         animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.93 }}
         className="rounded-2xl shadow-2xl w-full max-w-md p-6"
-        style={{ backgroundColor: "#111827", border: "1px solid rgba(255,255,255,0.1)" }}
+        style={{ backgroundColor: "#102237", border: "1px solid rgba(255,255,255,0.1)" }}
       >
         <div className="flex items-center justify-between mb-5">
           <h3 className="font-bold text-white text-lg">Generate Join Code</h3>

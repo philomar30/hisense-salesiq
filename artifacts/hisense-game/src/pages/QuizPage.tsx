@@ -138,7 +138,7 @@ export default function QuizPage({ playerName, product, onComplete, onAchievemen
   };
 
   return (
-    <div className="min-h-screen flex flex-col" style={{ background: "#111720" }}>
+    <div className="min-h-screen flex flex-col" style={{ background: "#0E1F33" }}>
 
       {/* Top bar */}
       <div className="px-4 pt-4 pb-3 max-w-2xl mx-auto w-full">

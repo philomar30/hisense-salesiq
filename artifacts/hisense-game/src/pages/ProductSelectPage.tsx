@@ -116,7 +116,7 @@ export default function ProductSelectPage({ playerName, initialCategory, onSelec
 
       {/* Division tabs */}
       <div className="sticky top-16 z-30 px-4 sm:px-6 py-3 border-b"
-        style={{ backgroundColor: "#111720", borderColor: "rgba(255,255,255,0.08)" }}>
+        style={{ backgroundColor: "#0E1F33", borderColor: "rgba(255,255,255,0.08)" }}>
         <div className="max-w-4xl mx-auto flex gap-2 flex-wrap">
           {[
             { id: "all" as const, label: "All Products", icon: "📦" },

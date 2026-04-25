@@ -5,7 +5,7 @@ import { useAuth } from "@/context/AuthContext";
 
 const ACCENT = "#00D4B8";
 const ACCENT_DARK = "#009E8A";
-const BG = "#0C1015";
+const BG = "#091729";
 const CARD_BG = "rgba(255,255,255,0.04)";
 const CARD_BORDER = "rgba(255,255,255,0.08)";
 const LABEL_CLR = "rgba(255,255,255,0.55)";
@@ -259,9 +259,9 @@ export default function AuthGatePage({ onLoginSuccess }: Props) {
                           style={{ ...inputBase, color: regDescription ? "#ffffff" : "rgba(255,255,255,0.35)" }}
                           onFocus={e => { e.currentTarget.style.borderColor = ACCENT; e.currentTarget.style.boxShadow = "0 0 0 3px rgba(0,212,184,0.12)"; }}
                           onBlur={e => { e.currentTarget.style.borderColor = "rgba(255,255,255,0.1)"; e.currentTarget.style.boxShadow = "none"; }}>
-                          <option value="" style={{ backgroundColor: "#0C1015" }}>Select your role…</option>
+                          <option value="" style={{ backgroundColor: "#091729" }}>Select your role…</option>
                           {DESCRIPTION_OPTIONS.map(opt => (
-                            <option key={opt} value={opt} style={{ backgroundColor: "#0C1015" }}>{opt}</option>
+                            <option key={opt} value={opt} style={{ backgroundColor: "#091729" }}>{opt}</option>
                           ))}
                         </select>
                       </div>
@@ -292,8 +292,8 @@ export default function AuthGatePage({ onLoginSuccess }: Props) {
                           style={{ ...inputBase, color: regCountry ? "#ffffff" : "rgba(255,255,255,0.35)" }}
                           onFocus={e => { e.currentTarget.style.borderColor = ACCENT; e.currentTarget.style.boxShadow = "0 0 0 3px rgba(0,212,184,0.12)"; }}
                           onBlur={e => { e.currentTarget.style.borderColor = "rgba(255,255,255,0.1)"; e.currentTarget.style.boxShadow = "none"; }}>
-                          <option value="" style={{ backgroundColor: "#0C1015" }}>Select your country…</option>
-                          {GCC_COUNTRIES.map(c => <option key={c} value={c} style={{ backgroundColor: "#0C1015" }}>{c}</option>)}
+                          <option value="" style={{ backgroundColor: "#091729" }}>Select your country…</option>
+                          {GCC_COUNTRIES.map(c => <option key={c} value={c} style={{ backgroundColor: "#091729" }}>{c}</option>)}
                         </select>
                       </div>
                     </div>

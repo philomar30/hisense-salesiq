@@ -48,7 +48,7 @@ export default function TrainerDashboard({ onLogout, onHome }: TrainerDashboardP
     <div className="min-h-screen grid-bg pb-10">
 
       {/* ── Top nav ── */}
-      <nav style={{ backgroundColor: "#0C1015", borderBottom: "1px solid rgba(0,212,184,0.15)", position: "sticky", top: 0, zIndex: 40 }}>
+      <nav style={{ backgroundColor: "#091729", borderBottom: "1px solid rgba(0,212,184,0.15)", position: "sticky", top: 0, zIndex: 40 }}>
         <div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-xl flex items-center justify-center"

@@ -101,9 +101,9 @@ function SlotPicker({
                 className="w-full text-xs font-bold px-3 py-2 rounded-xl appearance-none pr-8 focus:outline-none"
                 style={{ backgroundColor: "rgba(255,255,255,0.07)", border: `1px solid ${slotColor}30`, color: "rgba(255,255,255,0.85)" }}
               >
-                <option value="" disabled style={{ backgroundColor: "#0C1015" }}>— Select model —</option>
+                <option value="" disabled style={{ backgroundColor: "#091729" }}>— Select model —</option>
                 {products.map(p => (
-                  <option key={p.id} value={p.id} style={{ backgroundColor: "#0C1015" }}>{p.name} · {p.tag}</option>
+                  <option key={p.id} value={p.id} style={{ backgroundColor: "#091729" }}>{p.name} · {p.tag}</option>
                 ))}
               </select>
               <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 pointer-events-none" style={{ color: "rgba(255,255,255,0.35)" }} />
@@ -279,11 +279,11 @@ export default function CompareToolPage({ onBack, onAdmin }: CompareToolPageProp
       hideTopBar={false}
       compactSidebar={true}
     >
-      <div style={{ backgroundColor: "#111720", minHeight: "100%" }}>
+      <div style={{ backgroundColor: "#0E1F33", minHeight: "100%" }}>
 
         {/* ── Page header ── */}
         <div className="px-5 sm:px-6 py-4 border-b flex items-center justify-between"
-          style={{ background: "linear-gradient(135deg, #0C1015 0%, #111720 100%)", borderColor: "rgba(255,255,255,0.07)" }}>
+          style={{ background: "linear-gradient(135deg, #091729 0%, #0E1F33 100%)", borderColor: "rgba(255,255,255,0.07)" }}>
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl flex items-center justify-center"
               style={{ background: "linear-gradient(135deg, #4F46E5, #7C3AED)" }}>
@@ -318,7 +318,7 @@ export default function CompareToolPage({ onBack, onAdmin }: CompareToolPageProp
                 initial={{ width: 0, opacity: 0 }} animate={{ width: 280, opacity: 1 }} exit={{ width: 0, opacity: 0 }}
                 transition={{ duration: 0.22 }}
                 className="shrink-0 border-r overflow-hidden"
-                style={{ borderColor: "rgba(255,255,255,0.07)", backgroundColor: "#0C1015" }}
+                style={{ borderColor: "rgba(255,255,255,0.07)", backgroundColor: "#091729" }}
               >
                 <div className="w-[280px] p-4 space-y-5 overflow-y-auto" style={{ maxHeight: "calc(100vh - 80px)" }}>
 

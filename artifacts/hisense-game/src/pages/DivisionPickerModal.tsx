@@ -5,7 +5,7 @@ import { useAuth } from "@/context/AuthContext";
 
 const ACCENT      = "#00D4B8";
 const ACCENT_DARK = "#009E8A";
-const BG          = "#0C1015";
+const BG          = "#091729";
 
 const DIVISIONS = [
   {

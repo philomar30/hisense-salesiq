@@ -221,7 +221,7 @@ function Game() {
   // Show loading spinner while auth is being restored
   if (authLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: "#0C1015" }}>
+      <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: "#091729" }}>
         <div className="w-8 h-8 rounded-full border-4 border-t-transparent animate-spin"
           style={{ borderColor: "rgba(0,212,184,0.25)", borderTopColor: "#00D4B8" }} />
       </div>

@@ -197,7 +197,7 @@ export default function HowItWorksPage({ onBack, onAdmin, onCompare, onSpecIQ, o
       onAdmin={onAdmin}
       onLogout={() => { logout(); onBack(); }}
     >
-      <div className="px-6 py-6 space-y-6" style={{ backgroundColor: "#111720", minHeight: "100%" }}>
+      <div className="px-6 py-6 space-y-6" style={{ backgroundColor: "#0E1F33", minHeight: "100%" }}>
 
         {/* ── Header ── */}
         <motion.div

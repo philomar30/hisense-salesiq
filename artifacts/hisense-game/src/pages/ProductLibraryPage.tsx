@@ -606,7 +606,7 @@ export default function ProductLibraryPage({ onBack, onAdmin, onCompare }: Produ
       </div>
 
       {/* ── Category tab bar ────────────────────────────────────────────── */}
-      <div className="sticky top-16 z-30 border-b overflow-x-auto" style={{ backgroundColor: "#0C1015", borderColor: "rgba(255,255,255,0.07)" }}>
+      <div className="sticky top-16 z-30 border-b overflow-x-auto" style={{ backgroundColor: "#091729", borderColor: "rgba(255,255,255,0.07)" }}>
         <div className="max-w-5xl mx-auto px-4 sm:px-6 flex gap-1 py-2 min-w-max">
           {categories.map(cat => {
             const active = cat.id === catId;
@@ -629,7 +629,7 @@ export default function ProductLibraryPage({ onBack, onAdmin, onCompare }: Produ
       </div>
 
       {/* ── Content ───────────────────────────────────────────────────── */}
-      <div className="px-4 sm:px-6 py-8" style={{ backgroundColor: "#111720" }}>
+      <div className="px-4 sm:px-6 py-8" style={{ backgroundColor: "#0E1F33" }}>
         <div className="max-w-5xl mx-auto">
           <AnimatePresence mode="wait">
             <motion.div key={`${brandId}-${catId}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.18 }}>

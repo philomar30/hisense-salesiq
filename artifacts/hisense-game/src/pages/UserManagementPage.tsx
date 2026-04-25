@@ -158,7 +158,7 @@ export default function UserManagementPage() {
                   className="w-full px-3 py-2 rounded-lg text-sm text-white border outline-none"
                   style={INPUT_STYLE}>
                   {availableRoles.map(r => (
-                    <option key={r} value={r} style={{ backgroundColor: "#1E293B" }}>{ROLE_META[r]?.label}</option>
+                    <option key={r} value={r} style={{ backgroundColor: "#1A3050" }}>{ROLE_META[r]?.label}</option>
                   ))}
                 </select>
               </div>
@@ -170,12 +170,12 @@ export default function UserManagementPage() {
                   style={INPUT_STYLE}>
                   {isAdmin && (form.role === "trainer" || form.role === "manager")
                     ? [ALL_OPTION, ...GCC_COUNTRIES].map(c => (
-                        <option key={c} value={c} style={{ backgroundColor: "#1E293B" }}>
+                        <option key={c} value={c} style={{ backgroundColor: "#1A3050" }}>
                           {c === "all" ? "All Countries" : c}
                         </option>
                       ))
                     : GCC_COUNTRIES.map(c => (
-                        <option key={c} value={c} style={{ backgroundColor: "#1E293B" }}>{c}</option>
+                        <option key={c} value={c} style={{ backgroundColor: "#1A3050" }}>{c}</option>
                       ))}
                 </select>
               </div>
@@ -301,10 +301,10 @@ export default function UserManagementPage() {
                               onChange={e => setEditState(s => ({ ...s, role: e.target.value as EditableRole }))}
                               className="w-full px-3 py-2 rounded-lg text-sm text-white border outline-none"
                               style={INPUT_STYLE}>
-                              <option value="promoter" style={{ backgroundColor: "#1E293B" }}>Promoter</option>
-                              <option value="trainer"  style={{ backgroundColor: "#1E293B" }}>Trainer</option>
+                              <option value="promoter" style={{ backgroundColor: "#1A3050" }}>Promoter</option>
+                              <option value="trainer"  style={{ backgroundColor: "#1A3050" }}>Trainer</option>
                               {isDevAdmin && (
-                                <option value="manager" style={{ backgroundColor: "#1E293B" }}>Manager</option>
+                                <option value="manager" style={{ backgroundColor: "#1A3050" }}>Manager</option>
                               )}
                             </select>
                           </div>
@@ -319,7 +319,7 @@ export default function UserManagementPage() {
                               className="w-full px-3 py-2 rounded-lg text-sm text-white border outline-none"
                               style={INPUT_STYLE}>
                               {[...(editState.role === "trainer" || editState.role === "manager" ? [ALL_OPTION] : []), ...GCC_COUNTRIES].map(c => (
-                                <option key={c} value={c} style={{ backgroundColor: "#1E293B" }}>
+                                <option key={c} value={c} style={{ backgroundColor: "#1A3050" }}>
                                   {c === "all" ? "All Countries" : c}
                                 </option>
                               ))}

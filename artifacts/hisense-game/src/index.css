@@ -31,36 +31,44 @@
 }
 
 :root {
-  /* Hisense blue primary (#00AEF0 = hsl(197 100% 47%)) replaces purple */
-  --primary: 197 100% 47%;
-  --primary-foreground: 210 40% 5%;
+  /* ── Hisense Brand Identity Palette ─────────────────────────────────────────
+     Accent teal  #00D4B8  hsl(174 100% 42%)  — brand primary
+     Hisense blue #0095D5  hsl(200 100% 42%)  — brand secondary
+     Deep navy bg #0E1F33  hsl(215 58% 13%)   — main surface
+     Mid navy     #152843  hsl(215 52% 18%)   — card surface
+     Sidebar navy #091729  hsl(215 64% 10%)   — deepest surface
+     Border       #1E3D5C  hsl(214 50% 24%)   — structural blue border
+  ─────────────────────────────────────────────────────────────────────────── */
 
-  /* Game dark theme (quiz, explorer, matching) */
-  --background: 216 52% 10%;
-  --foreground: 0 0% 98%;
-  --border: 216 30% 22%;
-  --input: 216 30% 18%;
-  --ring: 197 100% 47%;
-  --card: 216 45% 14%;
-  --card-foreground: 0 0% 98%;
-  --card-border: 216 30% 22%;
-  --popover: 216 45% 14%;
-  --popover-foreground: 0 0% 98%;
-  --popover-border: 216 30% 22%;
-  --secondary: 216 35% 20%;
-  --secondary-foreground: 0 0% 98%;
-  --muted: 216 30% 16%;
-  --muted-foreground: 216 18% 55%;
-  --accent: 197 100% 47%;
-  --accent-foreground: 210 40% 5%;
+  --primary: 197 100% 47%;           /* #00AEF0 Hisense blue */
+  --primary-foreground: 215 58% 8%;
+
+  /* Hisense Navy surfaces — blue-biased, not grey-black */
+  --background: 215 58% 13%;         /* #0E1F33 main bg */
+  --foreground: 210 55% 95%;         /* #E8F2FA warm-cool white */
+  --border: 214 50% 24%;             /* #1E3D5C solid blue border */
+  --input: 215 52% 18%;              /* #152843 */
+  --ring: 174 100% 42%;              /* #00D4B8 teal focus ring */
+  --card: 215 52% 18%;               /* #152843 card surface */
+  --card-foreground: 210 55% 95%;
+  --card-border: 214 50% 24%;
+  --popover: 215 58% 15%;
+  --popover-foreground: 210 55% 95%;
+  --popover-border: 214 50% 24%;
+  --secondary: 215 45% 22%;          /* #1A3050 */
+  --secondary-foreground: 210 55% 95%;
+  --muted: 215 50% 16%;              /* #102237 muted surface */
+  --muted-foreground: 207 37% 63%;   /* #7BAAC5 Hisense blue-gray */
+  --accent: 174 100% 42%;            /* #00D4B8 teal accent */
+  --accent-foreground: 215 58% 8%;
   --destructive: 0 84% 60%;
   --destructive-border: hsl(0 84% 60%);
-  --destructive-foreground: 0 0% 98%;
-  --chart-1: 197 100% 47%;
-  --chart-2: 142 71% 45%;
-  --chart-3: 39 100% 54%;
-  --chart-4: 214 80% 50%;
-  --chart-5: 350 84% 55%;
+  --destructive-foreground: 210 55% 95%;
+  --chart-1: 174 100% 42%;           /* teal */
+  --chart-2: 142 71% 45%;            /* green */
+  --chart-3: 39 100% 54%;            /* amber */
+  --chart-4: 197 100% 47%;           /* Hisense blue */
+  --chart-5: 350 84% 55%;            /* red */
 
   /* Kahoot answer button colors */
   --kahoot-red: #e21b3c;
@@ -71,27 +79,31 @@
   --app-font-sans: 'Montserrat', 'Inter', sans-serif;
   --app-font-display: 'Montserrat', sans-serif;
   --radius: 0.875rem;
-  --sidebar: 216 45% 11%;
-  --sidebar-foreground: 0 0% 98%;
-  --sidebar-border: 216 30% 20%;
-  --sidebar-primary: 197 100% 47%;
-  --sidebar-primary-foreground: 210 40% 5%;
-  --sidebar-accent: 216 35% 20%;
-  --sidebar-accent-foreground: 0 0% 98%;
-  --sidebar-ring: 197 100% 47%;
-  --elevate-1: rgba(255,255,255, .04);
-  --elevate-2: rgba(255,255,255, .08);
-  --button-outline: rgba(255,255,255, .10);
-  --badge-outline: rgba(255,255,255, .05);
+
+  /* Sidebar — deepest Hisense navy */
+  --sidebar: 215 64% 10%;            /* #091729 */
+  --sidebar-foreground: 210 55% 95%;
+  --sidebar-border: 214 50% 22%;
+  --sidebar-primary: 174 100% 42%;
+  --sidebar-primary-foreground: 215 58% 8%;
+  --sidebar-accent: 215 45% 22%;
+  --sidebar-accent-foreground: 210 55% 95%;
+  --sidebar-ring: 174 100% 42%;
+
+  /* Elevation — blue-tinted, not white-opacity only */
+  --elevate-1: rgba(0, 149, 213, 0.06);
+  --elevate-2: rgba(0, 149, 213, 0.10);
+  --button-outline: rgba(255,255,255, .12);
+  --badge-outline: rgba(0, 212, 184, 0.08);
   --primary-border: hsl(var(--primary));
   --secondary-border: hsl(var(--secondary));
   --muted-border: hsl(var(--muted));
   --accent-border: hsl(var(--accent));
-  --shadow-xs: 0px 2px 4px 0px rgba(0,0,0,0.4);
-  --shadow-sm: 0px 2px 8px 0px rgba(0,0,0,0.5);
-  --shadow: 0px 4px 16px 0px rgba(0,0,0,0.6);
-  --shadow-md: 0px 4px 24px 0px rgba(0,0,0,0.65);
-  --shadow-lg: 0px 8px 32px 0px rgba(0,0,0,0.7);
+  --shadow-xs: 0px 2px 4px 0px rgba(0,10,30,0.5);
+  --shadow-sm: 0px 2px 8px 0px rgba(0,10,30,0.6);
+  --shadow: 0px 4px 16px 0px rgba(0,10,30,0.65);
+  --shadow-md: 0px 4px 24px 0px rgba(0,10,30,0.7);
+  --shadow-lg: 0px 8px 32px 0px rgba(0,10,30,0.75);
   --tracking-normal: 0em;
   --spacing: 0.25rem;
 }
@@ -100,15 +112,15 @@
   * { @apply border-border; }
   body {
     @apply font-sans antialiased bg-background text-foreground;
-    background: radial-gradient(ellipse at top, hsl(216 52% 14%) 0%, hsl(216 52% 8%) 100%);
+    background: radial-gradient(ellipse at top left, hsl(215 58% 17%) 0%, hsl(215 60% 10%) 60%, hsl(215 64% 8%) 100%);
     min-height: 100vh;
   }
 }
 
 /* ── Light shell (Wayground-style pages: intro, product select) ─── */
 .wg-shell {
-  background-color: #111720;
-  color: #ffffff;
+  background-color: #0E1F33;
+  color: #E8F2FA;
   min-height: 100vh;
 }
 

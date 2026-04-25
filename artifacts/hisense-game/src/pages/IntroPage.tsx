@@ -86,7 +86,7 @@ export default function IntroPage({
       onLogout={() => { logout(); }}
       externalChatTrigger={chatTrigger}
     >
-      <div className="px-4 sm:px-6 py-4 sm:py-6 space-y-5 sm:space-y-7" style={{ backgroundColor: "#111720", minHeight: "100%" }}>
+      <div className="px-4 sm:px-6 py-4 sm:py-6 space-y-5 sm:space-y-7" style={{ backgroundColor: "#0E1F33", minHeight: "100%" }}>
 
         {/* ── Welcome Banner ── */}
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
@@ -210,7 +210,7 @@ export default function IntroPage({
                     onClick={handleProdClick}
                     whileHover={{ scale: 1.02, borderColor: "rgba(0,212,184,0.25)" } as never}
                     whileTap={{ scale: 0.98 } as never}>
-                    <div className="relative" style={{ height: 140, backgroundColor: "#0C1015" }}>
+                    <div className="relative" style={{ height: 140, backgroundColor: "#091729" }}>
                       <img src={prod.img} alt={prod.name}
                         className="w-full h-full object-contain p-3 transition-transform group-hover:scale-105" />
                     </div>

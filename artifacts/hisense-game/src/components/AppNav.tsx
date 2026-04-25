@@ -59,7 +59,7 @@ export default function AppNav({
 
   const navText     = isLight ? "#374151"   : "rgba(255,255,255,0.75)";
   const navHoverBg  = isLight ? "#F1F5F9"   : "rgba(0,212,184,0.1)";
-  const navHoverText = isLight ? "#0C1015"  : "#ffffff";
+  const navHoverText = isLight ? "#091729"  : "#ffffff";
 
   function NavBtn({ onClick, icon, label, active }: { onClick: () => void; icon: React.ReactNode; label: string; active?: boolean }) {
     const [hov, setHov] = useState(false);
@@ -75,7 +75,7 @@ export default function AppNav({
 
   return (
     <nav style={{
-      backgroundColor: isLight ? "#ffffff" : "#0C1015",
+      backgroundColor: isLight ? "#ffffff" : "#091729",
       borderBottom: isLight ? "1px solid #E2E8F0" : "1px solid rgba(0,212,184,0.12)",
       position: "sticky", top: 0, zIndex: 40,
       boxShadow: isLight ? "0 1px 8px rgba(0,0,0,0.06)" : "0 1px 8px rgba(0,0,0,0.3)",
@@ -87,7 +87,7 @@ export default function AppNav({
           <div className="w-9 h-9 rounded-xl flex items-center justify-center font-black text-lg text-white shadow-lg group-hover:scale-105 transition-transform"
             style={{ background: "linear-gradient(135deg, #00D4B8, #009E8A)" }}>H</div>
           <div className="leading-none">
-            <span className="font-black text-sm tracking-tight" style={{ color: isLight ? "#0C1015" : "#ffffff" }}>Hisense </span>
+            <span className="font-black text-sm tracking-tight" style={{ color: isLight ? "#091729" : "#ffffff" }}>Hisense </span>
             <span className="font-black text-sm tracking-tight" style={{ color: "#00D4B8" }}>SalesIQ</span>
           </div>
         </button>
@@ -206,7 +206,7 @@ export default function AppNav({
                   <div className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-black text-white"
                     style={{ backgroundColor: "#00D4B8" }}>{user.name[0]?.toUpperCase()}</div>
                   <div className="hidden sm:block text-start leading-none">
-                    <p className="text-xs font-bold" style={{ color: isLight ? "#0C1015" : "#ffffff" }}>{user.name}</p>
+                    <p className="text-xs font-bold" style={{ color: isLight ? "#091729" : "#ffffff" }}>{user.name}</p>
                     <p className="text-xs" style={{ color: "#00D4B8" }}>{ROLE_LABELS[user.role] ?? user.role}</p>
                   </div>
                   <ChevronDown className={`w-3 h-3 transition-transform ${showUserMenu ? "rotate-180" : ""}`} style={{ color: "#64748B" }} />
