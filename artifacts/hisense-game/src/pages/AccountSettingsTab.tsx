@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { User, Mail, Lock, CheckCircle, AlertCircle, Eye, EyeOff, Save, ShieldCheck, BookOpen, Users } from "lucide-react";
+import { User, Mail, Lock, CheckCircle, AlertCircle, Eye, EyeOff, Save, ShieldCheck, BookOpen, Users, Award } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { loadAllScores, type ScoreEntry } from "@/utils/scoreTracker";
 
 const TOKEN_KEY = "hq_auth_token";
 
@@ -56,6 +57,8 @@ export default function AccountSettingsTab() {
   const [pwErr,       setPwErr]       = useState("");
 
   const rm = ROLE_META[user?.role ?? "promoter"] ?? ROLE_META.promoter;
+  const [scores, setScores] = useState<ScoreEntry[]>([]);
+  useEffect(() => { setScores(loadAllScores()); }, []);
 
   async function callMe(body: Record<string, string>) {
     return fetch("/api/auth/me", {
@@ -230,6 +233,142 @@ export default function AccountSettingsTab() {
           {pwStatus === "saving" ? "Updating…" : "Update Password"}
         </button>
       </motion.form>
+
+      {/* ── SalesIQ Achievement Badges ── */}
+      <AchievementBadges scores={scores} />
     </div>
+  );
+}
+
+/* ── Achievement Badge Grid ──────────────────────────────────────────────── */
+interface BadgeDef {
+  id: string;
+  icon: string;
+  label: string;
+  desc: string;
+  color: string;
+  bg: string;
+  check: (scores: ScoreEntry[]) => boolean;
+}
+
+const BADGE_DEFS: BadgeDef[] = [
+  {
+    id: "bronze",    icon: "🥉", label: "Bronze Promoter",   color: "#D97706", bg: "rgba(217,119,6,0.12)",
+    desc: "Score 1,000+ pts in any quiz",
+    check: s => s.some(e => e.totalPoints >= 1000),
+  },
+  {
+    id: "silver",    icon: "🥈", label: "Silver Specialist", color: "#CBD5E1", bg: "rgba(203,213,225,0.10)",
+    desc: "Score 1,600+ pts in any quiz",
+    check: s => s.some(e => e.totalPoints >= 1600),
+  },
+  {
+    id: "gold",      icon: "🥇", label: "Gold Expert",       color: "#FFD700", bg: "rgba(255,215,0,0.11)",
+    desc: "Score 2,200+ pts in any quiz",
+    check: s => s.some(e => e.totalPoints >= 2200),
+  },
+  {
+    id: "platinum",  icon: "💎", label: "Platinum Legend",   color: "#67E8F9", bg: "rgba(103,232,249,0.10)",
+    desc: "Score 3,000 pts — perfect run",
+    check: s => s.some(e => e.totalPoints >= 3000),
+  },
+  {
+    id: "multi",     icon: "🌟", label: "Multi-Product Pro", color: "#A78BFA", bg: "rgba(167,139,250,0.10)",
+    desc: "Quiz on 3 or more different products",
+    check: s => new Set(s.map(e => e.productName)).size >= 3,
+  },
+  {
+    id: "quizmaster", icon: "🧠", label: "Quiz Master",      color: "#34D399", bg: "rgba(52,211,153,0.10)",
+    desc: "Complete 5 or more quizzes",
+    check: s => s.length >= 5,
+  },
+  {
+    id: "perfect",   icon: "🎯", label: "Perfect Score",     color: "#F472B6", bg: "rgba(244,114,182,0.10)",
+    desc: "Get 100% accuracy in a quiz",
+    check: s => s.some(e => e.quizScore === e.quizTotal && e.quizTotal > 0),
+  },
+  {
+    id: "streaker",  icon: "🔥", label: "On Fire",           color: "#FB923C", bg: "rgba(251,146,60,0.10)",
+    desc: "Complete a quiz 3 days in a row",
+    check: () => false,
+  },
+];
+
+function AchievementBadges({ scores }: { scores: ScoreEntry[] }) {
+  const earned  = BADGE_DEFS.filter(b => b.check(scores));
+  const locked  = BADGE_DEFS.filter(b => !b.check(scores));
+  const hasAny  = earned.length > 0;
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}
+      className="rounded-2xl p-5 space-y-4"
+      style={{ background: "rgba(255,255,255,0.03)", border: CARD_BDR }}
+    >
+      <div className="flex items-center gap-2.5">
+        <Award className="w-4 h-4" style={{ color: "#FFD700" }} />
+        <h3 className="font-black text-white">SalesIQ Achievements</h3>
+        {hasAny && (
+          <span className="text-xs font-black px-2 py-0.5 rounded-full ml-auto" style={{ backgroundColor: "rgba(255,215,0,0.12)", color: "#FFD700" }}>
+            {earned.length}/{BADGE_DEFS.length} earned
+          </span>
+        )}
+      </div>
+
+      {!hasAny && (
+        <p className="text-sm" style={{ color: "rgba(255,255,255,0.38)" }}>
+          Complete quizzes to earn achievement badges. Your first badge unlocks at 1,000 points.
+        </p>
+      )}
+
+      {/* Overall level progress */}
+      {scores.length > 0 && (
+        <div>
+          <div className="flex items-center justify-between mb-1">
+            <p className="text-xs font-bold" style={{ color: "rgba(255,255,255,0.45)" }}>Achievement Progress</p>
+            <p className="text-xs font-black" style={{ color: "#FFD700" }}>{earned.length}/{BADGE_DEFS.length}</p>
+          </div>
+          <div className="h-2 rounded-full overflow-hidden" style={{ backgroundColor: "rgba(255,255,255,0.08)" }}>
+            <div className="h-full rounded-full transition-all" style={{ width: `${Math.round((earned.length / BADGE_DEFS.length) * 100)}%`, background: "linear-gradient(90deg,#F59E0B,#FFD700)" }} />
+          </div>
+        </div>
+      )}
+
+      {/* Earned badges */}
+      {hasAny && (
+        <div>
+          <p className="text-xs font-bold mb-2 uppercase tracking-wider" style={{ color: "rgba(255,255,255,0.35)" }}>Earned</p>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            {earned.map((b, i) => (
+              <motion.div key={b.id}
+                initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: i * 0.07, type: "spring" }}
+                className="flex flex-col items-center text-center p-3 rounded-2xl"
+                style={{ backgroundColor: b.bg, border: `1px solid ${b.color}30` }}>
+                <div className="text-2xl mb-1">{b.icon}</div>
+                <p className="text-xs font-black mb-0.5" style={{ color: b.color }}>{b.label}</p>
+                <p className="text-xs leading-tight" style={{ color: "rgba(255,255,255,0.4)" }}>{b.desc}</p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Locked badges */}
+      {locked.length > 0 && (
+        <div>
+          <p className="text-xs font-bold mb-2 uppercase tracking-wider" style={{ color: "rgba(255,255,255,0.25)" }}>Locked</p>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            {locked.map(b => (
+              <div key={b.id} className="flex flex-col items-center text-center p-3 rounded-2xl"
+                style={{ backgroundColor: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.06)" }}>
+                <div className="text-2xl mb-1 grayscale opacity-30">{b.icon}</div>
+                <p className="text-xs font-black mb-0.5" style={{ color: "rgba(255,255,255,0.3)" }}>{b.label}</p>
+                <p className="text-xs leading-tight" style={{ color: "rgba(255,255,255,0.22)" }}>{b.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </motion.div>
   );
 }

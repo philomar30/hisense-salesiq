@@ -460,21 +460,37 @@ function ProductListView<T extends { type: string }>({
 
   return (
     <div>
-      {/* Sub-category pills */}
-      <div className="flex gap-2 flex-wrap mb-5">
-        <button onClick={() => setSubCat("all")} className="px-3 py-1.5 rounded-xl text-xs font-bold transition-all"
-          style={{ backgroundColor: subCat === "all" ? accent : "rgba(255,255,255,0.07)", color: subCat === "all" ? "#fff" : "rgba(255,255,255,0.5)" }}>
-          All ({allProducts.length})
+      {/* Sub-category chip bar */}
+      <div className="flex gap-2 mb-5 overflow-x-auto pb-1" style={{ scrollbarWidth: "none" }}>
+        <button
+          onClick={() => setSubCat("all")}
+          className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all shrink-0"
+          style={{
+            backgroundColor: subCat === "all" ? accent : "rgba(255,255,255,0.06)",
+            color: subCat === "all" ? "#fff" : "rgba(255,255,255,0.55)",
+            border: subCat === "all" ? "none" : "1px solid rgba(255,255,255,0.08)",
+            boxShadow: subCat === "all" ? `0 2px 12px ${accent}44` : "none",
+          }}>
+          All
+          <span className="text-xs font-black px-1.5 py-0.5 rounded-full"
+            style={{ backgroundColor: "rgba(0,0,0,0.25)" }}>{allProducts.length}</span>
         </button>
         {categories.map(cat => {
           const active = subCat === cat.type;
           const [gs, ge] = cat.gradient;
           return (
             <button key={cat.type} onClick={() => setSubCat(active ? "all" : cat.type)}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all"
-              style={{ background: active ? `linear-gradient(135deg,${gs},${ge})` : "rgba(255,255,255,0.07)", color: active ? "#fff" : "rgba(255,255,255,0.5)" }}>
-              {cat.icon} {cat.label}
-              <span className="rounded-full px-1.5 py-0.5" style={{ backgroundColor: "rgba(0,0,0,0.2)" }}>{cat.count}</span>
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all shrink-0"
+              style={{
+                background: active ? `linear-gradient(135deg,${gs},${ge})` : "rgba(255,255,255,0.06)",
+                color: active ? "#fff" : "rgba(255,255,255,0.55)",
+                border: active ? "none" : "1px solid rgba(255,255,255,0.08)",
+                boxShadow: active ? `0 2px 12px ${gs}44` : "none",
+              }}>
+              <span>{cat.icon}</span>
+              <span>{cat.label}</span>
+              <span className="text-xs font-black px-1.5 py-0.5 rounded-full"
+                style={{ backgroundColor: "rgba(0,0,0,0.22)" }}>{cat.count}</span>
             </button>
           );
         })}

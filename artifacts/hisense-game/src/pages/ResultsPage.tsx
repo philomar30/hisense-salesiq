@@ -47,6 +47,34 @@ function RankIcon({ rank }: { rank: string }) {
   return <span className="text-xs font-bold text-gray-400">{rank}</span>;
 }
 
+const PODIUM_CONFIG = {
+  1: { color: "#FFD700", bg: "rgba(255,215,0,0.12)", border: "rgba(255,215,0,0.35)", height: 68, crown: "👑" },
+  2: { color: "#CBD5E1", bg: "rgba(203,213,225,0.10)", border: "rgba(203,213,225,0.25)", height: 48, crown: "🥈" },
+  3: { color: "#D97706", bg: "rgba(217,119,6,0.10)",  border: "rgba(217,119,6,0.25)",  height: 38, crown: "🥉" },
+} as const;
+
+function PodiumSlot({ entry, rank, isSelf, avg }: { entry: ScoreEntry; rank: 1 | 2 | 3; isSelf: boolean; avg: number }) {
+  const cfg = PODIUM_CONFIG[rank];
+  const trend = entry.totalPoints >= avg ? "up" : "down";
+  const initials = entry.playerName.split(" ").map(w => w[0]).join("").toUpperCase().slice(0, 2);
+  return (
+    <div className={`flex flex-col items-center gap-1 flex-1 ${rank === 1 ? "order-2 -mb-0" : rank === 2 ? "order-1" : "order-3"}`} style={{ minWidth: 0 }}>
+      <div className="text-base mb-0.5">{cfg.crown}</div>
+      <div className="w-10 h-10 rounded-full flex items-center justify-center text-sm font-black border-2"
+        style={{ backgroundColor: cfg.bg, borderColor: cfg.border, color: cfg.color, boxShadow: isSelf ? `0 0 0 2px ${cfg.color}60` : "none" }}>
+        {initials}
+      </div>
+      <p className="font-bold text-xs text-white text-center truncate w-full px-1">{entry.playerName.split(" ")[0]}</p>
+      <p className="font-black text-xs" style={{ color: cfg.color }}>{entry.totalPoints.toLocaleString()}</p>
+      <span className={`text-xs font-bold ${trend === "up" ? "text-green-400" : "text-red-400"}`}>{trend === "up" ? "↑" : "↓"} vs avg</span>
+      <div className="w-full rounded-t-lg flex items-center justify-center font-black text-base"
+        style={{ height: cfg.height, backgroundColor: cfg.bg, border: `1px solid ${cfg.border}`, borderBottom: "none", color: cfg.color }}>
+        {rank}
+      </div>
+    </div>
+  );
+}
+
 export default function ResultsPage({
   playerName,
   product,
@@ -225,26 +253,50 @@ export default function ResultsPage({
           </div>
 
           {sortedScores.length > 0 ? (
-            <div className="space-y-1.5 mb-4">
-              {(showLeaderboard ? sortedScores : sortedScores.slice(0, 3)).map((s, i) => (
-                <div
-                  key={s.id}
-                  className={`flex items-center gap-3 px-3 py-2 rounded-xl text-sm ${
-                    s.playerName === playerName && s.totalPoints === totalPoints
-                      ? "bg-primary/10 border border-primary/30"
-                      : "bg-secondary/40"
-                  }`}
-                >
-                  <span className={`font-display font-black w-5 text-center shrink-0 ${
-                    i === 0 ? "text-yellow-400" : i === 1 ? "text-slate-300" : i === 2 ? "text-amber-600" : "text-muted-foreground"
-                  }`}>{i + 1}</span>
-                  <span className="font-bold text-white flex-1 truncate">{s.playerName}</span>
-                  <span className="text-xs text-muted-foreground shrink-0">{s.productName?.split(" ")[0]}</span>
-                  <span className="font-display text-primary font-black text-sm shrink-0">{s.totalPoints.toLocaleString()} pts</span>
-                  <RankIcon rank={s.rank} />
+            <>
+              {/* Podium — top 3 */}
+              {sortedScores.length >= 2 && (
+                <div className="flex items-end justify-center gap-3 mb-5 pt-2">
+                  {/* #2 */}
+                  {sortedScores[1] && (
+                    <PodiumSlot entry={sortedScores[1]} rank={2} isSelf={sortedScores[1].playerName === playerName && sortedScores[1].totalPoints === totalPoints} avg={sortedScores.reduce((s,e)=>s+e.totalPoints,0)/sortedScores.length} />
+                  )}
+                  {/* #1 — raised */}
+                  <PodiumSlot entry={sortedScores[0]} rank={1} isSelf={sortedScores[0].playerName === playerName && sortedScores[0].totalPoints === totalPoints} avg={sortedScores.reduce((s,e)=>s+e.totalPoints,0)/sortedScores.length} />
+                  {/* #3 */}
+                  {sortedScores[2] && (
+                    <PodiumSlot entry={sortedScores[2]} rank={3} isSelf={sortedScores[2].playerName === playerName && sortedScores[2].totalPoints === totalPoints} avg={sortedScores.reduce((s,e)=>s+e.totalPoints,0)/sortedScores.length} />
+                  )}
                 </div>
-              ))}
-            </div>
+              )}
+
+              {/* Ranked list — 4th and beyond (or all if only 1-2 scores) */}
+              <div className="space-y-1.5 mb-4">
+                {(showLeaderboard ? sortedScores : sortedScores.slice(0, Math.min(sortedScores.length, 5))).filter((_, i) => sortedScores.length >= 2 ? i >= 3 : true).map((s, relIdx) => {
+                  const absIdx = sortedScores.length >= 2 ? relIdx + 3 : relIdx;
+                  const avg = sortedScores.reduce((acc, e) => acc + e.totalPoints, 0) / sortedScores.length;
+                  const trend = s.totalPoints >= avg ? "up" : "down";
+                  const isSelf = s.playerName === playerName && s.totalPoints === totalPoints;
+                  return (
+                    <div key={s.id} className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm ${isSelf ? "bg-primary/10 border border-primary/30" : "bg-secondary/40"}`}>
+                      <span className="font-display font-black w-5 text-center shrink-0 text-muted-foreground">{absIdx + 1}</span>
+                      <div className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-black shrink-0" style={{ backgroundColor: "rgba(255,255,255,0.1)", color: "rgba(255,255,255,0.7)" }}>
+                        {s.playerName.charAt(0).toUpperCase()}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <span className="font-bold text-white text-sm truncate block">{s.playerName}</span>
+                        <span className="text-xs text-muted-foreground">{s.rank}</span>
+                      </div>
+                      <span className="text-xs text-muted-foreground shrink-0">{s.productName?.split(" ")[0]}</span>
+                      <span className={`text-xs font-bold shrink-0 ${trend === "up" ? "text-green-400" : "text-red-400"}`}>
+                        {trend === "up" ? "↑" : "↓"}
+                      </span>
+                      <span className="font-display text-primary font-black text-sm shrink-0">{s.totalPoints.toLocaleString()} pts</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </>
           ) : (
             <p className="text-xs text-muted-foreground mb-4">No scores saved yet.</p>
           )}
