@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   HelpCircle, FileText, Upload, Cpu, Wind, Thermometer, Tv, Droplets, Zap,
-  X, Download, Trash2, Loader2, CheckCircle, AlertCircle
+  X, Download, Trash2, Loader2, CheckCircle, AlertCircle, ArrowLeft
 } from "lucide-react";
 import SidebarLayout from "@/components/SidebarLayout";
 import { useAuth } from "@/context/AuthContext";
@@ -199,12 +199,19 @@ export default function HowItWorksPage({ onBack, onAdmin, onCompare, onSpecIQ, o
       onLogout={() => { logout(); onBack(); }}
       onSearch={onSearch}
     >
-      <div className="px-6 py-6 space-y-6" style={{ backgroundColor: "#0E1F33", minHeight: "100%" }}>
+      <div className="px-4 sm:px-6 py-5 sm:py-6 space-y-5 sm:space-y-6" style={{ backgroundColor: "#0E1F33", minHeight: "100%" }}>
+
+        {/* ── Mobile back button ── */}
+        <button onClick={onBack}
+          className="flex md:hidden items-center gap-1.5 text-xs font-bold hover:opacity-70 transition-opacity"
+          style={{ color: "rgba(255,255,255,0.45)" }}>
+          <ArrowLeft className="w-3.5 h-3.5" /> Back to Home
+        </button>
 
         {/* ── Header ── */}
         <motion.div
           initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
-          className="relative overflow-hidden rounded-2xl p-7"
+          className="relative overflow-hidden rounded-2xl p-5 sm:p-7"
           style={{ background: "linear-gradient(130deg, #1A0E00 0%, #2D1800 50%, #F59E0B12 100%)", border: CARD_BDR }}>
           <div style={{ position: "absolute", top: -40, right: -40, width: 200, height: 200, borderRadius: "50%", background: "radial-gradient(circle, rgba(245,158,11,0.18), transparent 70%)", pointerEvents: "none" }} />
           <div className="relative flex items-center gap-4">

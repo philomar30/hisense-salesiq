@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { GraduationCap, FileText, Video, BookOpen, ChevronRight, ChevronDown, ChevronUp, Plus, Lock, Play, CheckCircle, Circle, Clock } from "lucide-react";
+import { GraduationCap, FileText, Video, BookOpen, ChevronRight, ChevronDown, ChevronUp, Plus, Lock, Play, CheckCircle, Circle, Clock, ArrowLeft } from "lucide-react";
 import SidebarLayout from "@/components/SidebarLayout";
 import { useAuth } from "@/context/AuthContext";
 
@@ -244,12 +244,19 @@ export default function TrainingIQPage({ onBack, onAdmin, onCompare, onSpecIQ, o
       onLogout={() => { logout(); onBack(); }}
       onSearch={onSearch}
     >
-      <div className="px-6 py-6 space-y-6" style={{ backgroundColor: "#0E1F33", minHeight: "100%" }}>
+      <div className="px-4 sm:px-6 py-5 sm:py-6 space-y-5 sm:space-y-6" style={{ backgroundColor: "#0E1F33", minHeight: "100%" }}>
+
+        {/* ── Mobile back button ── */}
+        <button onClick={onBack}
+          className="flex md:hidden items-center gap-1.5 text-xs font-bold hover:opacity-70 transition-opacity"
+          style={{ color: "rgba(255,255,255,0.45)" }}>
+          <ArrowLeft className="w-3.5 h-3.5" /> Back to Home
+        </button>
 
         {/* ── Header ── */}
         <motion.div
           initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
-          className="relative overflow-hidden rounded-2xl p-7"
+          className="relative overflow-hidden rounded-2xl p-5 sm:p-7"
           style={{ background: "linear-gradient(130deg, #0F1A2E 0%, #0A1525 50%, #1A0A2E12 100%)", border: CARD_BDR }}
         >
           <div style={{ position: "absolute", top: -40, right: -40, width: 220, height: 220, borderRadius: "50%", background: "radial-gradient(circle, rgba(99,102,241,0.15), transparent 70%)", pointerEvents: "none" }} />

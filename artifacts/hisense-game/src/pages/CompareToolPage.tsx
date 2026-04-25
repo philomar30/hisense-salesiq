@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { BarChart2, Check, Minus, ChevronDown, ChevronRight, X, SlidersHorizontal, AlertCircle } from "lucide-react";
+import { BarChart2, Check, Minus, ChevronDown, ChevronRight, X, SlidersHorizontal, AlertCircle, ArrowLeft } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import SidebarLayout from "@/components/SidebarLayout";
 import { useAuth } from "@/context/AuthContext";
@@ -171,8 +171,9 @@ function CompareTable({
         })}
       </div>
 
-      {/* Spec rows */}
+      {/* Spec rows — horizontal scroll on mobile */}
       <div className="rounded-2xl overflow-hidden border" style={{ borderColor: "rgba(255,255,255,0.08)" }}>
+        <div className="overflow-x-auto">
         {category.specRows.map((row, i) => {
           const values = activeSlots.map(p => p.specs[row.key] ?? "—");
           const hisenseVal = hisenseSlot.specs[row.key] ?? "—";
@@ -217,6 +218,7 @@ function CompareTable({
             </div>
           );
         })}
+        </div>{/* /overflow-x-auto */}
       </div>
 
       {/* Promoter tip */}
@@ -284,20 +286,26 @@ export default function CompareToolPage({ onBack, onAdmin, onSearch }: CompareTo
       <div style={{ backgroundColor: "#0E1F33", minHeight: "100%" }}>
 
         {/* ── Page header ── */}
-        <div className="px-5 sm:px-6 py-4 border-b flex items-center justify-between"
+        <div className="px-4 sm:px-6 py-3.5 border-b flex items-center justify-between gap-2"
           style={{ background: "linear-gradient(135deg, #091729 0%, #0E1F33 100%)", borderColor: "rgba(255,255,255,0.07)" }}>
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl flex items-center justify-center"
+          <div className="flex items-center gap-2.5">
+            {/* Mobile back button */}
+            <button onClick={onBack}
+              className="flex md:hidden items-center justify-center w-8 h-8 rounded-xl mr-1 shrink-0 hover:bg-white/10 transition-colors"
+              style={{ border: "1px solid rgba(255,255,255,0.10)" }}>
+              <ArrowLeft className="w-4 h-4" style={{ color: "rgba(255,255,255,0.7)" }} />
+            </button>
+            <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
               style={{ background: "linear-gradient(135deg, #4F46E5, #7C3AED)" }}>
               <BarChart2 className="w-4 h-4 text-white" />
             </div>
             <div>
-              <h1 className="font-black text-xl text-white">Compare <span style={{ color: ACCENT }}>IQ</span></h1>
-              <p className="text-xs" style={{ color: "rgba(255,255,255,0.42)" }}>Build your own side-by-side comparison</p>
+              <h1 className="font-black text-lg sm:text-xl text-white">Compare <span style={{ color: ACCENT }}>IQ</span></h1>
+              <p className="text-xs hidden sm:block" style={{ color: "rgba(255,255,255,0.42)" }}>Build your own side-by-side comparison</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold px-2.5 py-1 rounded-full" style={{ backgroundColor: `${divisionColor}18`, color: divisionColor, border: `1px solid ${divisionColor}30` }}>
+            <span className="text-xs font-bold px-2.5 py-1 rounded-full hidden sm:inline-flex" style={{ backgroundColor: `${divisionColor}18`, color: divisionColor, border: `1px solid ${divisionColor}30` }}>
               {divisionLabel}
             </span>
             <button
@@ -305,24 +313,25 @@ export default function CompareToolPage({ onBack, onAdmin, onSearch }: CompareTo
               className="flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-xl transition-all"
               style={{ backgroundColor: panelOpen ? "rgba(99,102,241,0.15)" : "rgba(255,255,255,0.06)", color: panelOpen ? "#818CF8" : "rgba(255,255,255,0.5)", border: panelOpen ? "1px solid rgba(99,102,241,0.3)" : "1px solid rgba(255,255,255,0.08)" }}>
               <SlidersHorizontal className="w-3.5 h-3.5" />
-              {panelOpen ? "Hide picker" : "Open picker"}
+              <span className="hidden sm:inline">{panelOpen ? "Hide picker" : "Open picker"}</span>
+              <span className="sm:hidden">{panelOpen ? "Hide" : "Picker"}</span>
             </button>
           </div>
         </div>
 
-        {/* ── Main layout: picker | table ── */}
-        <div className="flex" style={{ minHeight: "calc(100vh - 80px)" }}>
+        {/* ── Main layout: stacked on mobile, side-by-side on desktop ── */}
+        <div className="flex flex-col md:flex-row" style={{ minHeight: "calc(100vh - 80px)" }}>
 
-          {/* ── Left picker panel ── */}
+          {/* ── Picker panel ── */}
           <AnimatePresence initial={false}>
             {panelOpen && (
               <motion.aside
-                initial={{ width: 0, opacity: 0 }} animate={{ width: 280, opacity: 1 }} exit={{ width: 0, opacity: 0 }}
-                transition={{ duration: 0.22 }}
-                className="shrink-0 border-r overflow-hidden"
+                initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.18 }}
+                className="w-full md:w-[280px] shrink-0 border-b md:border-b-0 md:border-r overflow-hidden"
                 style={{ borderColor: "rgba(255,255,255,0.07)", backgroundColor: "#091729" }}
               >
-                <div className="w-[280px] p-4 space-y-5 overflow-y-auto" style={{ maxHeight: "calc(100vh - 80px)" }}>
+                <div className="w-full p-4 space-y-5 overflow-y-auto max-h-[45vh] md:max-h-[calc(100vh-130px)]">
 
                   {/* Category picker */}
                   <div>
@@ -425,7 +434,7 @@ export default function CompareToolPage({ onBack, onAdmin, onSearch }: CompareTo
                 </div>
                 <h2 className="font-black text-xl text-white mb-2">Build Your Comparison</h2>
                 <p className="text-sm max-w-xs" style={{ color: "rgba(255,255,255,0.4)" }}>
-                  Use the picker panel on the left to choose a product category and the models you want to compare.
+                  Tap "Picker" to choose a product category and the models you want to compare.
                 </p>
                 {!panelOpen && (
                   <button onClick={() => setPanelOpen(true)}
