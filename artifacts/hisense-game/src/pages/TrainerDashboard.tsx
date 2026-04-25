@@ -48,17 +48,19 @@ export default function TrainerDashboard({ onLogout, onHome }: TrainerDashboardP
     <div className="min-h-screen grid-bg pb-10">
 
       {/* ── Top nav ── */}
-      <nav style={{ backgroundColor: "#0B1F3A", borderBottom: "1px solid rgba(0,174,240,0.2)", position: "sticky", top: 0, zIndex: 40 }}>
+      <nav style={{ backgroundColor: "#0C1015", borderBottom: "1px solid rgba(0,212,184,0.15)", position: "sticky", top: 0, zIndex: 40 }}>
         <div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-xl flex items-center justify-center font-black text-base text-white"
-              style={{ background: "linear-gradient(135deg, #00AEF0, #0077B6)" }}>H</div>
+            <div className="w-8 h-8 rounded-xl flex items-center justify-center"
+              style={{ background: "linear-gradient(135deg, #00D4B8, #009E8A)" }}>
+              <BarChart3 className="w-4 h-4 text-white" />
+            </div>
             <div>
-              <span className="font-black text-sm text-white">HISENSE </span>
-              <span className="font-black text-sm" style={{ color: "#00AEF0" }}>QUIZTASTIC</span>
+              <span className="font-black text-sm text-white">Hisense </span>
+              <span className="font-black text-sm" style={{ color: "#00D4B8" }}>SalesIQ</span>
               <span className="ml-2 text-xs font-bold px-2 py-0.5 rounded-full"
-                style={{ backgroundColor: "rgba(124,58,237,0.18)", color: "#A78BFA" }}>
-                Trainer Portal
+                style={{ backgroundColor: "rgba(0,212,184,0.12)", color: "#00D4B8" }}>
+                Trainer
               </span>
             </div>
           </div>
@@ -66,7 +68,7 @@ export default function TrainerDashboard({ onLogout, onHome }: TrainerDashboardP
           <div className="flex items-center gap-3">
             {/* Country badge */}
             <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold"
-              style={{ backgroundColor: "rgba(0,174,240,0.12)", color: "#00AEF0" }}>
+              style={{ backgroundColor: "rgba(0,212,184,0.08)", color: "#00D4B8" }}>
               <span>{COUNTRY_FLAG[user?.country ?? ""] ?? "🌍"}</span>
               <span>{user?.country ?? ""}</span>
             </div>
@@ -74,7 +76,7 @@ export default function TrainerDashboard({ onLogout, onHome }: TrainerDashboardP
             {/* User */}
             <div className="flex items-center gap-2">
               <div className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-black text-white"
-                style={{ backgroundColor: "#7C3AED" }}>{user?.name[0]?.toUpperCase()}</div>
+                style={{ backgroundColor: "#009E8A" }}>{user?.name[0]?.toUpperCase()}</div>
               <span className="hidden sm:block text-xs font-semibold text-white">{user?.name}</span>
             </div>
 
@@ -102,13 +104,13 @@ export default function TrainerDashboard({ onLogout, onHome }: TrainerDashboardP
 
         {/* ── Welcome banner ── */}
         <div className="rounded-2xl p-5 mb-6 border"
-          style={{ background: "linear-gradient(135deg, rgba(124,58,237,0.15) 0%, rgba(0,174,240,0.1) 100%)", borderColor: "rgba(124,58,237,0.25)" }}>
+          style={{ background: "linear-gradient(135deg, rgba(0,212,184,0.08) 0%, rgba(0,158,138,0.06) 100%)", borderColor: "rgba(0,212,184,0.18)" }}>
           <div className="flex items-center justify-between flex-wrap gap-4">
             <div>
-              <p className="text-xs font-bold uppercase tracking-wider mb-1" style={{ color: "#A78BFA" }}>Welcome back</p>
+              <p className="text-xs font-bold uppercase tracking-wider mb-1" style={{ color: "#00D4B8" }}>Welcome back</p>
               <h1 className="font-black text-xl text-white">{user?.name}</h1>
-              <p className="text-sm mt-0.5" style={{ color: "#94A3B8" }}>
-                Managing promoters in <span className="font-bold" style={{ color: "#00AEF0" }}>
+              <p className="text-sm mt-0.5" style={{ color: "rgba(255,255,255,0.5)" }}>
+                Managing promoters in <span className="font-bold" style={{ color: "#00D4B8" }}>
                   {COUNTRY_FLAG[user?.country ?? ""] ?? ""} {user?.country}
                 </span>
               </p>
@@ -116,9 +118,9 @@ export default function TrainerDashboard({ onLogout, onHome }: TrainerDashboardP
             {/* Quick stats */}
             <div className="flex gap-4 flex-wrap">
               {[
-                { label: "Sessions", value: loading ? "…" : String(stats.sessions), color: "#00AEF0" },
-                { label: "Avg Points", value: loading ? "…" : String(stats.avgScore), color: "#4ADE80" },
-                { label: "Top Score", value: loading || !stats.top ? "…" : String(stats.top.totalPoints), color: "#FBBF24" },
+                { label: "Sessions",   value: loading ? "…" : String(stats.sessions),                           color: "#00D4B8" },
+                { label: "Avg Points", value: loading ? "…" : String(stats.avgScore),                           color: "#4ADE80" },
+                { label: "Top Score",  value: loading || !stats.top ? "…" : String(stats.top.totalPoints),      color: "#FBBF24" },
               ].map(s => (
                 <div key={s.label} className="text-center">
                   <p className="font-black text-xl" style={{ color: s.color }}>{s.value}</p>
@@ -135,13 +137,13 @@ export default function TrainerDashboard({ onLogout, onHome }: TrainerDashboardP
             <button key={t.id} onClick={() => setTab(t.id)}
               className="flex flex-col items-center gap-1.5 px-4 py-3 rounded-xl border transition-all text-center"
               style={{
-                backgroundColor: tab === t.id ? "rgba(0,174,240,0.12)" : "rgba(255,255,255,0.03)",
-                borderColor: tab === t.id ? "#00AEF0" : "rgba(255,255,255,0.08)",
-                color: tab === t.id ? "#00AEF0" : "#64748B",
+                backgroundColor: tab === t.id ? "rgba(0,212,184,0.10)" : "rgba(255,255,255,0.03)",
+                borderColor: tab === t.id ? "#00D4B8" : "rgba(255,255,255,0.08)",
+                color: tab === t.id ? "#00D4B8" : "#64748B",
               }}>
-              <span style={{ color: tab === t.id ? "#00AEF0" : "#475569" }}>{t.icon}</span>
+              <span style={{ color: tab === t.id ? "#00D4B8" : "#475569" }}>{t.icon}</span>
               <span className="font-bold text-sm" style={{ color: tab === t.id ? "#fff" : "#94A3B8" }}>{t.label}</span>
-              <span className="text-xs hidden sm:block" style={{ color: tab === t.id ? "rgba(0,174,240,0.7)" : "#475569" }}>{t.desc}</span>
+              <span className="text-xs hidden sm:block" style={{ color: tab === t.id ? "rgba(0,212,184,0.7)" : "#475569" }}>{t.desc}</span>
             </button>
           ))}
         </div>
@@ -152,8 +154,8 @@ export default function TrainerDashboard({ onLogout, onHome }: TrainerDashboardP
           {tab === "codes" && (
             <div>
               <div className="flex items-center gap-3 mb-4">
-                <div className="w-8 h-8 rounded-xl flex items-center justify-center" style={{ backgroundColor: "rgba(0,174,240,0.15)" }}>
-                  <QrCode className="w-4 h-4" style={{ color: "#00AEF0" }} />
+                <div className="w-8 h-8 rounded-xl flex items-center justify-center" style={{ backgroundColor: "rgba(0,212,184,0.12)" }}>
+                  <QrCode className="w-4 h-4" style={{ color: "#00D4B8" }} />
                 </div>
                 <div>
                   <h2 className="font-black text-white text-base">Quiz Join Codes</h2>
@@ -167,8 +169,8 @@ export default function TrainerDashboard({ onLogout, onHome }: TrainerDashboardP
           {tab === "content" && (
             <div>
               <div className="flex items-center gap-3 mb-4">
-                <div className="w-8 h-8 rounded-xl flex items-center justify-center" style={{ backgroundColor: "rgba(0,174,240,0.15)" }}>
-                  <BookOpen className="w-4 h-4" style={{ color: "#00AEF0" }} />
+                <div className="w-8 h-8 rounded-xl flex items-center justify-center" style={{ backgroundColor: "rgba(0,212,184,0.12)" }}>
+                  <BookOpen className="w-4 h-4" style={{ color: "#00D4B8" }} />
                 </div>
                 <div>
                   <h2 className="font-black text-white text-base">Quiz Content</h2>
@@ -241,7 +243,7 @@ export default function TrainerDashboard({ onLogout, onHome }: TrainerDashboardP
                           </td>
                           <td className="px-4 py-3 text-xs" style={{ color: "#94A3B8" }}>{s.productName ?? "—"}</td>
                           <td className="px-4 py-3">
-                            <span className="font-bold text-xs" style={{ color: "#00AEF0" }}>{s.quizScore}/{s.quizTotal}</span>
+                            <span className="font-bold text-xs" style={{ color: "#00D4B8" }}>{s.quizScore}/{s.quizTotal}</span>
                           </td>
                           <td className="px-4 py-3 font-black text-xs" style={{ color: "#FBBF24" }}>{s.totalPoints.toLocaleString()}</td>
                           <td className="px-4 py-3">
