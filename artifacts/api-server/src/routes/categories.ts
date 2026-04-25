@@ -2,6 +2,7 @@ import { Router } from "express";
 import { db } from "@workspace/db";
 import { trainingCategoriesTable } from "@workspace/db/schema";
 import { eq } from "drizzle-orm";
+import { requireAuth } from "../middleware/requireAuth";
 
 const router = Router();
 
@@ -41,7 +42,7 @@ router.get("/categories", async (_req, res) => {
 });
 
 // POST /api/categories — create a new custom category
-router.post("/categories", async (req, res) => {
+router.post("/categories", requireAuth(["developer_admin", "manager"]), async (req, res) => {
   const { id, division, label, icon, gradientStart, gradientEnd, sortOrder } = req.body;
   if (!id || !division || !label) {
     return res.status(400).json({ error: "id, division, and label are required" });
@@ -75,7 +76,7 @@ router.post("/categories", async (req, res) => {
 });
 
 // PUT /api/categories/:id — update a category
-router.put("/categories/:id", async (req, res) => {
+router.put("/categories/:id", requireAuth(["developer_admin", "manager"]), async (req, res) => {
   const { id } = req.params;
   const { label, icon, gradientStart, gradientEnd, sortOrder } = req.body;
   try {
@@ -93,7 +94,7 @@ router.put("/categories/:id", async (req, res) => {
 });
 
 // DELETE /api/categories/:id — remove a custom category
-router.delete("/categories/:id", async (req, res) => {
+router.delete("/categories/:id", requireAuth(["developer_admin", "manager"]), async (req, res) => {
   const { id } = req.params;
   const isBuiltIn = BUILT_IN_CATEGORIES.some(b => b.id === id);
   if (isBuiltIn) {

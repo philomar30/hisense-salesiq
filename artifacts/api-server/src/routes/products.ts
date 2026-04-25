@@ -138,7 +138,7 @@ No markdown, no explanation — pure JSON array only.`,
       }
 
       const completion = await openai.chat.completions.create({
-        model: "gpt-4.1",
+        model: "gpt-4o",
         messages,
         temperature: 0.1,
         max_tokens: 2000,

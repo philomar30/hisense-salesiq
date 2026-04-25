@@ -2,6 +2,7 @@ import { Router } from "express";
 import { db } from "@workspace/db";
 import { sessionCodesTable } from "@workspace/db/schema";
 import { eq, sql } from "drizzle-orm";
+import { requireAuth } from "../middleware/requireAuth";
 
 const router = Router();
 
@@ -12,7 +13,7 @@ function generateCode(prefix = "HQ"): string {
 }
 
 // GET /api/codes — list all session codes (admin only)
-router.get("/codes", async (_req, res) => {
+router.get("/codes", requireAuth(["developer_admin", "manager", "trainer"]), async (_req, res) => {
   try {
     const codes = await db.select().from(sessionCodesTable).orderBy(sessionCodesTable.createdAt);
     res.json(codes.reverse());
@@ -23,7 +24,7 @@ router.get("/codes", async (_req, res) => {
 });
 
 // POST /api/codes — create a new session code
-router.post("/codes", async (req, res) => {
+router.post("/codes", requireAuth(["developer_admin", "manager"]), async (req, res) => {
   const { name, division = "all", createdBy = "Admin", expiresAt } = req.body;
   if (!name?.trim()) return res.status(400).json({ error: "name is required" });
   const code = generateCode("HQ");
@@ -66,7 +67,7 @@ router.get("/codes/validate/:code", async (req, res) => {
 });
 
 // PATCH /api/codes/:id — toggle active / update
-router.patch("/codes/:id", async (req, res) => {
+router.patch("/codes/:id", requireAuth(["developer_admin", "manager"]), async (req, res) => {
   const id = Number(req.params.id);
   const { isActive, name } = req.body;
   try {
@@ -83,7 +84,7 @@ router.patch("/codes/:id", async (req, res) => {
 });
 
 // DELETE /api/codes/:id
-router.delete("/codes/:id", async (req, res) => {
+router.delete("/codes/:id", requireAuth(["developer_admin", "manager"]), async (req, res) => {
   const id = Number(req.params.id);
   try {
     await db.delete(sessionCodesTable).where(eq(sessionCodesTable.id, id));

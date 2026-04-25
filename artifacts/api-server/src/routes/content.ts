@@ -1,6 +1,7 @@
 import { Router, type IRouter } from "express";
 import { db, quizQuestionsTable, productFeaturesTable, matchPairsTable } from "@workspace/db";
 import { eq, asc } from "drizzle-orm";
+import { requireAuth } from "../middleware/requireAuth";
 
 const router: IRouter = Router();
 
@@ -22,7 +23,7 @@ router.get("/content/:productId", async (req, res) => {
 
 // ─── Seed a product's content from static data ───────────────────────────────
 
-router.post("/content/:productId/seed", async (req, res) => {
+router.post("/content/:productId/seed", requireAuth(["developer_admin", "manager", "trainer"]), async (req, res) => {
   const { productId } = req.params;
   const { questions = [], features = [], matches = [] } = req.body ?? {};
   try {
@@ -84,7 +85,7 @@ router.post("/content/:productId/seed", async (req, res) => {
 
 // ─── Quiz Questions CRUD ─────────────────────────────────────────────────────
 
-router.post("/questions", async (req, res) => {
+router.post("/questions", requireAuth(["developer_admin", "manager", "trainer"]), async (req, res) => {
   const b = req.body;
   if (!b?.productId || !b?.question) return res.status(400).json({ error: "productId and question required" });
   try {
@@ -105,7 +106,7 @@ router.post("/questions", async (req, res) => {
   }
 });
 
-router.put("/questions/:id", async (req, res) => {
+router.put("/questions/:id", requireAuth(["developer_admin", "manager", "trainer"]), async (req, res) => {
   const id = Number(req.params.id);
   const b = req.body;
   try {
@@ -123,7 +124,7 @@ router.put("/questions/:id", async (req, res) => {
   }
 });
 
-router.delete("/questions/:id", async (req, res) => {
+router.delete("/questions/:id", requireAuth(["developer_admin", "manager", "trainer"]), async (req, res) => {
   try {
     await db.delete(quizQuestionsTable).where(eq(quizQuestionsTable.id, Number(req.params.id)));
     res.json({ ok: true });
@@ -134,7 +135,7 @@ router.delete("/questions/:id", async (req, res) => {
 
 // ─── Product Features CRUD ───────────────────────────────────────────────────
 
-router.post("/features", async (req, res) => {
+router.post("/features", requireAuth(["developer_admin", "manager", "trainer"]), async (req, res) => {
   const b = req.body;
   if (!b?.productId || !b?.name) return res.status(400).json({ error: "productId and name required" });
   try {
@@ -158,7 +159,7 @@ router.post("/features", async (req, res) => {
   }
 });
 
-router.put("/features/:id", async (req, res) => {
+router.put("/features/:id", requireAuth(["developer_admin", "manager", "trainer"]), async (req, res) => {
   const id = Number(req.params.id);
   const b = req.body;
   try {
@@ -177,7 +178,7 @@ router.put("/features/:id", async (req, res) => {
   }
 });
 
-router.delete("/features/:id", async (req, res) => {
+router.delete("/features/:id", requireAuth(["developer_admin", "manager", "trainer"]), async (req, res) => {
   try {
     await db.delete(productFeaturesTable).where(eq(productFeaturesTable.id, Number(req.params.id)));
     res.json({ ok: true });
@@ -188,7 +189,7 @@ router.delete("/features/:id", async (req, res) => {
 
 // ─── Match Pairs CRUD ────────────────────────────────────────────────────────
 
-router.post("/matches", async (req, res) => {
+router.post("/matches", requireAuth(["developer_admin", "manager", "trainer"]), async (req, res) => {
   const b = req.body;
   if (!b?.productId || !b?.term) return res.status(400).json({ error: "productId and term required" });
   try {
@@ -205,7 +206,7 @@ router.post("/matches", async (req, res) => {
   }
 });
 
-router.put("/matches/:id", async (req, res) => {
+router.put("/matches/:id", requireAuth(["developer_admin", "manager", "trainer"]), async (req, res) => {
   const id = Number(req.params.id);
   const b = req.body;
   try {
@@ -219,7 +220,7 @@ router.put("/matches/:id", async (req, res) => {
   }
 });
 
-router.delete("/matches/:id", async (req, res) => {
+router.delete("/matches/:id", requireAuth(["developer_admin", "manager", "trainer"]), async (req, res) => {
   try {
     await db.delete(matchPairsTable).where(eq(matchPairsTable.id, Number(req.params.id)));
     res.json({ ok: true });

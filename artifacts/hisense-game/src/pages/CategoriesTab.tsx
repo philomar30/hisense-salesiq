@@ -31,7 +31,7 @@ function CategoryCard({ cat, onDelete }: { cat: TrainingCategory; onDelete?: () 
   return (
     <div
       className="rounded-2xl overflow-hidden"
-      style={{ backgroundColor: "#ffffff", border: "1px solid #E2E8F0", boxShadow: "0 2px 8px rgba(0,0,0,0.06)" }}
+      style={{ backgroundColor: "#152843", border: "1px solid #1E3D5C", boxShadow: "0 2px 8px rgba(0,0,0,0.25)" }}
     >
       {/* Gradient top */}
       <div className="h-20 flex items-center justify-center relative" style={{ background: `linear-gradient(135deg, ${cat.gradientStart}, ${cat.gradientEnd})` }}>
@@ -51,8 +51,8 @@ function CategoryCard({ cat, onDelete }: { cat: TrainingCategory; onDelete?: () 
         )}
       </div>
       <div className="p-3">
-        <div className="font-bold text-sm" style={{ color: "#0F172A" }}>{cat.label}</div>
-        <div className="text-xs mt-0.5" style={{ color: "#64748B" }}>ID: {cat.id}</div>
+        <div className="font-bold text-sm" style={{ color: "#E2E8F0" }}>{cat.label}</div>
+        <div className="text-xs mt-0.5" style={{ color: "rgba(255,255,255,0.5)" }}>ID: {cat.id}</div>
       </div>
     </div>
   );

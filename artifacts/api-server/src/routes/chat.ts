@@ -169,7 +169,7 @@ router.post("/chat", async (req: Request, res: Response) => {
     res.setHeader("Access-Control-Allow-Origin", "*");
 
     const stream = await openai.chat.completions.create({
-      model: "gpt-5.1",
+      model: "gpt-4o",
       max_completion_tokens: 1024,
       messages: [
         { role: "system", content: SYSTEM_PROMPT },

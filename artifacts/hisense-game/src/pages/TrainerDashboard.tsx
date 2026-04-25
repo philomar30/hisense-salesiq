@@ -260,7 +260,7 @@ export default function TrainerDashboard({ onLogout, onHome }: TrainerDashboardP
                               }}>{s.rank}</span>
                           </td>
                           <td className="px-4 py-3 text-xs" style={{ color: "#64748B" }}>
-                            {new Date(s.sessionStartTime).toLocaleDateString()}
+                            {s.date || "—"}
                           </td>
                         </tr>
                       ))}

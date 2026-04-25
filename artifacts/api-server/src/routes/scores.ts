@@ -1,6 +1,7 @@
 import { Router, type IRouter } from "express";
 import { db, promoterScoresTable } from "@workspace/db";
 import { eq, desc } from "drizzle-orm";
+import { requireAuth } from "../middleware/requireAuth";
 
 const router: IRouter = Router();
 
@@ -62,7 +63,7 @@ router.post("/scores", async (req, res) => {
   }
 });
 
-router.delete("/scores", async (_req, res) => {
+router.delete("/scores", requireAuth(["developer_admin", "manager"]), async (_req, res) => {
   try {
     await db.delete(promoterScoresTable);
     res.json({ ok: true });

@@ -39,11 +39,10 @@ export default function ChatWidget({ initialPrompt }: ChatWidgetProps) {
   }, [messages]);
 
   useEffect(() => {
-    if (initialPrompt && !didAutoSend.current) {
-      didAutoSend.current = true;
-      const timer = setTimeout(() => sendMessage(initialPrompt), 300);
-      return () => clearTimeout(timer);
-    }
+    if (!initialPrompt || didAutoSend.current) return;
+    didAutoSend.current = true;
+    const timer = setTimeout(() => sendMessage(initialPrompt), 300);
+    return () => clearTimeout(timer);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

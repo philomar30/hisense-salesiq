@@ -27,10 +27,10 @@ const SEARCH_INDEX: SearchItem[] = [
   ...ALL_TV_PRODUCTS.map(p => ({
     id: p.id,
     name: p.name,
-    subtitle: `${p.tier} · ${(p.specs?.display?.resolution ?? "")}`,
+    subtitle: `${p.tier} · ${(p.display?.resolution ?? "")}`,
     category: "TV" as const,
     icon: <Tv className="w-3.5 h-3.5" />,
-    searchText: [p.name, p.tier, JSON.stringify(p.specs ?? {}), JSON.stringify(p.highlights ?? [])].join(" "),
+    searchText: [p.name, p.tier, JSON.stringify(p.display ?? {}), JSON.stringify(p.highlights ?? [])].join(" "),
   })),
   ...ALL_COOLING_PRODUCTS.map(p => ({
     id: p.id,
@@ -46,7 +46,7 @@ const SEARCH_INDEX: SearchItem[] = [
     subtitle: `${p.typeLabel} · ${p.model}`,
     category: "Washing" as const,
     icon: <Wind className="w-3.5 h-3.5" />,
-    searchText: [p.name, p.typeLabel, p.model, JSON.stringify((p as Record<string, unknown>).features ?? [])].join(" "),
+    searchText: [p.name, p.typeLabel, p.model, JSON.stringify(p.features ?? {})].join(" "),
   })),
 ];
 
