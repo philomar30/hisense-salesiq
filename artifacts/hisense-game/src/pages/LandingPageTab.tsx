@@ -1,7 +1,13 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Save, RotateCcw, Plus, Trash2, GripVertical, Eye, EyeOff, Image, ChevronUp, Edit3, Check } from "lucide-react";
+import { Save, RotateCcw, Plus, Trash2, GripVertical, Eye, EyeOff, Image, ChevronUp, Edit3, Check, Upload, Loader2 } from "lucide-react";
 import { useLandingSettings, type ToolCardSetting, type PopularProduct } from "@/hooks/useLandingSettings";
+
+const TOKEN_KEY = "hq_auth_token";
+function authHeaders(extra: Record<string, string> = {}): Record<string, string> {
+  const token = localStorage.getItem(TOKEN_KEY);
+  return token ? { Authorization: `Bearer ${token}`, ...extra } : { ...extra };
+}
 
 const CARD_BG  = "rgba(255,255,255,0.04)";
 const CARD_BDR = "1px solid rgba(255,255,255,0.08)";
@@ -213,6 +219,9 @@ function ProductItem({ product, onChange, onDelete, onSave }: { product: Popular
   const [open, setOpen] = useState(false);
   const [imgError, setImgError] = useState(false);
   const [justSaved, setJustSaved] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const badge = LINK_BADGE[product.link ?? "specIQ"] ?? LINK_BADGE["specIQ"];
 
   const handleSaveAndClose = () => {
@@ -222,6 +231,34 @@ function ProductItem({ product, onChange, onDelete, onSave }: { product: Popular
       setJustSaved(false);
       setOpen(false);
     }, 900);
+  };
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 3 * 1024 * 1024) {
+      setUploadError("File too large — max 3 MB");
+      return;
+    }
+    setUploadError(null);
+    setUploading(true);
+    try {
+      const urlRes = await fetch("/api/storage/uploads/request-url", {
+        method: "POST",
+        headers: authHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify({ name: file.name, size: file.size, contentType: file.type }),
+      });
+      if (!urlRes.ok) throw new Error("Could not get upload URL");
+      const { uploadURL, objectPath } = await urlRes.json();
+      await fetch(uploadURL, { method: "PUT", headers: { "Content-Type": file.type }, body: file });
+      setImgError(false);
+      onChange({ ...product, img: `/api/storage${objectPath}` });
+    } catch {
+      setUploadError("Upload failed — check your connection and try again");
+    } finally {
+      setUploading(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    }
   };
 
   return (
@@ -270,8 +307,51 @@ function ProductItem({ product, onChange, onDelete, onSave }: { product: Popular
                 </div>
               </div>
               <div>
-                <Label>Image URL or Path</Label>
-                <TextInput value={product.img} onChange={v => { setImgError(false); onChange({ ...product, img: v }); }} placeholder="/ur9-tv.jpg or https://…" />
+                <Label>Product Image</Label>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  className="hidden"
+                  onChange={handleFileChange}
+                />
+                <div className="flex gap-2 mb-2">
+                  <div className="flex-1">
+                    <TextInput
+                      value={product.img}
+                      onChange={v => { setImgError(false); onChange({ ...product, img: v }); }}
+                      placeholder="Paste URL, or click Upload →"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={uploading}
+                    className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold shrink-0 transition-all"
+                    style={{
+                      backgroundColor: uploading ? "rgba(255,255,255,0.04)" : "rgba(0,212,184,0.1)",
+                      color: uploading ? "rgba(255,255,255,0.3)" : ACCENT,
+                      border: `1px solid ${uploading ? "rgba(255,255,255,0.06)" : "rgba(0,212,184,0.25)"}`,
+                    }}
+                  >
+                    {uploading
+                      ? <><Loader2 className="w-3.5 h-3.5 animate-spin" /> Uploading…</>
+                      : <><Upload className="w-3.5 h-3.5" /> Upload</>}
+                  </button>
+                </div>
+                {uploadError && (
+                  <p className="text-xs mb-1.5" style={{ color: "#EF4444" }}>{uploadError}</p>
+                )}
+                <div className="rounded-xl p-3 space-y-1" style={{ backgroundColor: "rgba(0,212,184,0.05)", border: "1px solid rgba(0,212,184,0.12)" }}>
+                  <p className="text-xs font-bold" style={{ color: "rgba(0,212,184,0.8)" }}>Image requirements</p>
+                  <ul className="text-xs space-y-0.5" style={{ color: "rgba(255,255,255,0.45)" }}>
+                    <li>• <span style={{ color: "rgba(255,255,255,0.7)" }}>Format:</span> JPG, PNG or WebP</li>
+                    <li>• <span style={{ color: "rgba(255,255,255,0.7)" }}>Size:</span> Max 3 MB</li>
+                    <li>• <span style={{ color: "rgba(255,255,255,0.7)" }}>Dimensions:</span> 400 × 400 px recommended (square crops best on product cards)</li>
+                    <li>• <span style={{ color: "rgba(255,255,255,0.7)" }}>Background:</span> Transparent PNG or white works best against the dark UI</li>
+                    <li>• Uploaded images are served from cloud storage — they appear on both web and mobile automatically</li>
+                  </ul>
+                </div>
               </div>
               <div>
                 <Label>When clicked — opens</Label>
