@@ -25,7 +25,7 @@ export const BRANDS: Record<BrandId, { name: string; color: string }> = {
 
 export const DEFAULT_CATEGORIES: CatalogCategory[] = [
   {
-    id: "uled", icon: "📺", label: "ULED TV", division: "AV",
+    id: "tv", icon: "📺", label: "TV", division: "AV",
     specRows: [
       { key: "sizes",   label: "Available Sizes"  },
       { key: "panel",   label: "Panel Technology" },
@@ -35,7 +35,7 @@ export const DEFAULT_CATEGORIES: CatalogCategory[] = [
       { key: "os",      label: "Smart OS"         },
       { key: "audio",   label: "Built-in Audio"   },
     ],
-    tip: "The UR9 RGB MiniLED hits 8,000 nits with 3,584 RGB dimming zones — no competitor matches that brightness. U8Q reaches 5,000 nits at 165 Hz with Devialet-tuned audio. Lead with peak brightness, Hi-View AI Engine, and VIDAA U9's hands-free voice for gamers and cinephiles.",
+    tip: "Hisense covers every tier — from the UR9 RGB MiniLED (8,000 nits, 3,584 zones) down to the A6Q Direct Full Array available in 9 sizes up to 98\". Lead flagship customers with peak brightness and Devialet audio; lead value customers with QLED picture quality at price points Sony and Samsung can't match.",
   },
   {
     id: "laser", icon: "🔦", label: "Laser TV / UST", division: "AV",
@@ -106,42 +106,44 @@ export const DEFAULT_CATEGORIES: CatalogCategory[] = [
 ];
 
 export const DEFAULT_PRODUCTS: CatalogProduct[] = [
-  // ── ULED TV — Hisense (real GCC 2025 specs from tvSpecData.ts) ───────────────
+  // ── TV — Hisense full 2025 GCC lineup (from tvSpecData.ts) ──────────────────
+  // Flagship
   {
-    id: "h-uled-ur9",
-    brand: "hisense", categoryId: "uled",
+    id: "h-tv-ur9",
+    brand: "hisense", categoryId: "tv",
     name: "UR9 RGB MiniLED",
-    tag: '100" · 116" · RGB MiniLED Flagship 2025',
+    tag: '100" · 116" · RGB MiniLED Flagship',
     specs: {
       sizes:   '100" · 116"',
       panel:   "RGB MiniLED (3,456–3,584 RGB Dimming Zones)",
       hz:      "165 Hz Game Mode Ultra · AMD FreeSync Premium Pro · VRR",
       hdr:     "Dolby Vision IQ · HDR10+ Adaptive · IMAX Enhanced · Filmmaker Mode",
-      dimming: "3,456–3,584 RGB Local Dimming Zones · Up to 8,000 nits",
-      os:      "VIDAA U9 · Hands-Free Voice · Alexa Built-in · Wi-Fi 6E",
+      dimming: "3,456–3,584 RGB Zones · Up to 8,000 nits peak",
+      os:      "VIDAA U9 · Hands-Free Voice · Alexa · Wi-Fi 6E · USB-C",
       audio:   "6.2.2ch · 110 W · Devialet Tuned · Dolby Atmos · WiSA SoundSend",
     },
   },
   {
-    id: "h-uled-u8q",
-    brand: "hisense", categoryId: "uled",
+    id: "h-tv-u8q",
+    brand: "hisense", categoryId: "tv",
     name: "U8Q Mini-LED PRO",
-    tag: '55"–100" · Mini-LED PRO Flagship 2025',
+    tag: '55"–100" · Mini-LED PRO Flagship',
     specs: {
       sizes:   '55" · 65" · 75" · 85" · 100"',
       panel:   "Mini-LED PRO · QLED (Quantum Dot)",
       hz:      "165 Hz Game Mode Ultra · AMD FreeSync Premium Pro · VRR",
       hdr:     "Dolby Vision IQ · HDR10+ Adaptive · IMAX Enhanced · Filmmaker Mode",
       dimming: "Multi-Zone Mini-LED PRO · Up to 5,000 nits · Pantone Validated",
-      os:      "VIDAA U9 · Hands-Free Voice · Wi-Fi 6E · Infinity Vision Design",
+      os:      "VIDAA U9 · Hands-Free Voice · Wi-Fi 6E · Infinity Vision",
       audio:   "4.1.2ch · 90 W · Devialet Tuned · Dolby Atmos · WiSA SoundSend",
     },
   },
+  // Premium
   {
-    id: "h-uled-u7q-pro",
-    brand: "hisense", categoryId: "uled",
+    id: "h-tv-u7q-pro",
+    brand: "hisense", categoryId: "tv",
     name: "U7Q PRO Mini-LED PRO",
-    tag: '55"–100" · Mini-LED PRO Premium 2025',
+    tag: '55"–100" · Mini-LED PRO Premium',
     specs: {
       sizes:   '55" · 65" · 75" · 85" · 100"',
       panel:   "Mini-LED PRO · QLED (Quantum Dot)",
@@ -153,49 +155,104 @@ export const DEFAULT_PRODUCTS: CatalogProduct[] = [
     },
   },
   {
-    id: "h-uled-u7q",
-    brand: "hisense", categoryId: "uled",
+    id: "h-tv-u7q",
+    brand: "hisense", categoryId: "tv",
     name: "U7Q Mini-LED",
-    tag: '50"–100" · Mini-LED QLED Premium 2025',
+    tag: '50"–100" · Mini-LED QLED Premium',
     specs: {
       sizes:   '50" · 55" · 65" · 75" · 85" · 100"',
       panel:   "Mini-LED · QLED (Quantum Dot)",
-      hz:      "144 Hz Game Mode PRO · AMD FreeSync Premium · VRR · Alexa Built-in",
+      hz:      "144 Hz Game Mode PRO · AMD FreeSync Premium · VRR",
       hdr:     "Dolby Vision IQ · HDR10+ Adaptive · Filmmaker Mode",
       dimming: "Mini-LED Local Dimming · Up to 1,000 nits",
-      os:      "VIDAA U8.5 · Hands-Free Voice · Alexa Built-in · Infinity Vision",
+      os:      "VIDAA U8.5 · Hands-Free Voice · Alexa · Infinity Vision",
       audio:   "2.1ch · Built-in Subwoofer · Dolby Atmos · WiSA SoundSend",
     },
   },
+  // Mid-Range
   {
-    id: "h-uled-u6q-pro",
-    brand: "hisense", categoryId: "uled",
+    id: "h-tv-u6q-pro",
+    brand: "hisense", categoryId: "tv",
     name: "U6Q PRO Mini-LED",
-    tag: '55" · 65" · Mini-LED QLED Mid 2025',
+    tag: '55" · 65" · Mini-LED QLED Mid-Range',
     specs: {
       sizes:   '55" · 65"',
       panel:   "Mini-LED · QLED (Quantum Dot)",
       hz:      "Game Mode Plus · 120 Hz High Refresh Rate",
       hdr:     "Total HDR Solution · HDR Upscaler · Filmmaker Mode",
-      dimming: "Mini-LED Local Dimming · Up to 800 nits · Pure Metal Stand",
+      dimming: "Mini-LED Local Dimming · Up to 800 nits · Metal Stand",
       os:      "VIDAA U8.5 · Hands-Free Voice · Wi-Fi 5",
       audio:   "2.1ch · Built-in Subwoofer · Dolby Atmos · DTS Virtual:X",
     },
   },
+  {
+    id: "h-tv-q7q",
+    brand: "hisense", categoryId: "tv",
+    name: "Q7Q Direct Full Array QLED",
+    tag: '55"–100" · QLED Full Array Mid-Range',
+    specs: {
+      sizes:   '55" · 65" · 75" · 85" · 100"',
+      panel:   "Direct Full Array · QLED (Quantum Dot)",
+      hz:      "144 Hz Game Mode PRO · AMD FreeSync Premium · VRR",
+      hdr:     "Dolby Vision IQ · HDR10+ Adaptive · Filmmaker Mode",
+      dimming: "Direct Full Array Local Dimming",
+      os:      "VIDAA U8.5 · Hands-Free Voice · Wi-Fi 5 · WiSA SoundSend",
+      audio:   "Hi-Power Speaker · Hi-Concerto · Dolby Atmos",
+    },
+  },
+  {
+    id: "h-tv-q6q",
+    brand: "hisense", categoryId: "tv",
+    name: "Q6Q QLED Full Array",
+    tag: '43"–98" · QLED Full Array — 7 Sizes',
+    specs: {
+      sizes:   '43" · 50" · 55" · 65" · 75" · 85" · 98"',
+      panel:   "Direct Full Array · QLED (Quantum Dot)",
+      hz:      "144 Hz Game Mode PRO (98\") · Game Mode Plus (others) · VRR",
+      hdr:     "Dolby Vision · HDR10+ · Total HDR Solution · Filmmaker Mode",
+      dimming: "Direct Full Array Local Dimming",
+      os:      "VIDAA U8.5 · Alexa Built-in · Hands-Free Voice",
+      audio:   "2.0ch · Dolby Atmos · DTS Virtual:X · eARC",
+    },
+  },
+  // Entry
+  {
+    id: "h-tv-a6q",
+    brand: "hisense", categoryId: "tv",
+    name: "A6Q Direct Full Array",
+    tag: '43"–98" · Full Array Entry — 9 Sizes',
+    specs: {
+      sizes:   '43" · 50" · 55" · 58" · 65" · 70" · 75" · 85" · 98"',
+      panel:   "Direct Full Array (4K UHD)",
+      hz:      "60 Hz Native · 120 Smooth Motion (98\": 144 Hz) · Game Mode PLUS",
+      hdr:     "Dolby Vision HDR · HDR10 · HLG · HDR10+ Decoding",
+      dimming: "Direct Full Array Local Dimming",
+      os:      "VIDAA U8.5 · Alexa Built-in · Dual Band Wi-Fi",
+      audio:   "2.0ch · DTS Virtual:X · eARC · Game Bar",
+    },
+  },
 
-  // ── ULED TV — Competitors (unchanged) ────────────────────────────────────────
-  { id: "s-qn90f-85",   brand: "samsung", categoryId: "uled", name: "Neo QLED QN90F",     tag: '85" Neo QLED — 2025',              specs: { sizes: '55", 65", 75", 85", 98"',      panel: "Neo QLED (Mini-LED Quantum Dot)",            hz: "144 Hz (VRR, ALLM)",                   hdr: "HDR10+ Adaptive",                         dimming: "Quantum Matrix Technology Pro",       os: "Tizen 9.0", audio: "4.2.2ch OTS+ · 60 W"              } },
-  { id: "s-s95f-65",    brand: "samsung", categoryId: "uled", name: "OLED S95F",           tag: '65" QD-OLED — 2025',               specs: { sizes: '55", 65", 77"',               panel: "QD-OLED (Self-Emissive)",                    hz: "144 Hz (VRR, ALLM, G-Sync Ultimate)",  hdr: "HDR10+ Adaptive · Dolby Vision",          dimming: "Self-Emissive — Pixel-Level",         os: "Tizen 9.0", audio: "4.2.2ch OTS Pro · 60 W"           } },
-  { id: "s-qn85f-75",   brand: "samsung", categoryId: "uled", name: "Neo QLED QN85F",     tag: '75" Neo QLED — 2025',              specs: { sizes: '55", 65", 75", 85"',          panel: "Neo QLED (Mini-LED Quantum Dot)",            hz: "144 Hz (VRR, ALLM)",                   hdr: "HDR10+ Adaptive",                         dimming: "Quantum Matrix Technology",           os: "Tizen 9.0", audio: "2.2.2ch OTS · 40 W"               } },
-  { id: "lg-g5-77",     brand: "lg",      categoryId: "uled", name: "OLED G5",             tag: '77" OLED evo Gallery — 2025',      specs: { sizes: '55", 65", 77", 83", 97"',     panel: "OLED evo Gallery (MLA+ Panel)",              hz: "165 Hz (VRR, ALLM, G-Sync Compatible)", hdr: "Dolby Vision IQ · HDR10+ · HLG",         dimming: "Self-Emissive — Pixel-Level",         os: "webOS 25", audio: "5.1.2ch · 60 W · Dolby Atmos"         } },
-  { id: "lg-c5-65",     brand: "lg",      categoryId: "uled", name: "OLED C5",             tag: '65" OLED evo — 2025',              specs: { sizes: '42", 48", 55", 65", 77", 83"', panel: "OLED evo (MLA Panel)",                      hz: "144 Hz (VRR, ALLM, G-Sync Compatible)", hdr: "Dolby Vision IQ · HDR10+ · HLG",         dimming: "Self-Emissive — Pixel-Level",         os: "webOS 25", audio: "5.1.2ch · 60 W · Dolby Atmos"         } },
-  { id: "lg-qned91-86", brand: "lg",      categoryId: "uled", name: "QNED91",              tag: '86" QNED Mini-LED — 2025',         specs: { sizes: '75", 86"',                    panel: "QNED Mini-LED (Quantum Dot NanoCell)",        hz: "120 Hz (VRR, ALLM)",                   hdr: "Dolby Vision IQ · HDR10+ · HLG",         dimming: "Mini-LED Local Dimming Pro",          os: "webOS 25", audio: "2.2ch · 40 W · Dolby Atmos"           } },
-  { id: "sony-b9-85",   brand: "sony",    categoryId: "uled", name: "BRAVIA 9 (XR90)",    tag: '85" Mini-LED — 2025',              specs: { sizes: '65", 75", 85"',               panel: "Mini-LED XR (Cognitive XR Processor)",        hz: "120 Hz (VRR, ALLM)",                   hdr: "Dolby Vision · HDR10+ · HLG",            dimming: "XR Backlight Master Drive",           os: "Google TV", audio: "5.1.2ch · 85 W · Dolby Atmos"         } },
-  { id: "sony-b8-65",   brand: "sony",    categoryId: "uled", name: "BRAVIA 8 II (XR80)", tag: '65" OLED — 2025',                  specs: { sizes: '55", 65", 77"',               panel: "OLED XR (Cognitive XR Processor)",            hz: "120 Hz (VRR, ALLM)",                   hdr: "Dolby Vision · HDR10+ · HLG",            dimming: "Self-Emissive — Pixel-Level",         os: "Google TV", audio: "3.2ch · 60 W · Dolby Atmos"           } },
-  { id: "sony-b7-75",   brand: "sony",    categoryId: "uled", name: "BRAVIA 7 (XR70)",    tag: '75" Mini-LED — 2025',              specs: { sizes: '55", 65", 75", 85"',          panel: "Mini-LED XR (Cognitive XR Processor)",        hz: "120 Hz (VRR, ALLM)",                   hdr: "Dolby Vision · HDR10+ · HLG",            dimming: "XR Backlight Master Drive",           os: "Google TV", audio: "2.1ch · 50 W · Dolby Atmos"           } },
-  { id: "tcl-qm891g",   brand: "tcl",     categoryId: "uled", name: "QM891G",              tag: '85" QD-Mini LED — 2025',           specs: { sizes: '65", 75", 85", 98"',          panel: "QD-Mini LED (AiPQ Engine Pro)",               hz: "144 Hz (VRR, ALLM, G-Sync Compatible)", hdr: "Dolby Vision IQ · HDR10+ Adaptive",       dimming: "Multi-Zone Mini-LED Dimming",         os: "Google TV", audio: "2.1ch · 60 W · Dolby Atmos"           } },
-  { id: "tcl-c855pro",  brand: "tcl",     categoryId: "uled", name: "C855 Pro",            tag: '75" QD-Mini LED — 2025',           specs: { sizes: '65", 75", 85"',               panel: "QD-Mini LED (AiPQ Engine)",                   hz: "144 Hz (VRR, ALLM)",                   hdr: "Dolby Vision IQ · HDR10+",               dimming: "Local Dimming — Full Array",          os: "Google TV", audio: "2.1ch · 40 W · Dolby Atmos"           } },
-  { id: "tcl-c755-65",  brand: "tcl",     categoryId: "uled", name: "C755",                tag: '65" QLED — 2025',                  specs: { sizes: '55", 65", 75", 85"',          panel: "QLED (Quantum Dot)",                          hz: "60 Hz",                                hdr: "Dolby Vision · HDR10+",                  dimming: "Direct Full-Array Dimming",          os: "Google TV", audio: "2.0ch · 24 W · Dolby Digital"          } },
+  // ── TV — Competitors across all tiers ────────────────────────────────────────
+  // Samsung
+  { id: "s-s95f-65",    brand: "samsung", categoryId: "tv", name: "OLED S95F",           tag: '65" QD-OLED Flagship — 2025',     specs: { sizes: '55", 65", 77"',                panel: "QD-OLED (Self-Emissive)",                    hz: "144 Hz · VRR · ALLM · G-Sync Ultimate",  hdr: "HDR10+ Adaptive · Dolby Vision",           dimming: "Self-Emissive — Pixel-Level",         os: "Tizen 9.0", audio: "4.2.2ch OTS Pro · 60 W"              } },
+  { id: "s-qn90f-85",   brand: "samsung", categoryId: "tv", name: "Neo QLED QN90F",     tag: '85" Neo QLED Premium — 2025',     specs: { sizes: '55", 65", 75", 85", 98"',      panel: "Neo QLED (Mini-LED Quantum Dot)",             hz: "144 Hz · VRR · ALLM",                    hdr: "HDR10+ Adaptive",                          dimming: "Quantum Matrix Technology Pro",        os: "Tizen 9.0", audio: "4.2.2ch OTS+ · 60 W"                 } },
+  { id: "s-qn85f-75",   brand: "samsung", categoryId: "tv", name: "Neo QLED QN85F",     tag: '75" Neo QLED Mid — 2025',         specs: { sizes: '55", 65", 75", 85"',           panel: "Neo QLED (Mini-LED Quantum Dot)",             hz: "144 Hz · VRR · ALLM",                    hdr: "HDR10+ Adaptive",                          dimming: "Quantum Matrix Technology",           os: "Tizen 9.0", audio: "2.2.2ch OTS · 40 W"                  } },
+  { id: "s-cu8500-65",  brand: "samsung", categoryId: "tv", name: "Crystal UHD CU8500", tag: '65" Crystal UHD Entry — 2024',    specs: { sizes: '43", 50", 55", 65", 75", 85"', panel: "Crystal UHD (Direct Full Array)",             hz: "60 Hz · Crystal Processor 4K",           hdr: "HDR10+",                                   dimming: "Direct Full Array Dimming",           os: "Tizen 8.0 · Alexa Built-in", audio: "2.0ch · 20 W · Dolby Digital Plus"    } },
+  // LG
+  { id: "lg-g5-77",     brand: "lg",      categoryId: "tv", name: "OLED G5",             tag: '77" OLED evo Gallery Flagship — 2025', specs: { sizes: '55", 65", 77", 83", 97"',    panel: "OLED evo Gallery (MLA+ Panel)",              hz: "165 Hz · VRR · ALLM · G-Sync Compatible", hdr: "Dolby Vision IQ · HDR10+ · HLG",          dimming: "Self-Emissive — Pixel-Level",         os: "webOS 25", audio: "5.1.2ch · 60 W · Dolby Atmos"        } },
+  { id: "lg-c5-65",     brand: "lg",      categoryId: "tv", name: "OLED C5",             tag: '65" OLED evo Premium — 2025',     specs: { sizes: '42", 48", 55", 65", 77", 83"', panel: "OLED evo (MLA Panel)",                       hz: "144 Hz · VRR · ALLM · G-Sync Compatible", hdr: "Dolby Vision IQ · HDR10+ · HLG",          dimming: "Self-Emissive — Pixel-Level",         os: "webOS 25", audio: "5.1.2ch · 60 W · Dolby Atmos"        } },
+  { id: "lg-qned91-86", brand: "lg",      categoryId: "tv", name: "QNED91",              tag: '86" QNED Mini-LED Mid — 2025',    specs: { sizes: '75", 86"',                     panel: "QNED Mini-LED (Quantum Dot NanoCell)",        hz: "120 Hz · VRR · ALLM",                    hdr: "Dolby Vision IQ · HDR10+ · HLG",          dimming: "Mini-LED Local Dimming Pro",          os: "webOS 25", audio: "2.2ch · 40 W · Dolby Atmos"          } },
+  { id: "lg-ut80-75",   brand: "lg",      categoryId: "tv", name: "UT80",                tag: '75" 4K UHD Entry — 2025',         specs: { sizes: '43", 50", 55", 65", 75", 85"', panel: "4K UHD (Direct LED)",                        hz: "60 Hz · ThinQ AI",                       hdr: "Dolby Vision · HDR10 · HLG",              dimming: "Edge LED Dimming",                    os: "webOS 24 · ThinQ AI · Alexa", audio: "2.0ch · 20 W · Dolby Digital"         } },
+  // Sony
+  { id: "sony-b9-85",   brand: "sony",    categoryId: "tv", name: "BRAVIA 9 (XR90)",    tag: '85" Mini-LED Flagship — 2025',    specs: { sizes: '65", 75", 85"',                panel: "Mini-LED XR (Cognitive XR Processor)",        hz: "120 Hz · VRR · ALLM",                    hdr: "Dolby Vision · HDR10+ · HLG",             dimming: "XR Backlight Master Drive",           os: "Google TV", audio: "5.1.2ch · 85 W · Dolby Atmos"        } },
+  { id: "sony-b8-65",   brand: "sony",    categoryId: "tv", name: "BRAVIA 8 II (XR80)", tag: '65" OLED Premium — 2025',         specs: { sizes: '55", 65", 77"',                panel: "OLED XR (Cognitive XR Processor)",            hz: "120 Hz · VRR · ALLM",                    hdr: "Dolby Vision · HDR10+ · HLG",             dimming: "Self-Emissive — Pixel-Level",         os: "Google TV", audio: "3.2ch · 60 W · Dolby Atmos"          } },
+  { id: "sony-b7-75",   brand: "sony",    categoryId: "tv", name: "BRAVIA 7 (XR70)",    tag: '75" Mini-LED Mid — 2025',         specs: { sizes: '55", 65", 75", 85"',           panel: "Mini-LED XR (Cognitive XR Processor)",        hz: "120 Hz · VRR · ALLM",                    hdr: "Dolby Vision · HDR10+ · HLG",             dimming: "XR Backlight Master Drive",           os: "Google TV", audio: "2.1ch · 50 W · Dolby Atmos"          } },
+  { id: "sony-b3-65",   brand: "sony",    categoryId: "tv", name: "BRAVIA 3",            tag: '65" 4K UHD Entry — 2025',         specs: { sizes: '43", 50", 55", 65", 75", 85"', panel: "4K UHD Direct Full Array",                   hz: "60 Hz · Cognitive Processor XR",         hdr: "Dolby Vision · HDR10 · HLG",              dimming: "Direct Full Array Dimming",           os: "Google TV · Alexa & GA", audio: "2.0ch · 20 W · Dolby Digital"         } },
+  // TCL
+  { id: "tcl-qm891g",   brand: "tcl",     categoryId: "tv", name: "QM891G",              tag: '85" QD-Mini LED Flagship — 2025', specs: { sizes: '65", 75", 85", 98"',           panel: "QD-Mini LED (AiPQ Engine Pro)",               hz: "144 Hz · VRR · ALLM · G-Sync Compatible", hdr: "Dolby Vision IQ · HDR10+ Adaptive",       dimming: "Multi-Zone Mini-LED Dimming",         os: "Google TV", audio: "2.1ch · 60 W · Dolby Atmos"          } },
+  { id: "tcl-c855pro",  brand: "tcl",     categoryId: "tv", name: "C855 Pro",            tag: '75" QD-Mini LED Premium — 2025',  specs: { sizes: '65", 75", 85"',                panel: "QD-Mini LED (AiPQ Engine)",                   hz: "144 Hz · VRR · ALLM",                    hdr: "Dolby Vision IQ · HDR10+",                dimming: "Local Dimming — Full Array",          os: "Google TV", audio: "2.1ch · 40 W · Dolby Atmos"          } },
+  { id: "tcl-c755-65",  brand: "tcl",     categoryId: "tv", name: "C755",                tag: '65" QLED Mid — 2025',             specs: { sizes: '55", 65", 75", 85"',           panel: "QLED (Quantum Dot)",                          hz: "60 Hz",                                  hdr: "Dolby Vision · HDR10+",                   dimming: "Direct Full-Array Dimming",          os: "Google TV", audio: "2.0ch · 24 W · Dolby Digital"         } },
+  { id: "tcl-p635-55",  brand: "tcl",     categoryId: "tv", name: "P635",                tag: '55" 4K UHD Entry — 2024',         specs: { sizes: '43", 50", 55", 65", 75", 85"', panel: "4K UHD (AiPQ Processor)",                    hz: "60 Hz",                                  hdr: "Dolby Vision · HDR10 · HLG",              dimming: "Edge Local Dimming",                  os: "Google TV · Alexa", audio: "2.0ch · 20 W · Dolby Digital Plus"   } },
 
   // ── Laser TV ─────────────────────────────────────────────────────────────────
   { id: "h-l9q",        brand: "hisense", categoryId: "laser", name: "Laser TV L9Q",        tag: '100"–130" Triple-Laser UST',    specs: { sizes: '100" – 130" (adj. from 1.5 m)', type: "Triple-Laser Ultra-Short Throw", bright: "3,000 ANSI Lumens", color: "107% BT.2020",  res: "Native 4K UHD", lifespan: "25,000 hours", hdr: "Dolby Vision · HDR10",         os: "VIDAA Smart OS" } },
