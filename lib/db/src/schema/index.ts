@@ -172,3 +172,13 @@ export const productMediaTable = pgTable("product_media", {
 
 export type ProductMedia = typeof productMediaTable.$inferSelect;
 export type InsertProductMedia = typeof productMediaTable.$inferInsert;
+
+// ─── Generic key-value app settings ───────────────────────────────────────────
+
+export const appSettingsTable = pgTable("app_settings", {
+  key:       text("key").primaryKey(),
+  value:     text("value").notNull().default("{}"),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export type AppSetting = typeof appSettingsTable.$inferSelect;

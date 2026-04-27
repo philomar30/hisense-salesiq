@@ -1,38 +1,60 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import {
   CatalogCategory, CatalogProduct, SpecRowDef, BrandId,
   DEFAULT_CATEGORIES, DEFAULT_PRODUCTS,
 } from "@/data/compareIQDefaults";
 
-const STORAGE_KEY = "hisense_compare_catalog_v1";
+const SETTING_KEY = "compare-catalog";
+const TOKEN_KEY = "hq_auth_token";
 
 interface CatalogStore {
   categories: CatalogCategory[];
   products: CatalogProduct[];
 }
 
-function load(): CatalogStore {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return JSON.parse(raw) as CatalogStore;
-  } catch { /* ignore */ }
-  return { categories: DEFAULT_CATEGORIES, products: DEFAULT_PRODUCTS };
+function authHeader(): Record<string, string> {
+  const token = localStorage.getItem(TOKEN_KEY) ?? "";
+  return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
-function persist(store: CatalogStore) {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch { /* ignore */ }
+async function fetchFromApi(): Promise<CatalogStore> {
+  try {
+    const res = await fetch(`/api/settings/${SETTING_KEY}`);
+    if (!res.ok) return { categories: DEFAULT_CATEGORIES, products: DEFAULT_PRODUCTS };
+    const { value } = await res.json();
+    if (!value) return { categories: DEFAULT_CATEGORIES, products: DEFAULT_PRODUCTS };
+    return value as CatalogStore;
+  } catch {
+    return { categories: DEFAULT_CATEGORIES, products: DEFAULT_PRODUCTS };
+  }
+}
+
+async function saveToApi(store: CatalogStore): Promise<void> {
+  try {
+    await fetch(`/api/settings/${SETTING_KEY}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json", ...authHeader() },
+      body: JSON.stringify({ value: store }),
+    });
+  } catch { /* ignore */ }
 }
 
 export function useCompareIQCatalog() {
-  const [store, setStore] = useState<CatalogStore>(load);
+  const [store, setStore] = useState<CatalogStore>({ categories: DEFAULT_CATEGORIES, products: DEFAULT_PRODUCTS });
+  const initialized = useRef(false);
 
-  useEffect(() => { persist(store); }, [store]);
-
-  const mutate = useCallback((fn: (draft: CatalogStore) => CatalogStore) => {
-    setStore(prev => fn(prev));
+  useEffect(() => {
+    fetchFromApi().then(s => { setStore(s); initialized.current = true; });
   }, []);
 
-  // ── Category tip ──────────────────────────────────────────
+  const mutate = useCallback((fn: (draft: CatalogStore) => CatalogStore) => {
+    setStore(prev => {
+      const next = fn(prev);
+      if (initialized.current) saveToApi(next);
+      return next;
+    });
+  }, []);
+
   const updateCategoryTip = useCallback((catId: string, tip: string) => {
     mutate(s => ({
       ...s,
@@ -40,7 +62,6 @@ export function useCompareIQCatalog() {
     }));
   }, [mutate]);
 
-  // ── Spec rows ─────────────────────────────────────────────
   const addSpecRow = useCallback((catId: string) => {
     const newRow: SpecRowDef = { key: `spec_${Date.now()}`, label: "New Spec" };
     mutate(s => ({
@@ -88,7 +109,6 @@ export function useCompareIQCatalog() {
     }));
   }, [mutate]);
 
-  // ── Products ──────────────────────────────────────────────
   const addProduct = useCallback((product: CatalogProduct) => {
     mutate(s => ({ ...s, products: [...s.products, product] }));
   }, [mutate]);
@@ -125,11 +145,10 @@ export function useCompareIQCatalog() {
     mutate(s => ({ ...s, products: s.products.filter(p => p.id !== id) }));
   }, [mutate]);
 
-  // ── Reset ─────────────────────────────────────────────────
   const resetToDefaults = useCallback(() => {
     const fresh = { categories: DEFAULT_CATEGORIES, products: DEFAULT_PRODUCTS };
     setStore(fresh);
-    persist(fresh);
+    saveToApi(fresh);
   }, []);
 
   return {

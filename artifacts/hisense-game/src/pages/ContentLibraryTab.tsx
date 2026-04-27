@@ -4,6 +4,12 @@ import { Plus, Pencil, Trash2, ChevronLeft, RefreshCw, Database, Zap } from "luc
 import { ALL_PRODUCTS } from "@/data/productRegistry";
 import type { ProductConfig } from "@/data/types";
 
+const TOKEN_KEY = "hq_auth_token";
+function authHeaders(extra: Record<string, string> = {}): Record<string, string> {
+  const token = localStorage.getItem(TOKEN_KEY) ?? "";
+  return { Authorization: `Bearer ${token}`, ...extra };
+}
+
 // ─── Types ───────────────────────────────────────────────────────────────────
 
 interface DBQuestion {
@@ -132,7 +138,7 @@ function QuestionModal({
       const url = isEdit ? `/api/questions/${item!.id}` : "/api/questions";
       const method = isEdit ? "PUT" : "POST";
       const body = isEdit ? form : { ...form, productId };
-      const res = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      const res = await fetch(url, { method, headers: authHeaders({ "Content-Type": "application/json" }), body: JSON.stringify(body) });
       if (!res.ok) throw new Error(await res.text());
       onSave();
     } catch (e: unknown) {
@@ -217,7 +223,7 @@ function FeatureModal({
       const url = isEdit ? `/api/features/${item!.id}` : "/api/features";
       const method = isEdit ? "PUT" : "POST";
       const body = isEdit ? form : { ...form, productId, featureKey: form.featureKey || `feat-${Date.now()}` };
-      const res = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      const res = await fetch(url, { method, headers: authHeaders({ "Content-Type": "application/json" }), body: JSON.stringify(body) });
       if (!res.ok) throw new Error(await res.text());
       onSave();
     } catch (e: unknown) {
@@ -293,7 +299,7 @@ function MatchModal({
       const url = isEdit ? `/api/matches/${item!.id}` : "/api/matches";
       const method = isEdit ? "PUT" : "POST";
       const body = isEdit ? form : { ...form, productId };
-      const res = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      const res = await fetch(url, { method, headers: authHeaders({ "Content-Type": "application/json" }), body: JSON.stringify(body) });
       if (!res.ok) throw new Error(await res.text());
       onSave();
     } catch (e: unknown) {
@@ -393,7 +399,7 @@ export default function ContentLibraryTab() {
     const routeMap: Record<ContentTab, string> = { questions: "questions", features: "features", matches: "matches" };
     if (!confirm("Delete this item? This cannot be undone.")) return;
     try {
-      await fetch(`/api/${routeMap[type]}/${id}`, { method: "DELETE" });
+      await fetch(`/api/${routeMap[type]}/${id}`, { method: "DELETE", headers: authHeaders() });
       if (selectedProduct) loadContent(selectedProduct);
     } catch {
       alert("Failed to delete. Please try again.");
@@ -407,7 +413,7 @@ export default function ContentLibraryTab() {
     try {
       await fetch(`/api/content/${selectedProduct.id}/seed`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: authHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify({
           questions: selectedProduct.quizQuestions,
           features: selectedProduct.features,

@@ -31,9 +31,10 @@ export interface LandingSettings {
   popularProducts: PopularProduct[];
 }
 
-const STORAGE_KEY = "hisense_landing_settings";
+const SETTING_KEY = "landing";
+const TOKEN_KEY = "hq_auth_token";
 
-const DEFAULT_SETTINGS: LandingSettings = {
+export const DEFAULT_SETTINGS: LandingSettings = {
   hero: {
     imageUrl: "/world-cup-sponsor.jpg",
     title: "Welcome to\nHisense SalesIQ",
@@ -59,41 +60,60 @@ const DEFAULT_SETTINGS: LandingSettings = {
   ],
 };
 
-function load(): LandingSettings {
+function merge(saved: Partial<LandingSettings>): LandingSettings {
+  return {
+    hero: { ...DEFAULT_SETTINGS.hero, ...saved.hero },
+    tools: saved.tools && saved.tools.length > 0 ? saved.tools : DEFAULT_SETTINGS.tools,
+    popularProducts: saved.popularProducts && saved.popularProducts.length > 0
+      ? saved.popularProducts
+      : DEFAULT_SETTINGS.popularProducts,
+  };
+}
+
+function authHeader(): Record<string, string> {
+  const token = localStorage.getItem(TOKEN_KEY) ?? "";
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
+async function fetchFromApi(): Promise<LandingSettings> {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return DEFAULT_SETTINGS;
-    const parsed = JSON.parse(raw) as Partial<LandingSettings>;
-    return {
-      hero: { ...DEFAULT_SETTINGS.hero, ...parsed.hero },
-      tools: parsed.tools && parsed.tools.length > 0 ? parsed.tools : DEFAULT_SETTINGS.tools,
-      popularProducts: parsed.popularProducts && parsed.popularProducts.length > 0
-        ? parsed.popularProducts
-        : DEFAULT_SETTINGS.popularProducts,
-    };
+    const res = await fetch(`/api/settings/${SETTING_KEY}`);
+    if (!res.ok) return DEFAULT_SETTINGS;
+    const { value } = await res.json();
+    if (!value) return DEFAULT_SETTINGS;
+    return merge(value as Partial<LandingSettings>);
   } catch {
     return DEFAULT_SETTINGS;
   }
 }
 
+async function saveToApi(settings: LandingSettings): Promise<void> {
+  try {
+    await fetch(`/api/settings/${SETTING_KEY}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json", ...authHeader() },
+      body: JSON.stringify({ value: settings }),
+    });
+  } catch { /* ignore — next load will re-fetch */ }
+}
+
 export function useLandingSettings() {
   const [settings, setSettings] = useState<LandingSettings>(DEFAULT_SETTINGS);
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    setSettings(load());
+    fetchFromApi().then(s => { setSettings(s); setLoaded(true); });
   }, []);
 
   const save = useCallback((next: LandingSettings) => {
     setSettings(next);
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-    } catch { /* ignore */ }
+    saveToApi(next);
   }, []);
 
   const resetToDefaults = useCallback(() => {
-    localStorage.removeItem(STORAGE_KEY);
     setSettings(DEFAULT_SETTINGS);
+    saveToApi(DEFAULT_SETTINGS);
   }, []);
 
-  return { settings, save, resetToDefaults, defaults: DEFAULT_SETTINGS };
+  return { settings, save, resetToDefaults, defaults: DEFAULT_SETTINGS, loaded };
 }
