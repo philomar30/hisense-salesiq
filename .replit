@@ -27,3 +27,8 @@ timeoutMs = 20000
 
 [nix]
 channel = "stable-25_05"
+
+[userenv]
+
+[userenv.shared]
+SUPABASE_DATABASE_URL = "postgresql://postgres.rkxizysgoceizkjpqcop:oUr8xefTMhoI3CoB@aws-1-ap-northeast-2.pooler.supabase.com:5432/postgres"
