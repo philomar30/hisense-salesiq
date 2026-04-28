@@ -414,7 +414,7 @@ export default function SidebarLayout({
             exit={{ opacity: 0, y: 24, scale: 0.96 }}
             transition={{ duration: 0.22, ease: "easeOut" }}
             className="fixed bottom-24 right-5 z-50 overflow-hidden rounded-2xl shadow-2xl"
-            style={{ width: 380, maxWidth: "calc(100vw - 24px)", height: 560, border: "1px solid rgba(0,212,184,0.25)", backgroundColor: "#091729" }}>
+            style={{ width: 380, maxWidth: "calc(100vw - 40px)", height: "min(560px, calc(100vh - 110px))", border: "1px solid rgba(0,212,184,0.25)", backgroundColor: "#091729" }}>
             <div className="flex items-center justify-between px-4 py-3"
               style={{ backgroundColor: "#091729", borderBottom: "1px solid rgba(255,255,255,0.07)" }}>
               <div className="flex items-center gap-2">
