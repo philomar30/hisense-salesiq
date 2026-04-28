@@ -375,8 +375,11 @@ export default function IntroPage({
                     whileHover={{ scale: 1.02, borderColor: "rgba(0,212,184,0.25)" } as never}
                     whileTap={{ scale: 0.98 } as never}>
                     <div className="relative" style={{ height: 140, backgroundColor: "#091729" }}>
-                      <img src={prod.img} alt={prod.name}
-                        className="w-full h-full object-contain p-3 transition-transform group-hover:scale-105" />
+                      <img
+                        src={prod.productId ? `/api/products/${prod.productId}/image` : prod.img}
+                        alt={prod.name}
+                        className="w-full h-full object-contain p-3 transition-transform group-hover:scale-105"
+                        onError={(e) => { (e.currentTarget as HTMLImageElement).src = prod.img; }} />
                     </div>
                     <div className="p-3.5">
                       <p className="font-bold text-sm mb-0.5" style={{ color: "#ffffff" }}>{prod.name}</p>

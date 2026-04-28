@@ -10,6 +10,8 @@ export interface ToolCardSetting {
 
 export interface PopularProduct {
   id: string;
+  /** Optional: SpecIQ admin product ID (pureview, pureflat, washer-1i, etc.) used to fetch the admin-uploaded image */
+  productId?: string;
   img: string;
   name: string;
   sub: string;
@@ -53,20 +55,29 @@ export const DEFAULT_SETTINGS: LandingSettings = {
     { id: "howItWorks", label: "How it Works",   desc: "Technology handouts and product explainers.",  enabled: true, iconBg: "linear-gradient(135deg, #F59E0B, #D97706)" },
   ],
   popularProducts: [
-    { id: "p1", img: "/ur9-tv.jpg",          name: "ULED TV UR9",       sub: "MiniLED | 144Hz | Dolby Vision IQ", link: "specIQ"    },
-    { id: "p2", img: "/pureview-door.jpg",   name: "PureView PX3-Pro",  sub: "601L | Multi Air Flow | Inverter",   link: "specIQ"    },
-    { id: "p3", img: "/gorenje-g800.jpg",    name: "Gorenje G800",      sub: "Gas Range | Retro Style | 90cm",     link: "specIQ"    },
-    { id: "p4", img: "/l9q-laser.jpg",       name: "Laser TV L9Q",      sub: "4K | Ultra-Short Throw | HiView",    link: "trainingIQ" },
+    { id: "p1", productId: "xzone-master", img: "/ur9-tv.jpg",        name: "ULED TV UR9",       sub: "MiniLED | 144Hz | Dolby Vision IQ", link: "specIQ"    },
+    { id: "p2", productId: "pureview",     img: "/pureview-door.jpg", name: "PureView PX3-Pro",  sub: "601L | Multi Air Flow | Inverter",   link: "specIQ"    },
+    { id: "p3", productId: "gorenje-2026", img: "/gorenje-g800.jpg",  name: "Gorenje G800",      sub: "Gas Range | Retro Style | 90cm",     link: "specIQ"    },
+    { id: "p4", img: "/l9q-laser.jpg",                                name: "Laser TV L9Q",      sub: "4K | Ultra-Short Throw | HiView",    link: "trainingIQ" },
   ],
 };
 
 function merge(saved: Partial<LandingSettings>): LandingSettings {
+  // Merge saved popular products, backfilling productId from defaults for matching ids
+  const mergedProducts: PopularProduct[] = (() => {
+    if (!saved.popularProducts || saved.popularProducts.length === 0)
+      return DEFAULT_SETTINGS.popularProducts;
+    return saved.popularProducts.map(p => {
+      if (p.productId) return p;
+      const def = DEFAULT_SETTINGS.popularProducts.find(d => d.id === p.id);
+      return def?.productId ? { ...p, productId: def.productId } : p;
+    });
+  })();
+
   return {
     hero: { ...DEFAULT_SETTINGS.hero, ...saved.hero },
     tools: saved.tools && saved.tools.length > 0 ? saved.tools : DEFAULT_SETTINGS.tools,
-    popularProducts: saved.popularProducts && saved.popularProducts.length > 0
-      ? saved.popularProducts
-      : DEFAULT_SETTINGS.popularProducts,
+    popularProducts: mergedProducts,
   };
 }
 

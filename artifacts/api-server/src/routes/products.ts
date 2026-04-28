@@ -1,10 +1,11 @@
 import { Router, type IRouter, type Request, type Response } from "express";
+import { Readable } from "stream";
 import multer from "multer";
 import { db, productSpecsTable, productMediaTable } from "@workspace/db";
 import { eq, asc, and } from "drizzle-orm";
 import { requireAuth } from "../middleware/requireAuth";
 import { openai } from "@workspace/integrations-openai-ai-server";
-import { ObjectStorageService } from "../lib/objectStorage";
+import { ObjectStorageService, ObjectNotFoundError } from "../lib/objectStorage";
 
 const router: IRouter = Router();
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 20 * 1024 * 1024 } });
@@ -167,6 +168,41 @@ No markdown, no explanation — pure JSON array only.`,
 );
 
 // ─── Media ────────────────────────────────────────────────────────────────────
+
+/**
+ * GET /api/products/:productId/image
+ * Public (no auth) — streams the latest uploaded product image from GCS.
+ * Returns 404 if no image has been uploaded yet (frontend falls back to static asset).
+ */
+router.get("/products/:productId/image", async (req: Request, res: Response) => {
+  const { productId } = req.params;
+  if (!VALID_PRODUCT_IDS.includes(productId)) {
+    res.status(404).json({ error: "Unknown product" }); return;
+  }
+  try {
+    const [row] = await db.select()
+      .from(productMediaTable)
+      .where(and(eq(productMediaTable.productId, productId), eq(productMediaTable.type, "image")))
+      .limit(1);
+    if (!row) { res.status(404).json({ error: "No image" }); return; }
+
+    const objectFile = await objectStorageService.getObjectEntityFile(row.objectPath);
+    const response   = await objectStorageService.downloadObject(objectFile);
+    res.status(response.status);
+    response.headers.forEach((value: string, key: string) => res.setHeader(key, value));
+    res.setHeader("Cache-Control", "public, max-age=3600");
+    if (response.body) {
+      const nodeStream = Readable.fromWeb(response.body as Parameters<typeof Readable.fromWeb>[0]);
+      nodeStream.pipe(res);
+    } else {
+      res.end();
+    }
+  } catch (err: unknown) {
+    if (err instanceof ObjectNotFoundError) { res.status(404).json({ error: "Image file not found" }); return; }
+    console.error("GET /products/:productId/image error:", err);
+    res.status(500).json({ error: "Failed to serve image" });
+  }
+});
 
 /** GET /api/products/:productId/media */
 router.get("/products/:productId/media", requireAuth(), async (req: Request, res: Response) => {
