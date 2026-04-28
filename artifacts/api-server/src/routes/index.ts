@@ -11,6 +11,7 @@ import storageRouter from "./storage";
 import handoutsRouter from "./handouts";
 import productsRouter from "./products";
 import settingsRouter from "./settings";
+import trainingRouter from "./training";
 
 const router: IRouter = Router();
 
@@ -26,5 +27,6 @@ router.use(storageRouter);
 router.use(handoutsRouter);
 router.use(productsRouter);
 router.use(settingsRouter);
+router.use(trainingRouter);
 
 export default router;

@@ -173,6 +173,34 @@ export const productMediaTable = pgTable("product_media", {
 export type ProductMedia = typeof productMediaTable.$inferSelect;
 export type InsertProductMedia = typeof productMediaTable.$inferInsert;
 
+// ─── Training IQ — modules & lessons ─────────────────────────────────────────
+
+export const trainingModulesTable = pgTable("training_modules", {
+  id:        serial("id").primaryKey(),
+  title:     text("title").notNull(),
+  tag:       text("tag").notNull().default("HA"),        // "HA" | "AV"
+  tagColor:  text("tag_color").notNull().default("#00D4B8"),
+  sortOrder: integer("sort_order").notNull().default(0),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export type TrainingModule = typeof trainingModulesTable.$inferSelect;
+export type InsertTrainingModule = typeof trainingModulesTable.$inferInsert;
+
+export const trainingLessonsTable = pgTable("training_lessons", {
+  id:         serial("id").primaryKey(),
+  moduleId:   integer("module_id").notNull(),
+  title:      text("title").notNull(),
+  type:       text("type").notNull().default("video"),   // "video" | "pdf" | "guide"
+  duration:   text("duration").notNull().default(""),
+  contentUrl: text("content_url").notNull().default(""),
+  sortOrder:  integer("sort_order").notNull().default(0),
+  createdAt:  timestamp("created_at").defaultNow().notNull(),
+});
+
+export type TrainingLesson = typeof trainingLessonsTable.$inferSelect;
+export type InsertTrainingLesson = typeof trainingLessonsTable.$inferInsert;
+
 // ─── Generic key-value app settings ───────────────────────────────────────────
 
 export const appSettingsTable = pgTable("app_settings", {
