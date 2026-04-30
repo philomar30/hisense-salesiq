@@ -380,45 +380,47 @@ export default function UserManagementPage() {
                     </button>
                   )}
 
-                  {/* Expand / edit / delete */}
-                  {canEdit && (
-                    <div className="flex items-center gap-1 shrink-0">
-                      {isEditing ? (
-                        <>
-                          <button onClick={() => handleSaveEdit(u.id)}
-                            className="p-1.5 rounded-lg transition-colors hover:bg-green-500/10">
-                            <Check className="w-4 h-4" style={{ color: "#4ADE80" }} />
-                          </button>
-                          <button onClick={() => setEditId(null)}
-                            className="p-1.5 rounded-lg transition-colors hover:bg-red-500/10">
-                            <X className="w-4 h-4" style={{ color: "#FCA5A5" }} />
-                          </button>
-                        </>
-                      ) : (
-                        <>
-                          <button
-                            onClick={() => setExpandedId(isExpanded ? null : u.id)}
-                            className="p-1.5 rounded-lg transition-colors hover:bg-white/5"
-                            title="View details"
-                          >
-                            {isExpanded
-                              ? <ChevronUp className="w-4 h-4" style={{ color: "#64748B" }} />
-                              : <ChevronDown className="w-4 h-4" style={{ color: "#64748B" }} />}
-                          </button>
-                          <button onClick={() => startEdit(u)}
-                            className="p-1.5 rounded-lg transition-colors hover:bg-white/5">
-                            <Edit2 className="w-4 h-4" style={{ color: "#64748B" }} />
-                          </button>
-                          {!isSelf && (
-                            <button onClick={() => handleDelete(u.id, u.name)}
-                              className="p-1.5 rounded-lg transition-colors hover:bg-red-500/10">
-                              <Trash2 className="w-4 h-4" style={{ color: "#64748B" }} />
+                  {/* Expand — always visible for all users */}
+                  <div className="flex items-center gap-1 shrink-0">
+                    {isEditing ? (
+                      <>
+                        <button onClick={() => handleSaveEdit(u.id)}
+                          className="p-1.5 rounded-lg transition-colors hover:bg-green-500/10">
+                          <Check className="w-4 h-4" style={{ color: "#4ADE80" }} />
+                        </button>
+                        <button onClick={() => setEditId(null)}
+                          className="p-1.5 rounded-lg transition-colors hover:bg-red-500/10">
+                          <X className="w-4 h-4" style={{ color: "#FCA5A5" }} />
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <button
+                          onClick={() => setExpandedId(isExpanded ? null : u.id)}
+                          className="p-1.5 rounded-lg transition-colors hover:bg-white/5"
+                          title="View permissions & details"
+                        >
+                          {isExpanded
+                            ? <ChevronUp   className="w-4 h-4" style={{ color: "#00D4B8" }} />
+                            : <ChevronDown className="w-4 h-4" style={{ color: "#64748B" }} />}
+                        </button>
+                        {canEdit && (
+                          <>
+                            <button onClick={() => startEdit(u)}
+                              className="p-1.5 rounded-lg transition-colors hover:bg-white/5">
+                              <Edit2 className="w-4 h-4" style={{ color: "#64748B" }} />
                             </button>
-                          )}
-                        </>
-                      )}
-                    </div>
-                  )}
+                            {!isSelf && (
+                              <button onClick={() => handleDelete(u.id, u.name)}
+                                className="p-1.5 rounded-lg transition-colors hover:bg-red-500/10">
+                                <Trash2 className="w-4 h-4" style={{ color: "#64748B" }} />
+                              </button>
+                            )}
+                          </>
+                        )}
+                      </>
+                    )}
+                  </div>
                 </div>
 
                 {/* Expanded detail panel */}
