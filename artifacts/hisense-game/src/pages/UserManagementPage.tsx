@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   Plus, Trash2, Edit2, Check, X, UserCircle, ShieldCheck, BookOpen, Users, Globe,
   Calendar, Clock, Store, ChevronDown, ChevronUp, GraduationCap,
-  Upload, Eye, Zap, UserCheck, Settings, CheckCircle2, XCircle,
+  Upload, Eye, Zap, UserCheck, Settings, Save,
 } from "lucide-react";
 import { useAuth, type AuthUser } from "@/context/AuthContext";
 
@@ -19,6 +19,7 @@ interface UserRow extends AuthUser {
   lastLoginAt?: string;
   description?: string;
   store?: string;
+  permissions: string[];
 }
 
 const ROLE_META: Record<string, { label: string; color: string; bg: string; icon: React.ReactNode }> = {
@@ -34,46 +35,17 @@ const STATUS_META: Record<string, { label: string; color: string; bg: string }> 
   rejected: { label: "Rejected", color: "#FCA5A5", bg: "rgba(239,68,68,0.12)" },
 };
 
-interface Capability { label: string; allowed: boolean; icon: React.ElementType }
+interface PermDef { key: string; label: string; Icon: React.ElementType }
 
-const ROLE_CAPABILITIES: Record<string, Capability[]> = {
-  developer_admin: [
-    { label: "Upload content",     allowed: true,  icon: Upload    },
-    { label: "Delete content",     allowed: true,  icon: Trash2    },
-    { label: "View content",       allowed: true,  icon: Eye       },
-    { label: "Manage all users",   allowed: true,  icon: Users     },
-    { label: "Approve sign-ups",   allowed: true,  icon: UserCheck },
-    { label: "Full admin panel",   allowed: true,  icon: Settings  },
-    { label: "Take quizzes",       allowed: true,  icon: Zap       },
-  ],
-  manager: [
-    { label: "Upload content",     allowed: true,  icon: Upload    },
-    { label: "Delete content",     allowed: true,  icon: Trash2    },
-    { label: "View content",       allowed: true,  icon: Eye       },
-    { label: "Manage all users",   allowed: true,  icon: Users     },
-    { label: "Approve sign-ups",   allowed: true,  icon: UserCheck },
-    { label: "Full admin panel",   allowed: true,  icon: Settings  },
-    { label: "Take quizzes",       allowed: true,  icon: Zap       },
-  ],
-  trainer: [
-    { label: "Upload content",     allowed: true,  icon: Upload    },
-    { label: "Delete content",     allowed: true,  icon: Trash2    },
-    { label: "View content",       allowed: true,  icon: Eye       },
-    { label: "Manage promoters",   allowed: true,  icon: Users     },
-    { label: "Approve sign-ups",   allowed: true,  icon: UserCheck },
-    { label: "Full admin panel",   allowed: false, icon: Settings  },
-    { label: "Take quizzes",       allowed: true,  icon: Zap       },
-  ],
-  promoter: [
-    { label: "Upload content",     allowed: false, icon: Upload    },
-    { label: "Delete content",     allowed: false, icon: Trash2    },
-    { label: "View content",       allowed: true,  icon: Eye       },
-    { label: "Manage users",       allowed: false, icon: Users     },
-    { label: "Approve sign-ups",   allowed: false, icon: UserCheck },
-    { label: "Full admin panel",   allowed: false, icon: Settings  },
-    { label: "Take quizzes",       allowed: true,  icon: Zap       },
-  ],
-};
+const ALL_PERMISSIONS: PermDef[] = [
+  { key: "upload_content",    label: "Upload content",    Icon: Upload    },
+  { key: "delete_content",    label: "Delete content",    Icon: Trash2    },
+  { key: "view_content",      label: "View content",      Icon: Eye       },
+  { key: "manage_promoters",  label: "Manage promoters",  Icon: Users     },
+  { key: "approve_signups",   label: "Approve sign-ups",  Icon: UserCheck },
+  { key: "full_admin_panel",  label: "Full admin panel",  Icon: Settings  },
+  { key: "take_quizzes",      label: "Take quizzes",      Icon: Zap       },
+];
 
 interface CreateForm { name: string; email: string; password: string; role: Role; country: string; }
 interface EditState  { name: string; active: boolean; role: EditableRole; country: string; }
@@ -107,21 +79,26 @@ export default function UserManagementPage() {
   const isManager    = me?.role === "manager";
   const isAdmin      = isDevAdmin || isManager;
 
-  const [users, setUsers]         = useState<UserRow[]>([]);
-  const [loading, setLoading]     = useState(true);
+  const [users, setUsers]           = useState<UserRow[]>([]);
+  const [loading, setLoading]       = useState(true);
   const [showCreate, setShowCreate] = useState(false);
   const [form, setForm] = useState<CreateForm>({
     name: "", email: "", password: "",
     role: "promoter",
     country: me?.country === "all" ? "UAE" : (me?.country ?? "UAE"),
   });
-  const [createErr, setCreateErr] = useState("");
-  const [saving, setSaving]       = useState(false);
-  const [editId, setEditId]       = useState<number | null>(null);
-  const [editState, setEditState] = useState<EditState>({ name: "", active: true, role: "promoter", country: "UAE" });
+  const [createErr, setCreateErr]   = useState("");
+  const [saving, setSaving]         = useState(false);
+  const [editId, setEditId]         = useState<number | null>(null);
+  const [editState, setEditState]   = useState<EditState>({ name: "", active: true, role: "promoter", country: "UAE" });
   const [expandedId, setExpandedId] = useState<number | null>(null);
   const [quickRoleBusy, setQuickRoleBusy] = useState<number | null>(null);
   const [filterRole, setFilterRole] = useState<"all" | "trainer" | "promoter" | "manager">("all");
+
+  // Per-user pending permission changes (key = userId, value = array of granted perms)
+  const [permDrafts, setPermDrafts]   = useState<Record<number, string[]>>({});
+  const [permSaving, setPermSaving]   = useState<number | null>(null);
+  const [permSaved, setPermSaved]     = useState<number | null>(null);
 
   const authHeaders = useCallback(() => ({
     "Content-Type": "application/json",
@@ -131,7 +108,10 @@ export default function UserManagementPage() {
   const load = useCallback(async () => {
     setLoading(true);
     const r = await fetch("/api/users", { headers: authHeaders() });
-    if (r.ok) setUsers(await r.json());
+    if (r.ok) {
+      const data: UserRow[] = await r.json();
+      setUsers(data);
+    }
     setLoading(false);
   }, [authHeaders]);
 
@@ -181,6 +161,33 @@ export default function UserManagementPage() {
     await load();
   }
 
+  // Get the working draft for a user (falls back to saved permissions from DB)
+  function getDraft(u: UserRow): string[] {
+    return permDrafts[u.id] ?? u.permissions ?? [];
+  }
+
+  function togglePerm(userId: number, key: string, current: string[]) {
+    const next = current.includes(key)
+      ? current.filter(p => p !== key)
+      : [...current, key];
+    setPermDrafts(d => ({ ...d, [userId]: next }));
+  }
+
+  async function savePermissions(userId: number, perms: string[]) {
+    setPermSaving(userId);
+    await fetch(`/api/users/${userId}`, {
+      method: "PUT",
+      headers: authHeaders(),
+      body: JSON.stringify({ permissions: perms }),
+    });
+    setPermSaving(null);
+    setPermSaved(userId);
+    // Clear the draft — it's now saved
+    setPermDrafts(d => { const n = { ...d }; delete n[userId]; return n; });
+    setTimeout(() => setPermSaved(null), 2000);
+    await load();
+  }
+
   const availableRoles: Role[] = isDevAdmin
     ? ["manager", "trainer", "promoter"]
     : isManager
@@ -192,10 +199,10 @@ export default function UserManagementPage() {
     : users.filter(u => u.role === filterRole);
 
   const counts = {
-    all: users.length,
-    trainer: users.filter(u => u.role === "trainer").length,
+    all:      users.length,
+    trainer:  users.filter(u => u.role === "trainer").length,
     promoter: users.filter(u => u.role === "promoter").length,
-    manager: users.filter(u => u.role === "manager" || u.role === "developer_admin").length,
+    manager:  users.filter(u => u.role === "manager" || u.role === "developer_admin").length,
   };
 
   return (
@@ -309,12 +316,14 @@ export default function UserManagementPage() {
       ) : (
         <div className="space-y-2">
           {displayedUsers.map(u => {
-            const rm = ROLE_META[u.role] || ROLE_META.promoter!;
-            const sm = STATUS_META[u.status] || STATUS_META.approved!;
-            const isEditing  = editId === u.id;
-            const isSelf     = u.id === me?.id;
+            const rm        = ROLE_META[u.role] || ROLE_META.promoter!;
+            const sm        = STATUS_META[u.status] || STATUS_META.approved!;
+            const isEditing = editId === u.id;
+            const isSelf    = u.id === me?.id;
             const isExpanded = expandedId === u.id;
-            const canEdit    = u.role !== "developer_admin" && !(isManager && u.role === "manager");
+            const canEdit   = u.role !== "developer_admin" && !(isManager && u.role === "manager");
+            const draft     = getDraft(u);
+            const hasDraftChanges = permDrafts[u.id] !== undefined;
 
             return (
               <motion.div key={u.id} layout
@@ -326,13 +335,11 @@ export default function UserManagementPage() {
 
                 {/* Main row */}
                 <div className="flex items-center gap-3 px-4 py-3">
-                  {/* Avatar */}
                   <div className="w-9 h-9 rounded-full flex items-center justify-center text-sm font-black shrink-0"
                     style={{ backgroundColor: rm.bg + "33", color: rm.color }}>
                     {u.name[0]?.toUpperCase()}
                   </div>
 
-                  {/* Info */}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="font-bold text-sm text-white">{u.name}</span>
@@ -348,7 +355,6 @@ export default function UserManagementPage() {
                     <p className="text-xs truncate mt-0.5" style={{ color: "#64748B" }}>{u.email}</p>
                   </div>
 
-                  {/* Badges */}
                   <div className="hidden sm:flex items-center gap-2 shrink-0">
                     <span className="flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-full"
                       style={{ backgroundColor: rm.bg + "22", color: rm.color }}>
@@ -364,12 +370,11 @@ export default function UserManagementPage() {
                     </span>
                   </div>
 
-                  {/* Quick grant trainer / make promoter — admin only, skip dev_admin and self */}
                   {isAdmin && canEdit && !isSelf && (u.role === "promoter" || u.role === "trainer") && (
                     <button
                       disabled={quickRoleBusy === u.id}
                       onClick={() => quickGrantRole(u, u.role === "promoter" ? "trainer" : "promoter")}
-                      title={u.role === "promoter" ? "Grant Trainer Access (content upload)" : "Revert to Promoter"}
+                      title={u.role === "promoter" ? "Grant Trainer Access" : "Revert to Promoter"}
                       className="flex items-center gap-1 text-xs font-bold px-2.5 py-1.5 rounded-lg border transition-all shrink-0 disabled:opacity-50"
                       style={u.role === "promoter"
                         ? { color: "#60A5FA", borderColor: "rgba(96,165,250,0.3)", backgroundColor: "rgba(96,165,250,0.08)" }
@@ -380,7 +385,7 @@ export default function UserManagementPage() {
                     </button>
                   )}
 
-                  {/* Expand — always visible for all users */}
+                  {/* Action buttons — expand always visible */}
                   <div className="flex items-center gap-1 shrink-0">
                     {isEditing ? (
                       <>
@@ -423,13 +428,15 @@ export default function UserManagementPage() {
                   </div>
                 </div>
 
-                {/* Expanded detail panel */}
+                {/* Expanded detail + permissions panel */}
                 <AnimatePresence>
                   {isExpanded && !isEditing && (
                     <motion.div
                       initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }}
-                      className="px-4 pb-4 overflow-hidden"
+                      className="px-4 pb-5 overflow-hidden"
                       style={{ borderTop: "1px solid rgba(255,255,255,0.06)" }}>
+
+                      {/* Meta info */}
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3">
                         {u.description && (
                           <div>
@@ -461,44 +468,90 @@ export default function UserManagementPage() {
                         </div>
                         <div>
                           <p className="text-xs font-semibold mb-1" style={{ color: "#64748B" }}>Created By</p>
-                          <p className="text-xs font-bold text-white">{u.createdBy === "self-registration" ? "Self-registered" : u.createdBy}</p>
+                          <p className="text-xs font-bold text-white">
+                            {u.createdBy === "self-registration" ? "Self-registered" : u.createdBy}
+                          </p>
                         </div>
                       </div>
 
-                      {/* Capabilities */}
-                      {(() => {
-                        const caps = ROLE_CAPABILITIES[u.role] ?? ROLE_CAPABILITIES.promoter!;
-                        const rm2  = ROLE_META[u.role] || ROLE_META.promoter!;
-                        return (
-                          <div className="mt-4 pt-3" style={{ borderTop: "1px solid rgba(255,255,255,0.06)" }}>
-                            <p className="text-xs font-bold mb-2.5 flex items-center gap-1.5" style={{ color: "#94A3B8" }}>
-                              <ShieldCheck className="w-3.5 h-3.5" style={{ color: rm2.color }} />
-                              {rm2.label} Permissions
-                            </p>
-                            <div className="flex flex-wrap gap-2">
-                              {caps.map(cap => {
-                                const Icon = cap.icon;
-                                return (
-                                  <span
-                                    key={cap.label}
-                                    className="flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-lg"
-                                    style={cap.allowed
-                                      ? { backgroundColor: "rgba(74,222,128,0.1)", color: "#4ADE80", border: "1px solid rgba(74,222,128,0.2)" }
-                                      : { backgroundColor: "rgba(239,68,68,0.07)", color: "rgba(252,165,165,0.6)", border: "1px solid rgba(239,68,68,0.12)", textDecoration: "line-through" }
-                                    }
-                                  >
-                                    {cap.allowed
-                                      ? <CheckCircle2 className="w-3 h-3 shrink-0" />
-                                      : <XCircle     className="w-3 h-3 shrink-0" />}
-                                    <Icon className="w-3 h-3 shrink-0" />
-                                    {cap.label}
-                                  </span>
-                                );
-                              })}
-                            </div>
-                          </div>
-                        );
-                      })()}
+                      {/* Permissions section */}
+                      <div className="mt-4 pt-3" style={{ borderTop: "1px solid rgba(255,255,255,0.06)" }}>
+                        <div className="flex items-center justify-between mb-3">
+                          <p className="text-xs font-bold flex items-center gap-1.5" style={{ color: "#94A3B8" }}>
+                            <ShieldCheck className="w-3.5 h-3.5" style={{ color: rm.color }} />
+                            Access Permissions
+                            {hasDraftChanges && (
+                              <span className="text-xs font-semibold px-2 py-0.5 rounded-full"
+                                style={{ backgroundColor: "rgba(251,191,36,0.15)", color: "#FBBF24" }}>
+                                Unsaved changes
+                              </span>
+                            )}
+                          </p>
+                          {isAdmin && !isSelf && (
+                            <button
+                              disabled={permSaving === u.id || !hasDraftChanges}
+                              onClick={() => savePermissions(u.id, draft)}
+                              className="flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-lg transition-all disabled:opacity-40"
+                              style={permSaved === u.id
+                                ? { backgroundColor: "rgba(74,222,128,0.15)", color: "#4ADE80", border: "1px solid rgba(74,222,128,0.3)" }
+                                : { backgroundColor: hasDraftChanges ? "rgba(0,212,184,0.15)" : "rgba(255,255,255,0.05)", color: hasDraftChanges ? "#00D4B8" : "#64748B", border: `1px solid ${hasDraftChanges ? "rgba(0,212,184,0.3)" : "rgba(255,255,255,0.08)"}` }
+                              }
+                            >
+                              <Save className="w-3 h-3" />
+                              {permSaving === u.id ? "Saving…" : permSaved === u.id ? "Saved!" : "Save"}
+                            </button>
+                          )}
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          {ALL_PERMISSIONS.map(({ key, label, Icon }) => {
+                            const granted = draft.includes(key);
+                            const canToggle = isAdmin && !isSelf;
+                            return (
+                              <button
+                                key={key}
+                                type="button"
+                                disabled={!canToggle}
+                                onClick={() => canToggle && togglePerm(u.id, key, draft)}
+                                className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left transition-all"
+                                style={{
+                                  backgroundColor: granted ? "rgba(0,212,184,0.08)" : "rgba(255,255,255,0.03)",
+                                  border: `1px solid ${granted ? "rgba(0,212,184,0.25)" : "rgba(255,255,255,0.07)"}`,
+                                  cursor: canToggle ? "pointer" : "default",
+                                  opacity: canToggle || granted ? 1 : 0.6,
+                                }}
+                              >
+                                {/* Custom checkbox */}
+                                <span
+                                  className="w-4 h-4 rounded flex items-center justify-center shrink-0 transition-all"
+                                  style={{
+                                    backgroundColor: granted ? "#00D4B8" : "rgba(255,255,255,0.06)",
+                                    border: `1.5px solid ${granted ? "#00D4B8" : "rgba(255,255,255,0.2)"}`,
+                                  }}
+                                >
+                                  {granted && <Check className="w-2.5 h-2.5 text-black" strokeWidth={3} />}
+                                </span>
+                                <Icon
+                                  className="w-3.5 h-3.5 shrink-0"
+                                  style={{ color: granted ? "#00D4B8" : "#64748B" }}
+                                />
+                                <span
+                                  className="text-xs font-semibold"
+                                  style={{ color: granted ? "#ffffff" : "#64748B" }}
+                                >
+                                  {label}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+
+                        {!isAdmin && (
+                          <p className="mt-2 text-xs" style={{ color: "#475569" }}>
+                            Only admins can modify permissions.
+                          </p>
+                        )}
+                      </div>
                     </motion.div>
                   )}
                 </AnimatePresence>
@@ -564,17 +617,6 @@ export default function UserManagementPage() {
                           </span>
                         </div>
                       </div>
-
-                      {isAdmin && editState.role === "trainer" && (
-                        <p className="mt-3 text-xs px-3 py-2 rounded-lg" style={{ backgroundColor: "rgba(0,119,182,0.1)", color: "#60A5FA" }}>
-                          Trainers can upload training content and manage promoters in their country.
-                        </p>
-                      )}
-                      {isAdmin && editState.role === "manager" && (
-                        <p className="mt-3 text-xs px-3 py-2 rounded-lg" style={{ backgroundColor: "rgba(0,174,240,0.12)", color: "#00AEF0" }}>
-                          Managers have full admin panel access — scores, users, content, specs, codes, and approvals.
-                        </p>
-                      )}
                     </motion.div>
                   )}
                 </AnimatePresence>

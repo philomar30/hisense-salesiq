@@ -19,6 +19,7 @@ router.get("/users", requireAuth(["developer_admin", "manager", "trainer"]), asy
     id: usersTable.id, email: usersTable.email, name: usersTable.name,
     role: usersTable.role, country: usersTable.country, active: usersTable.active,
     status: usersTable.status, store: usersTable.store, description: usersTable.description,
+    permissions: usersTable.permissions,
     createdBy: usersTable.createdBy, lastLoginAt: usersTable.lastLoginAt, createdAt: usersTable.createdAt,
   }).from(usersTable);
 
@@ -83,8 +84,8 @@ router.post("/users", requireAuth(["developer_admin", "manager", "trainer"]), as
 router.put("/users/:id", requireAuth(["developer_admin", "manager", "trainer"]), async (req, res) => {
   const me = req.user!;
   const id = Number(req.params["id"]);
-  const { name, password, active, country, role } = req.body as {
-    name?: string; password?: string; active?: boolean; country?: string; role?: string;
+  const { name, password, active, country, role, permissions } = req.body as {
+    name?: string; password?: string; active?: boolean; country?: string; role?: string; permissions?: string[];
   };
 
   const [target] = await db.select().from(usersTable).where(eq(usersTable.id, id)).limit(1);
@@ -111,6 +112,7 @@ router.put("/users/:id", requireAuth(["developer_admin", "manager", "trainer"]),
   if (password) updates.passwordHash = await bcrypt.hash(password, 12);
   if (isFullAdmin(me.role) && country) updates.country = country;
   if (isFullAdmin(me.role) && role) updates.role = role;
+  if (isFullAdmin(me.role) && permissions !== undefined) updates.permissions = permissions;
 
   await db.update(usersTable).set(updates).where(eq(usersTable.id, id));
   return res.json({ ok: true });

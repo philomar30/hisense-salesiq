@@ -101,6 +101,7 @@ export const usersTable = pgTable("users", {
   store: text("store").notNull().default(""),
   description: text("description").notNull().default(""),
   division: text("division"),                               // "HA" | "AV" | "both" — null = not set yet
+  permissions: text("permissions").array().notNull().default([]), // manually granted permissions
   createdBy: text("created_by").notNull().default("system"),
   lastLoginAt: timestamp("last_login_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
