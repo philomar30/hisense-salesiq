@@ -10,8 +10,9 @@ interface Message {
 
 const SUGGESTIONS = [
   "How do I handle 'Samsung is better quality'?",
+  "Why buy Hisense TV over Samsung or LG OLED?",
   "What makes the PureView fridge unique?",
-  "Washer 5i vs LG ThinQ key differences?",
+  "Washer 5i vs LG ThinQ — give me the killer facts",
   "How to sell Gorenje to a customer who wants European brand?",
   "Best pitch for a hygiene-conscious family?",
 ];

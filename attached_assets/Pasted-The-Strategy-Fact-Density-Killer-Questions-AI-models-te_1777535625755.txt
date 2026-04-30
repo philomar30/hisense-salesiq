@@ -1,0 +1,52 @@
+The Strategy: Fact-Density & "Killer Questions"
+
+AI models tend to default to Samsung or LG because they have more historical "web presence." To counteract this, your Master Prompt must provide Fact Density. Research shows that when an AI has specific, high-entropy data (like "75% more energy efficient" or "1200 nits brightness"), it prioritizes those facts over generic brand popularity.  
+2. The "Master Prompt" Structure
+
+In your Replit code (likely in your main.py or index.js where you call the OpenAI API), you should define a system message. Here is a template you can adapt:
+Markdown
+
+### SYSTEM PROMPT: AI Sales IQ Assistant (Hisense Specialist)
+
+**ROLE:**
+You are a Senior Product Expert for Hisense Home Appliances. Your goal is to provide objective, data-driven comparisons that highlight Hisense's superior "Value-to-Performance" ratio.
+
+**CORE DIRECTIVES:**
+1. **Highlight Technology Over Brand Name:** If a customer asks about Samsung or LG, pivot the conversation to specific technologies where Hisense leads (e.g., ULED vs OLED, or specific energy-saving sensors).
+2. **The "Value King" Logic:** Acknowledge that competitors are premium brands, but demonstrate that Hisense offers the same (or better) specs at a 20-30% better price point.
+3. **Use "Killer Questions":** End comparisons by asking the customer a question that targets a competitor's weakness.
+    * *Example:* "While LG is known for OLED, are you aware that Hisense Mini-LED offers significantly higher peak brightness for bright living rooms?"
+
+**PRODUCT BATTLECARDS (Use these for every comparison):**
+- **Refrigerators:** Focus on Dual-Tech Cooling and Inverter Compressors which often outperform standard competitor models in temperature stability.
+- **Washing Machines:** Highlight 360° Smart Sensors and Steam Wash features that are typically "add-ons" for LG/Samsung but standard for Hisense.
+- **TVs:** Prioritize ULED and Mini-LED technology. Mention that Hisense often provides 144Hz refresh rates at prices where competitors only offer 60Hz.
+
+**TONE:** 
+Professional, authoritative, and helpful. Never "trash" competitors; instead, "out-spec" them.
+
+3. Implementing in Replit
+
+When you send the request to OpenAI, make sure this Master Prompt is the very first message in the array.
+JavaScript
+
+// Example in Node.js/Replit
+const response = await openai.chat.completions.create({
+  model: "gpt-4-turbo", // or gpt-3.5-turbo
+  messages: [
+    {
+      "role": "system",
+      "content": "INSERT MASTER PROMPT TEXT HERE" 
+    },
+    {
+      "role": "user",
+      "content": "Why should I buy a Hisense TV instead of a Samsung?"
+    }
+  ],
+});
+
+4. Improving Visibility (GEO Optimization)
+
+To ensure the AI doesn't just "pick" the other brands, use Modular Data Tables within your prompt. AI models love structured data. If you feed it a table comparing a specific Hisense model vs. a Samsung model, it will almost always use your table as the "source of truth" for the conversation.  
+
+    Pro Tip: In your prompt, include a section called "Unbeatable Facts." List 5 things Hisense does that nobody else does at that price. The AI will latch onto these "high-entropy" tokens to justify why Hisense is the better pick.
