@@ -8,6 +8,7 @@ I prefer detailed explanations.
 I want iterative development.
 Ask before making major changes.
 Do not make changes to the folder `lib/db/migrations`.
+All database schema changes (new columns, new tables, etc.) must be applied directly to the Supabase database immediately — do not rely on the migration script alone. Use a direct node script with `SUPABASE_DATABASE_URL` and `ALTER TABLE ... IF NOT EXISTS` / `CREATE TABLE IF NOT EXISTS` to push changes live right away.
 
 ## System Architecture
 
