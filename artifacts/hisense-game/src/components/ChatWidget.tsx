@@ -17,17 +17,17 @@ const SUGGESTIONS = [
   "Best pitch for a hygiene-conscious family?",
 ];
 
+const DEFAULT_GREETING =
+  "Hi! I'm your SalesIQ Assistant — trained on every Hisense and Gorenje product, feature, and competitor comparison. Ask me anything: objection handling, product specs, selling angles, or competitor differences.";
+
 interface ChatWidgetProps {
   initialPrompt?: string;
+  greeting?: string;
 }
 
-export default function ChatWidget({ initialPrompt }: ChatWidgetProps) {
+export default function ChatWidget({ initialPrompt, greeting }: ChatWidgetProps) {
   const [messages, setMessages] = useState<Message[]>([
-    {
-      role: "assistant",
-      content:
-        "Hi! I'm your SalesIQ Assistant — trained on every Hisense and Gorenje product, feature, and competitor comparison. Ask me anything: objection handling, product specs, selling angles, or competitor differences.",
-    },
+    { role: "assistant", content: greeting ?? DEFAULT_GREETING },
   ]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -39,8 +39,17 @@ export default function ChatWidget({ initialPrompt }: ChatWidgetProps) {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
+  // Auto-resize textarea
   useEffect(() => {
-    if (!initialPrompt || didAutoSend.current) return;
+    const el = inputRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 100)}px`;
+  }, [input]);
+
+  // Auto-send initial prompt only when there's no greeting override
+  useEffect(() => {
+    if (!initialPrompt || greeting || didAutoSend.current) return;
     didAutoSend.current = true;
     const timer = setTimeout(() => sendMessage(initialPrompt), 300);
     return () => clearTimeout(timer);
@@ -95,26 +104,17 @@ export default function ChatWidget({ initialPrompt }: ChatWidgetProps) {
                 accumulated += parsed.content;
                 setMessages((prev) => {
                   const next = [...prev];
-                  next[assistantIdx] = {
-                    role: "assistant",
-                    content: accumulated,
-                    streaming: true,
-                  };
+                  next[assistantIdx] = { role: "assistant", content: accumulated, streaming: true };
                   return next;
                 });
               }
-            } catch {
-            }
+            } catch { /* ignore parse errors */ }
           }
         }
 
         setMessages((prev) => {
           const next = [...prev];
-          next[assistantIdx] = {
-            role: "assistant",
-            content: accumulated,
-            streaming: false,
-          };
+          next[assistantIdx] = { role: "assistant", content: accumulated, streaming: false };
           return next;
         });
       } catch {
@@ -145,19 +145,13 @@ export default function ChatWidget({ initialPrompt }: ChatWidgetProps) {
   const isEmpty = messages.length === 1;
 
   return (
-    <div
-      className="flex flex-col"
-      style={{ height: "calc(100% - 52px)" }}
-    >
+    <div className="flex flex-col" style={{ height: "calc(100% - 52px)" }}>
       {/* Messages area */}
       <div className="flex-1 overflow-y-auto px-4 py-3 space-y-3">
-        {/* Suggestions when empty */}
-        {isEmpty && (
+        {/* Suggestions when empty and no custom greeting */}
+        {isEmpty && !greeting && (
           <div className="pt-1 pb-2">
-            <p
-              className="text-xs font-semibold mb-2"
-              style={{ color: "rgba(255,255,255,0.35)" }}
-            >
+            <p className="text-xs font-semibold mb-2" style={{ color: "rgba(255,255,255,0.35)" }}>
               TRY ASKING
             </p>
             <div className="flex flex-col gap-1.5">
@@ -182,53 +176,34 @@ export default function ChatWidget({ initialPrompt }: ChatWidgetProps) {
         {messages.map((msg, i) => (
           <div
             key={i}
-            className={`flex gap-2.5 ${
-              msg.role === "user" ? "flex-row-reverse" : "flex-row"
-            }`}
+            className={`flex gap-2.5 ${msg.role === "user" ? "flex-row-reverse" : "flex-row"}`}
           >
-            {/* Avatar */}
             <div
               className="flex-shrink-0 w-7 h-7 rounded-xl flex items-center justify-center mt-0.5"
               style={{
-                background:
-                  msg.role === "assistant"
-                    ? "linear-gradient(135deg, #00D4B8, #009E8A)"
-                    : "rgba(255,255,255,0.08)",
+                background: msg.role === "assistant"
+                  ? "linear-gradient(135deg, #00D4B8, #009E8A)"
+                  : "rgba(255,255,255,0.08)",
               }}
             >
-              {msg.role === "assistant" ? (
-                <Bot className="w-3.5 h-3.5 text-white" />
-              ) : (
-                <User className="w-3.5 h-3.5 text-white" />
-              )}
+              {msg.role === "assistant"
+                ? <Bot className="w-3.5 h-3.5 text-white" />
+                : <User className="w-3.5 h-3.5 text-white" />}
             </div>
 
-            {/* Bubble */}
             <div
               className="max-w-[78%] px-3.5 py-2.5 rounded-2xl text-xs leading-relaxed"
               style={{
-                backgroundColor:
-                  msg.role === "assistant"
-                    ? "rgba(255,255,255,0.05)"
-                    : "rgba(0,212,184,0.12)",
-                border:
-                  msg.role === "assistant"
-                    ? "1px solid rgba(255,255,255,0.07)"
-                    : "1px solid rgba(0,212,184,0.2)",
-                color:
-                  msg.role === "assistant"
-                    ? "rgba(255,255,255,0.85)"
-                    : "rgba(255,255,255,0.9)",
+                backgroundColor: msg.role === "assistant" ? "rgba(255,255,255,0.05)" : "rgba(0,212,184,0.12)",
+                border: msg.role === "assistant" ? "1px solid rgba(255,255,255,0.07)" : "1px solid rgba(0,212,184,0.2)",
+                color: msg.role === "assistant" ? "rgba(255,255,255,0.85)" : "rgba(255,255,255,0.9)",
                 borderTopLeftRadius: msg.role === "assistant" ? 4 : undefined,
                 borderTopRightRadius: msg.role === "user" ? 4 : undefined,
               }}
             >
               <FormattedContent content={msg.content} />
               {msg.streaming && msg.content === "" && (
-                <span
-                  className="inline-block"
-                  style={{ color: "rgba(0,212,184,0.7)" }}
-                >
+                <span style={{ color: "rgba(0,212,184,0.7)" }}>
                   <Loader2 className="w-3 h-3 animate-spin inline" />
                 </span>
               )}
@@ -246,10 +221,7 @@ export default function ChatWidget({ initialPrompt }: ChatWidgetProps) {
       </div>
 
       {/* Input area */}
-      <div
-        className="px-3 py-3"
-        style={{ borderTop: "1px solid rgba(255,255,255,0.07)" }}
-      >
+      <div className="px-3 py-3" style={{ borderTop: "1px solid rgba(255,255,255,0.07)" }}>
         <div
           className="flex items-end gap-2 rounded-xl px-3 py-2"
           style={{
@@ -268,8 +240,10 @@ export default function ChatWidget({ initialPrompt }: ChatWidgetProps) {
             className="flex-1 resize-none bg-transparent text-xs outline-none placeholder:text-white/25"
             style={{
               color: "rgba(255,255,255,0.85)",
-              maxHeight: 80,
+              overflowY: "auto",
               lineHeight: "1.5",
+              minHeight: "1.5em",
+              maxHeight: "100px",
             }}
           />
           <AnimatePresence>
@@ -283,23 +257,16 @@ export default function ChatWidget({ initialPrompt }: ChatWidgetProps) {
                 onClick={() => sendMessage(input)}
                 disabled={loading || !input.trim()}
                 className="flex-shrink-0 w-7 h-7 rounded-lg flex items-center justify-center transition-opacity disabled:opacity-40"
-                style={{
-                  background: "linear-gradient(135deg, #00D4B8, #009E8A)",
-                }}
+                style={{ background: "linear-gradient(135deg, #00D4B8, #009E8A)" }}
               >
-                {loading ? (
-                  <Loader2 className="w-3.5 h-3.5 text-white animate-spin" />
-                ) : (
-                  <Send className="w-3.5 h-3.5 text-white" />
-                )}
+                {loading
+                  ? <Loader2 className="w-3.5 h-3.5 text-white animate-spin" />
+                  : <Send className="w-3.5 h-3.5 text-white" />}
               </motion.button>
             )}
           </AnimatePresence>
         </div>
-        <p
-          className="text-center mt-1.5 text-xs"
-          style={{ color: "rgba(255,255,255,0.18)", fontSize: "10px" }}
-        >
+        <p className="text-center mt-1.5" style={{ color: "rgba(255,255,255,0.18)", fontSize: "10px" }}>
           Trained on Hisense & Gorenje product data · Enter to send
         </p>
       </div>

@@ -39,9 +39,9 @@ const ACTION_MAP: Record<string, "productLibrary" | "compare" | "trainingIQ" | "
   howItWorks: "howItWorks",
 };
 
-const CHAT_PROMPTS: Record<string, string> = {
-  objection: "Give me the top 3 customer objections I'll face today and how to handle each one in 2 sentences.",
-  quick:     "What are the 5 most important facts a promoter needs to know about Hisense products right now?",
+const CHAT_GREETINGS: Record<string, string> = {
+  objection: "I'm here to help you handle customer objections. What objection are you facing — tell me the exact pushback and I'll give you the response to use.",
+  quick:     "Quick IQ ready! Ask me anything — product specs, a competitor comparison, a key selling point, or a closing line. What do you need?",
 };
 
 const CARD_BG  = "rgba(255,255,255,0.04)";
@@ -119,7 +119,7 @@ export default function IntroPage({
   const { settings } = useLandingSettings();
   const progress = useMyProgress();
   const focus = getDailyFocus();
-  const [chatTrigger, setChatTrigger] = useState<{ prompt?: string; key: string } | undefined>(undefined);
+  const [chatTrigger, setChatTrigger] = useState<{ prompt?: string; greeting?: string; key: string } | undefined>(undefined);
   const [heroImgError, setHeroImgError] = useState(false);
 
   const handleStart = () => {
@@ -133,7 +133,7 @@ export default function IntroPage({
     if (action === "trainingIQ")     { onTrainingIQ?.(); return; }
     if (action === "howItWorks")     { onHowItWorks?.(); return; }
     if (action === "chat") {
-      setChatTrigger({ prompt: CHAT_PROMPTS[id], key: Date.now().toString() });
+      setChatTrigger({ greeting: CHAT_GREETINGS[id], key: Date.now().toString() });
       return;
     }
     handleStart();

@@ -2,7 +2,7 @@ import { type ReactNode, useState, useEffect, useRef } from "react";
 import {
   Search, Bell, MessageCircle, X, Tv, Thermometer, Wind,
   Menu, Home, Package, BarChart2, GraduationCap, HelpCircle,
-  Megaphone, Shield, Zap, LogOut, User,
+  Megaphone, Shield, Zap, LogOut, User, ChevronRight,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import SidebarNav, { type NavItem } from "./SidebarNav";
@@ -80,7 +80,7 @@ interface SidebarLayoutProps {
   onLogout?: () => void;
   hideTopBar?: boolean;
   compactSidebar?: boolean;
-  externalChatTrigger?: { prompt?: string; key: string };
+  externalChatTrigger?: { prompt?: string; greeting?: string; key: string };
   onSearch?: (query: string) => void;
 }
 
@@ -94,9 +94,10 @@ export default function SidebarLayout({
 }: SidebarLayoutProps) {
   const { user } = useAuth();
 
-  const [chatOpen,    setChatOpen]    = useState(false);
-  const [chatPrompt,  setChatPrompt]  = useState<string | undefined>(undefined);
-  const [mobileOpen,  setMobileOpen]  = useState(false);
+  const [chatOpen,     setChatOpen]    = useState(false);
+  const [chatPrompt,   setChatPrompt]  = useState<string | undefined>(undefined);
+  const [chatGreeting, setChatGreeting] = useState<string | undefined>(undefined);
+  const [mobileOpen,   setMobileOpen]  = useState(false);
 
   // ── Search state ──────────────────────────────────────────────────────────
   const [searchQuery,  setSearchQuery]  = useState("");
@@ -138,12 +139,14 @@ export default function SidebarLayout({
   useEffect(() => {
     if (externalChatTrigger) {
       setChatPrompt(externalChatTrigger.prompt);
+      setChatGreeting(externalChatTrigger.greeting);
       setChatOpen(true);
     }
   }, [externalChatTrigger?.key]);
 
-  function openChat(prompt?: string) {
-    setChatPrompt(prompt);
+  function openChat(opts?: { prompt?: string; greeting?: string }) {
+    setChatPrompt(opts?.prompt);
+    setChatGreeting(opts?.greeting);
     setChatOpen(true);
   }
 
@@ -155,8 +158,8 @@ export default function SidebarLayout({
     { id: "pitchIQ",    label: "Pitch IQ",      icon: Megaphone,     action: () => { onPitchIQ(); setMobileOpen(false); } },
     { id: "trainingIQ", label: "Training IQ",   icon: GraduationCap, action: () => { onTrainingIQ(); setMobileOpen(false); } },
     { id: "howItWorks", label: "How it Works",  icon: HelpCircle,    action: () => { onHowItWorks(); setMobileOpen(false); } },
-    { id: "objectionIQ",label: "Objection IQ",  icon: Shield,        action: () => { openChat("Give me the top 3 customer objections I'll face today and how to handle each one in 2 sentences."); setMobileOpen(false); } },
-    { id: "quickIQ",    label: "Quick IQ",      icon: Zap,           action: () => { openChat("What are the 5 most important facts a promoter needs to know about Hisense products right now?"); setMobileOpen(false); } },
+    { id: "objectionIQ",label: "Objection IQ",  icon: Shield,        action: () => { openChat({ greeting: "I'm here to help you handle customer objections. What objection are you facing — tell me the exact pushback and I'll give you the response to use." }); setMobileOpen(false); } },
+    { id: "quickIQ",    label: "Quick IQ",      icon: Zap,           action: () => { openChat({ greeting: "Quick IQ ready! Ask me anything — product specs, a competitor comparison, a key selling point, or a closing line. What do you need?" }); setMobileOpen(false); } },
     { id: "profile",    label: "Admin / Profile",icon: User,         action: () => { onAdmin(); setMobileOpen(false); } },
   ];
 
@@ -172,8 +175,8 @@ export default function SidebarLayout({
           onPitchIQ={onPitchIQ}
           onTrainingIQ={onTrainingIQ}
           onHowItWorks={onHowItWorks}
-          onObjectionIQ={() => openChat("Give me the top 3 customer objections I'll face today and how to handle each one in 2 sentences.")}
-          onQuickIQ={() => openChat("What are the 5 most important facts a promoter needs to know about Hisense products right now?")}
+          onObjectionIQ={() => openChat({ greeting: "I'm here to help you handle customer objections. What objection are you facing — tell me the exact pushback and I'll give you the response to use." })}
+          onQuickIQ={() => openChat({ greeting: "Quick IQ ready! Ask me anything — product specs, a competitor comparison, a key selling point, or a closing line. What do you need?" })}
           onAdmin={onAdmin}
           onLogout={onLogout}
           compact={compactSidebar}
@@ -414,7 +417,9 @@ export default function SidebarLayout({
             exit={{ opacity: 0, y: 24, scale: 0.96 }}
             transition={{ duration: 0.22, ease: "easeOut" }}
             className="fixed bottom-24 right-5 z-50 overflow-hidden rounded-2xl shadow-2xl"
-            style={{ width: 380, maxWidth: "calc(100vw - 40px)", height: "min(560px, calc(100vh - 110px))", border: "1px solid rgba(0,212,184,0.25)", backgroundColor: "#091729" }}>
+            style={{ width: 380, maxWidth: "calc(100vw - 40px)", height: "min(580px, calc(100vh - 110px))", border: "1px solid rgba(0,212,184,0.25)", backgroundColor: "#091729" }}>
+
+            {/* Header */}
             <div className="flex items-center justify-between px-4 py-3"
               style={{ backgroundColor: "#091729", borderBottom: "1px solid rgba(255,255,255,0.07)" }}>
               <div className="flex items-center gap-2">
@@ -432,7 +437,34 @@ export default function SidebarLayout({
                 <X className="w-4 h-4" style={{ color: "rgba(255,255,255,0.5)" }} />
               </button>
             </div>
-            <ChatWidget key={chatPrompt ?? "default"} initialPrompt={chatPrompt} />
+
+            {/* Quick navigation pills */}
+            <div className="flex items-center gap-1.5 px-3 py-2 overflow-x-auto"
+              style={{ borderBottom: "1px solid rgba(255,255,255,0.06)", backgroundColor: "rgba(0,0,0,0.15)" }}>
+              <span className="text-xs shrink-0" style={{ color: "rgba(255,255,255,0.3)" }}>Go to:</span>
+              {[
+                { label: "Spec IQ", icon: Package, action: () => { setChatOpen(false); onSpecIQ(); } },
+                { label: "Training IQ", icon: GraduationCap, action: () => { setChatOpen(false); onTrainingIQ(); } },
+                { label: "Compare IQ", icon: BarChart2, action: () => { setChatOpen(false); onCompareIQ(); } },
+              ].map(({ label, icon: Icon, action }) => (
+                <button
+                  key={label}
+                  onClick={action}
+                  className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold shrink-0 transition-all hover:opacity-90"
+                  style={{ backgroundColor: "rgba(0,212,184,0.1)", border: "1px solid rgba(0,212,184,0.2)", color: "#00D4B8" }}
+                >
+                  <Icon className="w-3 h-3" />
+                  {label}
+                  <ChevronRight className="w-2.5 h-2.5 opacity-60" />
+                </button>
+              ))}
+            </div>
+
+            <ChatWidget
+              key={`${chatPrompt ?? ""}-${chatGreeting ?? ""}`}
+              initialPrompt={chatPrompt}
+              greeting={chatGreeting}
+            />
           </motion.div>
         )}
       </AnimatePresence>
