@@ -4,7 +4,7 @@ import {
   GraduationCap, FileText, Video, BookOpen, ChevronRight,
   Plus, Play, CheckCircle, Circle, Clock, X, Trash2,
   Loader2, FolderPlus, Upload, Link as LinkIcon, ArrowLeft,
-  FilePlus2, Star, LayoutGrid, List, Trophy, Lock,
+  FilePlus2, Star, LayoutGrid, List, Trophy, Lock, RotateCcw,
 } from "lucide-react";
 import SidebarLayout from "@/components/SidebarLayout";
 import { useAuth } from "@/context/AuthContext";
@@ -305,8 +305,8 @@ function ModuleDetailView({
             </div>
           ) : (
             <>
-              {/* Player */}
-              <div className="flex-1 relative overflow-hidden">
+              {/* Player — fills entire content area; action button floats over it */}
+              <div className="flex-1 relative overflow-hidden" style={{ height: "100%" }}>
                 {/* YouTube */}
                 {ytId && (
                   <iframe
@@ -367,25 +367,63 @@ function ModuleDetailView({
                     </div>
                   </div>
                 )}
-              </div>
 
-              {/* Lesson footer: mark done toggle */}
-              <div className="px-5 py-3 flex items-center justify-between border-t" style={{ borderColor: "rgba(255,255,255,0.07)", backgroundColor: "#0A1A2E" }}>
-                <div>
-                  <p className="text-sm font-bold text-white">{activeLesson.title}</p>
-                  <p className="text-xs mt-0.5 flex items-center gap-1.5" style={{ color: "rgba(255,255,255,0.35)" }}>
-                    <Clock className="w-3 h-3" /> {activeLesson.duration || activeLesson.type}
-                  </p>
-                </div>
+                {/* Floating action overlay — sits over the content, bottom-right */}
                 {activeLesson.dbId != null && (
-                  <button
-                    onClick={() => onToggleLesson(activeLesson.dbId!, !isDone(activeLesson))}
-                    className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all"
-                    style={isDone(activeLesson)
-                      ? { backgroundColor: "rgba(16,185,129,0.15)", color: "#10B981", border: "1px solid rgba(16,185,129,0.25)" }
-                      : { background: "linear-gradient(135deg, #6366F1, #8B5CF6)", color: "#fff" }}>
-                    {isDone(activeLesson) ? <><CheckCircle className="w-4 h-4" /> Completed</> : <><Circle className="w-4 h-4" /> Mark as Done</>}
-                  </button>
+                  <div className="absolute bottom-5 right-5 flex items-center gap-2 z-20">
+                    <AnimatePresence mode="wait">
+                      {isDone(activeLesson) ? (
+                        <motion.div key="done"
+                          initial={{ opacity: 0, y: 10, scale: 0.92 }}
+                          animate={{ opacity: 1, y: 0, scale: 1 }}
+                          exit={{ opacity: 0, y: 10, scale: 0.92 }}
+                          transition={{ duration: 0.18 }}
+                          className="flex items-center gap-2">
+                          {/* Retake button */}
+                          <button
+                            onClick={() => onToggleLesson(activeLesson.dbId!, false)}
+                            className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all hover:opacity-90 active:scale-95"
+                            style={{
+                              backgroundColor: "rgba(10,18,40,0.82)",
+                              backdropFilter: "blur(12px)",
+                              WebkitBackdropFilter: "blur(12px)",
+                              color: "rgba(255,255,255,0.65)",
+                              border: "1px solid rgba(255,255,255,0.14)",
+                              boxShadow: "0 4px 16px rgba(0,0,0,0.4)",
+                            }}>
+                            <RotateCcw className="w-3.5 h-3.5" /> Retake
+                          </button>
+                          {/* Completed badge */}
+                          <div className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-black"
+                            style={{
+                              backgroundColor: "rgba(16,185,129,0.88)",
+                              backdropFilter: "blur(12px)",
+                              WebkitBackdropFilter: "blur(12px)",
+                              color: "#fff",
+                              boxShadow: "0 4px 20px rgba(16,185,129,0.4)",
+                            }}>
+                            <CheckCircle className="w-4 h-4" /> Completed
+                          </div>
+                        </motion.div>
+                      ) : (
+                        <motion.button key="todo"
+                          initial={{ opacity: 0, y: 10, scale: 0.92 }}
+                          animate={{ opacity: 1, y: 0, scale: 1 }}
+                          exit={{ opacity: 0, y: 10, scale: 0.92 }}
+                          transition={{ duration: 0.18 }}
+                          onClick={() => onToggleLesson(activeLesson.dbId!, true)}
+                          className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-black text-white hover:opacity-90 active:scale-95 transition-all"
+                          style={{
+                            background: "linear-gradient(135deg, #6366F1, #8B5CF6)",
+                            boxShadow: "0 4px 20px rgba(99,102,241,0.45)",
+                            backdropFilter: "blur(12px)",
+                            WebkitBackdropFilter: "blur(12px)",
+                          }}>
+                          <Circle className="w-4 h-4" /> Mark as Done
+                        </motion.button>
+                      )}
+                    </AnimatePresence>
+                  </div>
                 )}
               </div>
             </>
