@@ -30,6 +30,7 @@ router.post("/storage/uploads/request-url", requireAuth(["developer_admin", "man
 /**
  * GET /storage/public-objects/*filePath
  * Serve public assets (unconditionally public — no auth required).
+ * CDN-friendly: long-lived immutable cache headers.
  */
 router.get("/storage/public-objects/*filePath", async (req: Request, res: Response) => {
   try {
@@ -43,6 +44,9 @@ router.get("/storage/public-objects/*filePath", async (req: Request, res: Respon
     const response = await objectStorageService.downloadObject(file);
     res.status(response.status);
     response.headers.forEach((value, key) => res.setHeader(key, value));
+    // Public objects are content-addressed — cache aggressively at CDN + browser level
+    res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+    res.setHeader("Vary", "Accept-Encoding");
     if (response.body) {
       const nodeStream = Readable.fromWeb(response.body as ReadableStream<Uint8Array>);
       nodeStream.pipe(res);
@@ -58,6 +62,8 @@ router.get("/storage/public-objects/*filePath", async (req: Request, res: Respon
 /**
  * GET /storage/objects/*path
  * Serve uploaded objects — accessible to any authenticated user.
+ * Browser-level caching (private — not CDN cacheable due to auth).
+ * ETag support so browsers skip re-download when content unchanged.
  */
 router.get("/storage/objects/*path", requireAuth(), async (req: Request, res: Response) => {
   try {
@@ -68,6 +74,9 @@ router.get("/storage/objects/*path", requireAuth(), async (req: Request, res: Re
     const response = await objectStorageService.downloadObject(objectFile);
     res.status(response.status);
     response.headers.forEach((value, key) => res.setHeader(key, value));
+    // Private: browser caches for 24h; must revalidate after expiry
+    res.setHeader("Cache-Control", "private, max-age=86400, must-revalidate");
+    res.setHeader("Vary", "Authorization");
     if (response.body) {
       const nodeStream = Readable.fromWeb(response.body as ReadableStream<Uint8Array>);
       nodeStream.pipe(res);

@@ -192,16 +192,34 @@ function ModuleDetailView({
   const [blobLoading, setBlobLoading] = useState(false);
   const { done, total, pct } = modProgress(mod, completedIds);
 
+  // In-memory blob URL cache — avoids re-downloading when switching between lessons
+  const blobCache = useRef<Map<string, string>>(new Map());
+
+  // Revoke all cached blob URLs on unmount to release memory
   useEffect(() => {
-    setBlobUrl(null);
-    if (!activeLesson?.contentUrl || !isObjectPath(activeLesson.contentUrl)) return;
+    const cache = blobCache.current;
+    return () => { cache.forEach(url => URL.revokeObjectURL(url)); cache.clear(); };
+  }, []);
+
+  useEffect(() => {
+    const lessonKey = activeLesson?.id;
+    if (!activeLesson?.contentUrl || !isObjectPath(activeLesson.contentUrl)) {
+      setBlobUrl(null); return;
+    }
+    // Serve from cache instantly if already downloaded this session
+    if (lessonKey && blobCache.current.has(lessonKey)) {
+      setBlobUrl(blobCache.current.get(lessonKey)!); return;
+    }
     setBlobLoading(true);
     fetch(`/api/storage${activeLesson.contentUrl}`, { headers: authHeaders(false) as HeadersInit })
       .then(r => r.blob())
-      .then(blob => { setBlobUrl(URL.createObjectURL(blob)); })
+      .then(blob => {
+        const url = URL.createObjectURL(blob);
+        if (lessonKey) blobCache.current.set(lessonKey, url);
+        setBlobUrl(url);
+      })
       .catch(() => {})
       .finally(() => setBlobLoading(false));
-    return () => { blobUrl && URL.revokeObjectURL(blobUrl); };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeLesson?.id]);
 
@@ -307,30 +325,32 @@ function ModuleDetailView({
             <>
               {/* Player — fills entire content area; action button floats over it */}
               <div className="flex-1 relative overflow-hidden" style={{ height: "100%" }}>
-                {/* YouTube */}
+                {/* YouTube — already uses HLS adaptive streaming via embed */}
                 {ytId && (
                   <iframe
+                    loading="lazy"
                     src={`https://www.youtube.com/embed/${ytId}?rel=0&modestbranding=1`}
                     className="absolute inset-0 w-full h-full border-0"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                     allowFullScreen />
                 )}
-                {/* Vimeo */}
+                {/* Vimeo — already uses HLS adaptive streaming via embed */}
                 {vimId && !ytId && (
                   <iframe
+                    loading="lazy"
                     src={`https://player.vimeo.com/video/${vimId}?color=6366F1`}
                     className="absolute inset-0 w-full h-full border-0"
                     allow="autoplay; fullscreen; picture-in-picture"
                     allowFullScreen />
                 )}
-                {/* Object-path PDF/file */}
+                {/* Object-path PDF/file — served from CDN-cached storage, blob URL cached in memory after first load */}
                 {!ytId && !vimId && isObjectPath(activeLesson.contentUrl ?? "") && (
                   blobLoading ? (
                     <div className="absolute inset-0 flex items-center justify-center">
                       <Loader2 className="w-8 h-8 animate-spin" style={{ color: "#6366F1" }} />
                     </div>
                   ) : blobUrl ? (
-                    <iframe src={blobUrl} className="absolute inset-0 w-full h-full border-0" title={activeLesson.title} />
+                    <iframe loading="lazy" src={blobUrl} className="absolute inset-0 w-full h-full border-0" title={activeLesson.title} />
                   ) : (
                     <div className="absolute inset-0 flex items-center justify-center">
                       <p className="text-sm" style={{ color: "rgba(255,255,255,0.4)" }}>Could not load file</p>
@@ -705,10 +725,22 @@ function AddMaterialModal({ dbModules, onClose, onSaved }: AddMaterialModalProps
                 )}
               </div>
               {contentMode === "url" && (
-                <input value={lessonUrl} onChange={e => setLessonUrl(e.target.value)}
-                  placeholder={lessonType === "video" ? "YouTube / Vimeo URL" : "File URL (optional)"}
-                  className="w-full px-3 py-2.5 rounded-xl text-sm outline-none"
-                  style={{ backgroundColor: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.1)", color: "#fff" }} />
+                <div className="space-y-2">
+                  <input value={lessonUrl} onChange={e => setLessonUrl(e.target.value)}
+                    placeholder={lessonType === "video" ? "YouTube / Vimeo URL" : "File URL (optional)"}
+                    className="w-full px-3 py-2.5 rounded-xl text-sm outline-none"
+                    style={{ backgroundColor: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.1)", color: "#fff" }} />
+                  {lessonType === "video" && (
+                    <div className="flex items-start gap-2 px-3 py-2.5 rounded-xl"
+                      style={{ backgroundColor: "rgba(0,212,184,0.07)", border: "1px solid rgba(0,212,184,0.18)" }}>
+                      <Play className="w-3.5 h-3.5 mt-0.5 shrink-0" style={{ color: "#00D4B8" }} />
+                      <p className="text-xs leading-relaxed" style={{ color: "rgba(255,255,255,0.55)" }}>
+                        <span className="font-bold" style={{ color: "#00D4B8" }}>Recommended:</span> Use a YouTube or Vimeo link.
+                        These platforms stream video using adaptive HLS — auto-adjusting quality for any connection speed globally. Avoid uploading raw MP4 files directly.
+                      </p>
+                    </div>
+                  )}
+                </div>
               )}
               {contentMode === "file" && (
                 <div>
@@ -768,6 +800,24 @@ function AddMaterialModal({ dbModules, onClose, onSaved }: AddMaterialModalProps
   );
 }
 
+/* ── Skeleton shimmer card (shown while modules load) ─────────────────────── */
+function SkeletonCard() {
+  return (
+    <div className="rounded-2xl overflow-hidden animate-pulse" style={{ backgroundColor: "#152843", border: "1px solid rgba(255,255,255,0.06)" }}>
+      <div className="h-36" style={{ background: "linear-gradient(135deg, rgba(255,255,255,0.03), rgba(255,255,255,0.06))" }} />
+      <div className="p-4 space-y-3">
+        <div className="h-3.5 rounded-lg w-3/4" style={{ backgroundColor: "rgba(255,255,255,0.07)" }} />
+        <div className="h-3 rounded-lg w-1/2" style={{ backgroundColor: "rgba(255,255,255,0.05)" }} />
+        <div className="h-1.5 rounded-full w-full" style={{ backgroundColor: "rgba(255,255,255,0.05)" }} />
+        <div className="flex justify-between items-center pt-1">
+          <div className="h-3 rounded-lg w-1/4" style={{ backgroundColor: "rgba(255,255,255,0.04)" }} />
+          <div className="h-8 rounded-xl w-1/3" style={{ backgroundColor: "rgba(99,102,241,0.08)" }} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /* ── Main Page ─────────────────────────────────────────────────────────────── */
 export default function TrainingIQPage({ onBack, onAdmin, onCompare, onSpecIQ, onSearch }: TrainingIQPageProps) {
   const { user, logout } = useAuth();
@@ -789,24 +839,48 @@ export default function TrainingIQPage({ onBack, onAdmin, onCompare, onSpecIQ, o
     } catch { /* ignore */ }
   }, []);
 
-  const fetchModules = useCallback(async () => {
+  const MODULES_CACHE_KEY = "hq_training_modules_v1";
+  const MODULES_CACHE_TTL = 5 * 60 * 1000; // 5 minutes
+
+  function mapModules(data: {
+    id: number; title: string; tag: string; tagColor: string;
+    lessons: { id: number; title: string; type: string; duration: string; contentUrl: string }[];
+  }[]): Module[] {
+    return data.map(m => ({
+      id: `db-${m.id}`, dbId: m.id, title: m.title, tag: m.tag, tagColor: m.tagColor, fromDb: true,
+      lessons: m.lessons.map(l => ({
+        id: `db-lesson-${l.id}`, dbId: l.id, title: l.title, type: l.type as LessonType,
+        duration: l.duration, contentUrl: l.contentUrl || undefined, done: false, fromDb: true,
+      })),
+    }));
+  }
+
+  const fetchModules = useCallback(async (background = false) => {
+    // Stale-while-revalidate: serve cached data instantly, then revalidate
+    if (!background) {
+      try {
+        const raw = sessionStorage.getItem(MODULES_CACHE_KEY);
+        if (raw) {
+          const { data, ts } = JSON.parse(raw) as { data: Parameters<typeof mapModules>[0]; ts: number };
+          if (Date.now() - ts < MODULES_CACHE_TTL) {
+            setDbModules(mapModules(data));
+            setLoadingDb(false);
+            // Still revalidate in background so data stays fresh
+            fetchModules(true);
+            return;
+          }
+        }
+      } catch { /* corrupted cache — fall through to network */ }
+    }
     try {
       const res = await fetch("/api/training/modules");
-      if (!res.ok) { setLoadingDb(false); return; }
+      if (!res.ok) { if (!background) setLoadingDb(false); return; }
       const data = await res.json();
-      const mapped: Module[] = data.map((m: {
-        id: number; title: string; tag: string; tagColor: string;
-        lessons: { id: number; title: string; type: string; duration: string; contentUrl: string }[];
-      }) => ({
-        id: `db-${m.id}`, dbId: m.id, title: m.title, tag: m.tag, tagColor: m.tagColor, fromDb: true,
-        lessons: m.lessons.map(l => ({
-          id: `db-lesson-${l.id}`, dbId: l.id, title: l.title, type: l.type as LessonType,
-          duration: l.duration, contentUrl: l.contentUrl || undefined, done: false, fromDb: true,
-        })),
-      }));
-      setDbModules(mapped);
+      try { sessionStorage.setItem(MODULES_CACHE_KEY, JSON.stringify({ data, ts: Date.now() })); } catch { /* storage full */ }
+      setDbModules(mapModules(data));
     } catch { /* ignore */ }
-    finally { setLoadingDb(false); }
+    finally { if (!background) setLoadingDb(false); }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => { fetchModules(); fetchProgress(); }, [fetchModules, fetchProgress]);
@@ -834,17 +908,19 @@ export default function TrainingIQPage({ onBack, onAdmin, onCompare, onSpecIQ, o
     return statusFilter === "inprogress" ? status === "inprogress" : status === "completed";
   });
 
+  const invalidateModuleCache = () => { try { sessionStorage.removeItem("hq_training_modules_v1"); } catch { /* ignore */ } };
+
   const handleDeleteLesson = async (_mid: string, lessonId: string) => {
     const numId = Number(lessonId.replace("db-lesson-", ""));
     if (!confirm("Delete this lesson?")) return;
     await fetch(`/api/training/lessons/${numId}`, { method: "DELETE", headers: authHeaders() as HeadersInit });
-    fetchModules();
+    invalidateModuleCache(); fetchModules();
   };
   const handleDeleteModule = async (moduleId: string) => {
     const numId = Number(moduleId.replace("db-", ""));
     if (!confirm("Delete this entire module and all lessons?")) return;
     await fetch(`/api/training/modules/${numId}`, { method: "DELETE", headers: authHeaders() as HeadersInit });
-    setSelectedModule(null); fetchModules();
+    invalidateModuleCache(); setSelectedModule(null); fetchModules();
   };
 
   /* ── Lesson player view ── */
@@ -954,9 +1030,8 @@ export default function TrainingIQPage({ onBack, onAdmin, onCompare, onSpecIQ, o
 
         {/* Module list/grid */}
         {loadingDb ? (
-          <div className="flex items-center justify-center py-16 gap-2" style={{ color: "rgba(255,255,255,0.3)" }}>
-            <Loader2 className="w-5 h-5 animate-spin" />
-            <span className="text-sm">Loading modules…</span>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {[...Array(6)].map((_, i) => <SkeletonCard key={i} />)}
           </div>
         ) : allModules.length === 0 ? (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
@@ -1016,7 +1091,7 @@ export default function TrainingIQPage({ onBack, onAdmin, onCompare, onSpecIQ, o
 
       <AnimatePresence>
         {showModal && (
-          <AddMaterialModal dbModules={dbModules} onClose={() => setShowModal(false)} onSaved={fetchModules} />
+          <AddMaterialModal dbModules={dbModules} onClose={() => setShowModal(false)} onSaved={() => { invalidateModuleCache(); fetchModules(); }} />
         )}
       </AnimatePresence>
     </SidebarLayout>

@@ -14,6 +14,8 @@ router.get("/training/modules", async (_req: Request, res: Response) => {
       ...m,
       lessons: lessons.filter(l => l.moduleId === m.id),
     }));
+    // stale-while-revalidate: serve from cache instantly, revalidate in background
+    res.setHeader("Cache-Control", "public, max-age=30, stale-while-revalidate=300");
     res.json(result);
   } catch (err) {
     console.error("GET /training/modules error:", err);
