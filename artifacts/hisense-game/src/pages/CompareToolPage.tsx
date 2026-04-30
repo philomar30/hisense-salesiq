@@ -11,6 +11,7 @@ import {
 interface CompareToolPageProps {
   onBack: () => void;
   onAdmin: () => void;
+  onSpecIQ?: () => void;
   onSearch?: (q: string) => void;
 }
 
@@ -232,7 +233,7 @@ function CompareTable({
 
 // ─── Main page ─────────────────────────────────────────────────────────────────
 
-export default function CompareToolPage({ onBack, onAdmin, onSearch }: CompareToolPageProps) {
+export default function CompareToolPage({ onBack, onAdmin, onSpecIQ, onSearch }: CompareToolPageProps) {
   const { user, logout } = useAuth();
   const { categories: catalogCategories, products: catalogProducts } = useCompareIQCatalog();
 
@@ -272,7 +273,7 @@ export default function CompareToolPage({ onBack, onAdmin, onSearch }: CompareTo
     <SidebarLayout
       active="compareIQ"
       onHome={onBack}
-      onSpecIQ={onBack}
+      onSpecIQ={onSpecIQ ?? onBack}
       onCompareIQ={() => {}}
       onPitchIQ={onBack}
       onTrainingIQ={onBack}

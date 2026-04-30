@@ -46,7 +46,7 @@ function NavBtn({ id, active, label, icon: Icon, action, compact }: {
   const isActive = active === id;
   return (
     <button
-      onClick={action}
+      onClick={() => action()}
       title={compact ? label : undefined}
       onMouseEnter={() => setHov(true)}
       onMouseLeave={() => setHov(false)}

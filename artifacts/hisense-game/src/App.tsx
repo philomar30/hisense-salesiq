@@ -326,6 +326,7 @@ function Game() {
             key="compare"
             onBack={handleBackToIntro}
             onAdmin={handleAdmin}
+            onSpecIQ={() => { setGlobalSearch(""); navigate("productLibrary"); }}
             onSearch={q => { setGlobalSearch(q); navigate("productLibrary"); }}
           />
         )}
@@ -336,7 +337,7 @@ function Game() {
             onBack={handleBackToIntro}
             onAdmin={handleAdmin}
             onCompare={() => navigate("compare")}
-            onSpecIQ={() => navigate("productLibrary")}
+            onSpecIQ={() => { setGlobalSearch(""); navigate("productLibrary"); }}
             onSearch={q => { setGlobalSearch(q); navigate("productLibrary"); }}
           />
         )}
@@ -347,7 +348,7 @@ function Game() {
             onBack={handleBackToIntro}
             onAdmin={handleAdmin}
             onCompare={() => navigate("compare")}
-            onSpecIQ={() => navigate("productLibrary")}
+            onSpecIQ={() => { setGlobalSearch(""); navigate("productLibrary"); }}
             onTrainingIQ={() => navigate("trainingIQ")}
             onSearch={q => { setGlobalSearch(q); navigate("productLibrary"); }}
           />
