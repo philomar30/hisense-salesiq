@@ -87,7 +87,16 @@ function mapModules(data: {
   }));
 }
 
-/* ── Module Card (grid view, inspired by LearnShare) ───────────────────────── */
+/* ── Module Card (presentation-style, like Hisense Learn&Share portal) ────── */
+const COVER_THEMES = [
+  { bg: "linear-gradient(145deg,#0B1E38 0%,#0D2D52 50%,#0A1E3D 100%)", accent: "#3B82F6", glow: "#1D4ED8" },
+  { bg: "linear-gradient(145deg,#1A0A38 0%,#2D0F6B 50%,#1A0A45 100%)", accent: "#8B5CF6", glow: "#6D28D9" },
+  { bg: "linear-gradient(145deg,#083322 0%,#0A4A30 50%,#062B1B 100%)", accent: "#10B981", glow: "#059669" },
+  { bg: "linear-gradient(145deg,#2A0A0A 0%,#4A1010 50%,#220808 100%)", accent: "#EF4444", glow: "#DC2626" },
+  { bg: "linear-gradient(145deg,#1A1A0A 0%,#332A00 50%,#1A1400 100%)", accent: "#F59E0B", glow: "#D97706" },
+  { bg: "linear-gradient(145deg,#081A2A 0%,#003A4A 50%,#002030 100%)", accent: "#00D4B8", glow: "#0891B2" },
+];
+
 function ModuleCard({
   mod, completedIds, idx, isAdmin, onSelect, onDelete,
 }: {
@@ -95,97 +104,146 @@ function ModuleCard({
   onSelect: () => void; onDelete: () => void;
 }) {
   const { done, total, pct, status } = modProgress(mod, completedIds);
-  const coverGrads = [
-    "linear-gradient(135deg, #0F2A4A 0%, #0E3B5C 100%)",
-    "linear-gradient(135deg, #1A0A2E 0%, #2D1068 100%)",
-    "linear-gradient(135deg, #0A2A20 0%, #0D4A38 100%)",
-    "linear-gradient(135deg, #2A0A0A 0%, #4A1010 100%)",
-  ];
+  const theme = COVER_THEMES[idx % COVER_THEMES.length];
+
+  const typeBreakdown = mod.lessons.reduce<Record<LessonType, number>>({ video: 0, pdf: 0, guide: 0 }, (acc, l) => {
+    acc[l.type] = (acc[l.type] ?? 0) + 1; return acc;
+  });
+
+  const ctaLabel = status === "notstarted" ? "Start Course" : status === "completed" ? "Review" : "Continue";
+  const ctaBg = status === "completed"
+    ? "linear-gradient(135deg,#10B981,#059669)"
+    : "linear-gradient(135deg,#6366F1,#8B5CF6)";
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: idx * 0.06 }}
-      className="rounded-2xl overflow-hidden cursor-pointer group"
-      style={{ backgroundColor: "#152843", border: "1px solid rgba(255,255,255,0.08)" }}
+      initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: idx * 0.07, type: "spring", stiffness: 260, damping: 22 }}
+      className="rounded-2xl overflow-hidden cursor-pointer group flex flex-col"
+      style={{ backgroundColor: "#152843", border: "1px solid rgba(255,255,255,0.07)", boxShadow: "0 4px 24px rgba(0,0,0,0.25)" }}
       onClick={onSelect}
-      whileHover={{ scale: 1.02, borderColor: "rgba(99,102,241,0.35)" } as never}
-      whileTap={{ scale: 0.98 } as never}>
+      whileHover={{ y: -3, boxShadow: `0 12px 40px rgba(0,0,0,0.4), 0 0 0 1px ${theme.accent}40` } as never}
+      whileTap={{ scale: 0.985 } as never}>
 
-      {/* Cover */}
-      <div className="relative h-36 flex items-center justify-center overflow-hidden"
-        style={{ background: coverGrads[idx % coverGrads.length] }}>
-        <div style={{
-          position: "absolute", inset: 0,
-          background: `radial-gradient(circle at 70% 30%, ${mod.tagColor}25, transparent 60%)`,
-        }} />
-        <div className="text-center relative z-10 px-4">
-          <div className="w-12 h-12 rounded-2xl flex items-center justify-center mx-auto mb-2"
-            style={{ backgroundColor: `${mod.tagColor}20`, border: `1px solid ${mod.tagColor}40` }}>
-            <GraduationCap className="w-6 h-6" style={{ color: mod.tagColor }} />
-          </div>
-          <p className="text-xs font-bold tracking-wider" style={{ color: mod.tagColor }}>{mod.tag}</p>
+      {/* ── Cover thumbnail ── */}
+      <div className="relative overflow-hidden flex-shrink-0" style={{ height: 168, background: theme.bg }}>
+        {/* Ambient glow blob */}
+        <div style={{ position: "absolute", top: -40, right: -40, width: 200, height: 200, borderRadius: "50%", background: `radial-gradient(circle, ${theme.glow}35 0%, transparent 70%)`, pointerEvents: "none" }} />
+        <div style={{ position: "absolute", bottom: -30, left: -20, width: 140, height: 140, borderRadius: "50%", background: `radial-gradient(circle, ${theme.accent}18 0%, transparent 70%)`, pointerEvents: "none" }} />
+
+        {/* Large initial / cover art */}
+        <div className="absolute inset-0 flex items-center justify-center" style={{ opacity: 0.07 }}>
+          <span style={{ fontSize: 120, fontWeight: 900, color: theme.accent, lineHeight: 1, fontFamily: "system-ui", letterSpacing: "-4px", userSelect: "none" }}>
+            {mod.title.charAt(0).toUpperCase()}
+          </span>
         </div>
 
-        {/* Status badge */}
+        {/* Center icon stack */}
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-2">
+          <div className="w-14 h-14 rounded-2xl flex items-center justify-center shadow-lg"
+            style={{ background: `linear-gradient(135deg, ${theme.accent}30, ${theme.glow}50)`, border: `1.5px solid ${theme.accent}50`, backdropFilter: "blur(8px)" }}>
+            <GraduationCap className="w-7 h-7" style={{ color: theme.accent }} />
+          </div>
+          {/* Tag chip */}
+          <span className="text-xs font-black tracking-widest px-2.5 py-1 rounded-full"
+            style={{ backgroundColor: `${theme.accent}20`, border: `1px solid ${theme.accent}35`, color: theme.accent }}>
+            {mod.tag}
+          </span>
+        </div>
+
+        {/* Lesson type micro-pills (bottom-left) */}
+        <div className="absolute bottom-3 left-3 flex gap-1.5">
+          {typeBreakdown.video > 0 && (
+            <span className="flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-full"
+              style={{ backgroundColor: "rgba(14,165,233,0.2)", border: "1px solid rgba(14,165,233,0.3)", color: "#38BDF8" }}>
+              <Play className="w-2.5 h-2.5" /> {typeBreakdown.video}
+            </span>
+          )}
+          {typeBreakdown.pdf > 0 && (
+            <span className="flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-full"
+              style={{ backgroundColor: "rgba(245,158,11,0.2)", border: "1px solid rgba(245,158,11,0.3)", color: "#FCD34D" }}>
+              <FileText className="w-2.5 h-2.5" /> {typeBreakdown.pdf}
+            </span>
+          )}
+          {typeBreakdown.guide > 0 && (
+            <span className="flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-full"
+              style={{ backgroundColor: "rgba(139,92,246,0.2)", border: "1px solid rgba(139,92,246,0.3)", color: "#C4B5FD" }}>
+              <BookOpen className="w-2.5 h-2.5" /> {typeBreakdown.guide}
+            </span>
+          )}
+        </div>
+
+        {/* Status badge (top-right) */}
         <div className="absolute top-3 right-3">
           {status === "completed" && (
-            <span className="flex items-center gap-1 text-xs font-black px-2 py-1 rounded-full"
-              style={{ backgroundColor: "rgba(16,185,129,0.2)", color: "#10B981", border: "1px solid rgba(16,185,129,0.3)" }}>
-              <CheckCircle className="w-3 h-3" /> Done
+            <span className="flex items-center gap-1 text-xs font-black px-2.5 py-1 rounded-full"
+              style={{ backgroundColor: "rgba(16,185,129,0.25)", color: "#34D399", border: "1px solid rgba(16,185,129,0.4)", backdropFilter: "blur(6px)" }}>
+              <CheckCircle className="w-3 h-3" /> Completed
             </span>
           )}
           {status === "inprogress" && (
-            <span className="flex items-center gap-1 text-xs font-black px-2 py-1 rounded-full"
-              style={{ backgroundColor: "rgba(99,102,241,0.2)", color: "#818CF8", border: "1px solid rgba(99,102,241,0.3)" }}>
+            <span className="flex items-center gap-1 text-xs font-black px-2.5 py-1 rounded-full"
+              style={{ backgroundColor: "rgba(99,102,241,0.25)", color: "#A5B4FC", border: "1px solid rgba(99,102,241,0.4)", backdropFilter: "blur(6px)" }}>
               <Clock className="w-3 h-3" /> In Progress
             </span>
           )}
           {status === "notstarted" && (
-            <span className="text-xs font-black px-2 py-1 rounded-full"
-              style={{ backgroundColor: "rgba(255,255,255,0.1)", color: "rgba(255,255,255,0.5)" }}>
+            <span className="text-xs font-black px-2.5 py-1 rounded-full"
+              style={{ backgroundColor: "rgba(255,255,255,0.12)", color: "rgba(255,255,255,0.65)", border: "1px solid rgba(255,255,255,0.15)", backdropFilter: "blur(6px)" }}>
               New
             </span>
           )}
         </div>
 
+        {/* Admin delete (top-left) */}
         {isAdmin && (
           <button onClick={e => { e.stopPropagation(); onDelete(); }}
             className="absolute top-3 left-3 p-1.5 rounded-lg opacity-0 group-hover:opacity-100 transition-all hover:bg-red-500/20"
             title="Delete module">
-            <Trash2 className="w-3.5 h-3.5" style={{ color: "rgba(239,68,68,0.7)" }} />
+            <Trash2 className="w-3.5 h-3.5" style={{ color: "rgba(239,68,68,0.8)" }} />
           </button>
         )}
+
+        {/* Bottom gradient fade */}
+        <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, height: 40, background: "linear-gradient(to top, rgba(21,40,67,0.6), transparent)", pointerEvents: "none" }} />
       </div>
 
-      {/* Content */}
-      <div className="p-4">
-        <h3 className="font-black text-sm text-white leading-snug mb-3 line-clamp-2">{mod.title}</h3>
+      {/* ── Card body ── */}
+      <div className="p-4 flex flex-col flex-1">
+        <h3 className="font-black text-sm text-white leading-snug mb-2.5 line-clamp-2 flex-1">{mod.title}</h3>
+
+        {/* Meta row: lessons + stars */}
         <div className="flex items-center gap-2 mb-3">
-          <span className="text-xs" style={{ color: "rgba(255,255,255,0.4)" }}>
+          <span className="text-xs" style={{ color: "rgba(255,255,255,0.38)" }}>
             {total} lesson{total !== 1 ? "s" : ""}
           </span>
-          <span className="text-xs" style={{ color: "rgba(255,255,255,0.2)" }}>·</span>
-          <span className="flex items-center gap-1 text-xs" style={{ color: "rgba(255,255,255,0.4)" }}>
-            <Star className="w-3 h-3 fill-current" style={{ color: "#F59E0B" }} /> 5.0
+          <span style={{ color: "rgba(255,255,255,0.18)", fontSize: 10 }}>•</span>
+          <span className="flex items-center gap-0.5 text-xs" style={{ color: "#F59E0B" }}>
+            {[1,2,3,4,5].map(s => (
+              <Star key={s} className="w-2.5 h-2.5 fill-current" />
+            ))}
           </span>
+          <span className="text-xs font-bold" style={{ color: "rgba(255,255,255,0.35)" }}>5.0</span>
         </div>
-        <div className="h-1.5 rounded-full overflow-hidden mb-3" style={{ backgroundColor: "rgba(255,255,255,0.08)" }}>
-          <div className="h-full rounded-full transition-all duration-500"
-            style={{
-              width: `${pct}%`,
-              background: status === "completed"
-                ? "linear-gradient(90deg,#10B981,#059669)"
-                : "linear-gradient(90deg,#6366F1,#8B5CF6)",
-            }} />
+
+        {/* Progress bar */}
+        <div className="h-1.5 rounded-full overflow-hidden mb-1.5" style={{ backgroundColor: "rgba(255,255,255,0.07)" }}>
+          <motion.div className="h-full rounded-full" initial={{ width: 0 }}
+            animate={{ width: `${pct}%` }} transition={{ delay: idx * 0.07 + 0.3, duration: 0.6, ease: "easeOut" }}
+            style={{ background: status === "completed" ? "linear-gradient(90deg,#10B981,#34D399)" : "linear-gradient(90deg,#6366F1,#A78BFA)" }} />
         </div>
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-bold" style={{ color: "rgba(255,255,255,0.4)" }}>{done}/{total} complete</span>
-          <span className="flex items-center gap-1 text-xs font-black px-3 py-1.5 rounded-xl"
-            style={{ backgroundColor: "rgba(99,102,241,0.15)", color: "#818CF8" }}>
-            {status === "notstarted" ? "Start" : status === "completed" ? "Review" : "Continue"}
-            <ChevronRight className="w-3.5 h-3.5" />
-          </span>
+
+        <div className="flex items-center justify-between mb-3.5">
+          <span className="text-xs" style={{ color: "rgba(255,255,255,0.3)" }}>{done}/{total} complete · {pct}%</span>
         </div>
+
+        {/* CTA button */}
+        <button className="w-full py-2 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 text-white transition-all hover:opacity-90 active:scale-95"
+          style={{ background: ctaBg }}>
+          {status === "notstarted" && <Play className="w-3.5 h-3.5" />}
+          {status === "completed" && <RotateCcw className="w-3.5 h-3.5" />}
+          {status === "inprogress" && <ChevronRight className="w-3.5 h-3.5" />}
+          {ctaLabel}
+        </button>
       </div>
     </motion.div>
   );
@@ -594,16 +652,24 @@ function AddMaterialModal({ dbModules, onClose, onSaved }: AddMaterialModalProps
     const file = e.target.files?.[0]; if (!file) return;
     setUploading(true); setUploadProgress(10); setError("");
     try {
-      const urlRes = await fetch("/api/storage/uploads/request-url", {
-        method: "POST", headers: authHeaders() as HeadersInit,
-        body: JSON.stringify({ name: file.name, size: file.size, contentType: file.type }),
-      });
-      if (!urlRes.ok) throw new Error("Could not get upload URL");
-      const { uploadURL, objectPath } = await urlRes.json();
+      const formData = new FormData();
+      formData.append("file", file);
       setUploadProgress(40);
-      await fetch(uploadURL, { method: "PUT", headers: { "Content-Type": file.type }, body: file });
+      const tok = localStorage.getItem(TOKEN_KEY) ?? "";
+      const res = await fetch("/api/storage/uploads", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${tok}` },
+        body: formData,
+      });
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({ error: "Upload failed" }));
+        throw new Error(body.error ?? "Upload failed — please try again.");
+      }
+      const { objectPath } = await res.json();
       setUploadProgress(100); setUploadedPath(objectPath); setUploadedFileName(file.name);
-    } catch { setError("Upload failed — check connection and try again."); }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Upload failed — check connection and try again.");
+    }
     finally { setUploading(false); if (fileRef.current) fileRef.current.value = ""; }
   }
 
@@ -620,7 +686,10 @@ function AddMaterialModal({ dbModules, onClose, onSaved }: AddMaterialModalProps
           method: "POST", headers: authHeaders() as HeadersInit,
           body: JSON.stringify({ title: newModuleTitle.trim(), tag: newModuleTag, tagColor: tagColor[newModuleTag] }),
         });
-        if (!res.ok) throw new Error(await res.text());
+        if (!res.ok) {
+          const b = await res.json().catch(() => ({}));
+          throw new Error(b.error ?? "Failed to create module.");
+        }
         moduleId = (await res.json()).id;
       } else { moduleId = Number(selectedModuleId); }
       const dur = lessonType === "pdf" ? "PDF" : lessonDuration.trim() || "—";
@@ -628,7 +697,10 @@ function AddMaterialModal({ dbModules, onClose, onSaved }: AddMaterialModalProps
         method: "POST", headers: authHeaders() as HeadersInit,
         body: JSON.stringify({ moduleId, title: lessonTitle.trim(), type: lessonType, duration: dur, contentUrl: finalUrl }),
       });
-      if (!res.ok) throw new Error(await res.text());
+      if (!res.ok) {
+        const b = await res.json().catch(() => ({}));
+        throw new Error(b.error ?? "Failed to save lesson.");
+      }
       onSaved(); onClose();
     } catch (e) { setError(e instanceof Error ? e.message : "Failed to save."); }
     finally { setSaving(false); }
