@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   Plus, Trash2, Edit2, Check, X, UserCircle, ShieldCheck, BookOpen, Users, Globe,
   Calendar, Clock, Store, ChevronDown, ChevronUp, GraduationCap,
+  Upload, Eye, Zap, UserCheck, Settings, CheckCircle2, XCircle,
 } from "lucide-react";
 import { useAuth, type AuthUser } from "@/context/AuthContext";
 
@@ -31,6 +32,47 @@ const STATUS_META: Record<string, { label: string; color: string; bg: string }> 
   approved: { label: "Approved", color: "#4ADE80", bg: "rgba(74,222,128,0.12)" },
   pending:  { label: "Pending",  color: "#FBBF24", bg: "rgba(251,191,36,0.12)" },
   rejected: { label: "Rejected", color: "#FCA5A5", bg: "rgba(239,68,68,0.12)" },
+};
+
+interface Capability { label: string; allowed: boolean; icon: React.ElementType }
+
+const ROLE_CAPABILITIES: Record<string, Capability[]> = {
+  developer_admin: [
+    { label: "Upload content",     allowed: true,  icon: Upload    },
+    { label: "Delete content",     allowed: true,  icon: Trash2    },
+    { label: "View content",       allowed: true,  icon: Eye       },
+    { label: "Manage all users",   allowed: true,  icon: Users     },
+    { label: "Approve sign-ups",   allowed: true,  icon: UserCheck },
+    { label: "Full admin panel",   allowed: true,  icon: Settings  },
+    { label: "Take quizzes",       allowed: true,  icon: Zap       },
+  ],
+  manager: [
+    { label: "Upload content",     allowed: true,  icon: Upload    },
+    { label: "Delete content",     allowed: true,  icon: Trash2    },
+    { label: "View content",       allowed: true,  icon: Eye       },
+    { label: "Manage all users",   allowed: true,  icon: Users     },
+    { label: "Approve sign-ups",   allowed: true,  icon: UserCheck },
+    { label: "Full admin panel",   allowed: true,  icon: Settings  },
+    { label: "Take quizzes",       allowed: true,  icon: Zap       },
+  ],
+  trainer: [
+    { label: "Upload content",     allowed: true,  icon: Upload    },
+    { label: "Delete content",     allowed: true,  icon: Trash2    },
+    { label: "View content",       allowed: true,  icon: Eye       },
+    { label: "Manage promoters",   allowed: true,  icon: Users     },
+    { label: "Approve sign-ups",   allowed: true,  icon: UserCheck },
+    { label: "Full admin panel",   allowed: false, icon: Settings  },
+    { label: "Take quizzes",       allowed: true,  icon: Zap       },
+  ],
+  promoter: [
+    { label: "Upload content",     allowed: false, icon: Upload    },
+    { label: "Delete content",     allowed: false, icon: Trash2    },
+    { label: "View content",       allowed: true,  icon: Eye       },
+    { label: "Manage users",       allowed: false, icon: Users     },
+    { label: "Approve sign-ups",   allowed: false, icon: UserCheck },
+    { label: "Full admin panel",   allowed: false, icon: Settings  },
+    { label: "Take quizzes",       allowed: true,  icon: Zap       },
+  ],
 };
 
 interface CreateForm { name: string; email: string; password: string; role: Role; country: string; }
@@ -420,6 +462,41 @@ export default function UserManagementPage() {
                           <p className="text-xs font-bold text-white">{u.createdBy === "self-registration" ? "Self-registered" : u.createdBy}</p>
                         </div>
                       </div>
+
+                      {/* Capabilities */}
+                      {(() => {
+                        const caps = ROLE_CAPABILITIES[u.role] ?? ROLE_CAPABILITIES.promoter!;
+                        const rm2  = ROLE_META[u.role] || ROLE_META.promoter!;
+                        return (
+                          <div className="mt-4 pt-3" style={{ borderTop: "1px solid rgba(255,255,255,0.06)" }}>
+                            <p className="text-xs font-bold mb-2.5 flex items-center gap-1.5" style={{ color: "#94A3B8" }}>
+                              <ShieldCheck className="w-3.5 h-3.5" style={{ color: rm2.color }} />
+                              {rm2.label} Permissions
+                            </p>
+                            <div className="flex flex-wrap gap-2">
+                              {caps.map(cap => {
+                                const Icon = cap.icon;
+                                return (
+                                  <span
+                                    key={cap.label}
+                                    className="flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-lg"
+                                    style={cap.allowed
+                                      ? { backgroundColor: "rgba(74,222,128,0.1)", color: "#4ADE80", border: "1px solid rgba(74,222,128,0.2)" }
+                                      : { backgroundColor: "rgba(239,68,68,0.07)", color: "rgba(252,165,165,0.6)", border: "1px solid rgba(239,68,68,0.12)", textDecoration: "line-through" }
+                                    }
+                                  >
+                                    {cap.allowed
+                                      ? <CheckCircle2 className="w-3 h-3 shrink-0" />
+                                      : <XCircle     className="w-3 h-3 shrink-0" />}
+                                    <Icon className="w-3 h-3 shrink-0" />
+                                    {cap.label}
+                                  </span>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        );
+                      })()}
                     </motion.div>
                   )}
                 </AnimatePresence>
