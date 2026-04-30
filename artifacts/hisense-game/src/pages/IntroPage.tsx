@@ -10,7 +10,7 @@ import { useMyProgress } from "@/hooks/useMyProgress";
 interface IntroPageProps {
   onStart: (name: string, country: string, storeLocation: string, initialCategory?: ProductConfig["type"] | null) => void;
   onAdmin: () => void;
-  onProductLibrary?: () => void;
+  onProductLibrary?: (search?: string) => void;
   onCompare?: () => void;
   onJoinCode?: () => void;
   onCategorySelect?: (categoryId: string) => void;
@@ -346,7 +346,7 @@ export default function IntroPage({
           <section>
             <div className="flex items-center justify-between mb-4">
               <h2 className="font-bold text-lg" style={{ color: "#ffffff" }}>Popular Products</h2>
-              <button onClick={onProductLibrary}
+              <button onClick={() => onProductLibrary?.()}
                 className="text-xs font-semibold hover:opacity-70 transition-opacity"
                 style={{ color: "#00D4B8" }}>
                 View All →
@@ -364,7 +364,7 @@ export default function IntroPage({
                   if (link === "trainingIQ") { onTrainingIQ?.(); return; }
                   if (link === "quiz")       { handleStart(); return; }
                   if (link === "compare")    { onCompare?.(); return; }
-                  onProductLibrary?.();
+                  onProductLibrary?.(`${prod.name} ${prod.sub}`);
                 };
                 return (
                   <motion.button key={prod.id}

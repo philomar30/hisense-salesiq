@@ -7,7 +7,7 @@ import { ALL_COOLING_PRODUCTS, COOLING_CATEGORIES, type CoolingSpec } from "@/da
 import { ALL_WM_PRODUCTS, WM_CATEGORIES, type WmSpec } from "@/data/wmSpecData";
 import { ALL_GORENJE_PRODUCTS, GORENJE_CATEGORIES, type GorenjeSpec } from "@/data/gorenjeSpecData";
 import { ALL_TV_PRODUCTS, TV_CATEGORIES, type TvSpec } from "@/data/tvSpecData";
-import { fuzzyFilter } from "@/utils/fuzzySearch";
+import { fuzzyFilter, fuzzyScore } from "@/utils/fuzzySearch";
 
 interface ProductLibraryPageProps {
   onBack: () => void;
@@ -541,16 +541,80 @@ function ProductListView<T extends { type: string }>({
   );
 }
 
+// ─── Smart deep-link: resolve a seed search to the best brand + category ────────
+
+const GORENJE_CAT_PAGE_MAP: Record<string, string> = {
+  "washing-machine":  "washing-machines",
+  "washer-dryer":     "washer-dryers",
+  "dryer":            "dryers",
+  "top-load-washer":  "top-load-washers",
+  "twin-tub":         "twin-tubs",
+  "refrigerator":     "refrigerators",
+  "chest-freezer":    "chest-freezers",
+  "dishwasher":       "dishwashers",
+  "hob":              "hobs",
+  "hood":             "hoods",
+  "cooker":           "cookers",
+  "oven":             "ovens",
+  "microwave":        "microwaves",
+  "coffee-machine":   "coffee-machines",
+  "warming-drawer":   "warming-drawers",
+};
+
+interface ProductEntry { text: string; brand: BrandId; category: string }
+
+function buildProductIndex(): ProductEntry[] {
+  const entries: ProductEntry[] = [];
+  for (const p of ALL_TV_PRODUCTS)
+    entries.push({ text: JSON.stringify(p), brand: "hisense", category: "televisions" });
+  for (const p of ALL_COOLING_PRODUCTS)
+    entries.push({ text: JSON.stringify(p), brand: "hisense", category: "refrigerators" });
+  for (const p of ALL_WM_PRODUCTS)
+    entries.push({ text: JSON.stringify(p), brand: "hisense", category: "washing-machines" });
+  for (const p of ALL_GORENJE_PRODUCTS)
+    entries.push({ text: JSON.stringify(p), brand: "gorenje", category: GORENJE_CAT_PAGE_MAP[p.category] ?? p.category });
+  return entries;
+}
+
+function findBestProductMatch(search: string): { brand: BrandId; category: string } | null {
+  if (!search.trim()) return null;
+  const catBest = new Map<string, { brand: BrandId; category: string; score: number }>();
+  for (const entry of buildProductIndex()) {
+    const score = fuzzyScore(search, entry.text);
+    const key = `${entry.brand}:${entry.category}`;
+    const prev = catBest.get(key);
+    if (!prev || score > prev.score) catBest.set(key, { ...entry, score });
+  }
+  if (!catBest.size) return null;
+  const best = [...catBest.values()].sort((a, b) => b.score - a.score)[0];
+  return best.score > 0 ? best : null;
+}
+
 // ─── Main Page ─────────────────────────────────────────────────────────────────
 
 export default function ProductLibraryPage({ onBack, onAdmin, onCompare, initialSearch = "", onSearch }: ProductLibraryPageProps) {
   const { logout } = useAuth();
-  const [brandId,   setBrandId]   = useState<BrandId>("hisense");
-  const [catId,     setCatId]     = useState("refrigerators");
+
+  const [brandId, setBrandId] = useState<BrandId>(() => {
+    if (!initialSearch) return "hisense";
+    return findBestProductMatch(initialSearch)?.brand ?? "hisense";
+  });
+  const [catId, setCatId] = useState<string>(() => {
+    if (!initialSearch) return "refrigerators";
+    return findBestProductMatch(initialSearch)?.category ?? "refrigerators";
+  });
+
   // libSearch is driven either by the top-bar global search or the initialSearch seed
   const [libSearch, setLibSearch] = useState(initialSearch);
-  // Sync if parent passes a new initialSearch after mount (e.g. user searches from another page)
-  useEffect(() => { setLibSearch(initialSearch); }, [initialSearch]);
+
+  // Sync brand, category and search whenever parent updates the seed (e.g. user types in global search)
+  useEffect(() => {
+    setLibSearch(initialSearch);
+    if (initialSearch) {
+      const match = findBestProductMatch(initialSearch);
+      if (match) { setBrandId(match.brand); setCatId(match.category); }
+    }
+  }, [initialSearch]);
 
   const brand      = BRANDS.find(b => b.id === brandId)!;
   const categories = BRAND_CATEGORIES[brandId];

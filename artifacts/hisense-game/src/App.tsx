@@ -262,7 +262,7 @@ function Game() {
             key="intro"
             onStart={handleStart}
             onAdmin={handleAdmin}
-            onProductLibrary={() => setStage("productLibrary")}
+            onProductLibrary={(search) => { setGlobalSearch(search ?? ""); setStage("productLibrary"); }}
             onCompare={() => setStage("compare")}
             onJoinCode={() => setStage("joinCode")}
             onCategorySelect={handleCategorySelect}
