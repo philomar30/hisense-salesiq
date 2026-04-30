@@ -49,6 +49,37 @@ function Game() {
     isAdminUrl() ? (localStorage.getItem("hq_auth_token") ? "admin" : "admin-login") : "intro"
   );
 
+  // ── In-app navigation history (prevents browser back from exiting the app) ──
+  const navStackRef = useRef<Stage[]>([]);
+  const stageRef    = useRef<Stage>(stage);
+  stageRef.current  = stage;
+
+  // Forward navigation — records current stage in stack and pushes a browser history entry
+  const navigate = useCallback((newStage: Stage) => {
+    navStackRef.current = [...navStackRef.current, stageRef.current];
+    window.history.pushState({ salesiq: true }, "");
+    setStage(newStage);
+  }, []);
+
+  // Go back one step within the app
+  const goBack = useCallback(() => {
+    const stack = navStackRef.current;
+    const prev  = stack.length > 0 ? stack[stack.length - 1] : "intro";
+    navStackRef.current = stack.length > 0 ? stack.slice(0, -1) : [];
+    setStage(prev);
+    // Re-push an entry so the next back press is also intercepted
+    window.history.pushState({ salesiq: true }, "");
+  }, []);
+
+  // Intercept the browser back button — never let it exit the app
+  useEffect(() => {
+    // Seed an extra history entry on mount so the very first back press is caught
+    window.history.pushState({ salesiq: true }, "");
+    const onPop = () => goBack();
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, [goBack]);
+
   // Global search — set when user searches from any top bar and navigates to Spec IQ
   const [globalSearch, setGlobalSearch] = useState("");
 
@@ -124,19 +155,20 @@ function Game() {
     setPlayerName(name); setPromoterCountry(country); setPromoterStore(storeLocation);
     setInitialCategory(category ?? null);
     sessionStartRef.current = Date.now();
-    setStage("productSelect");
-  }, []);
+    navigate("productSelect");
+  }, [navigate]);
 
   const handleJoin = useCallback((name: string, country: string, store: string, _code: string, _division: string) => {
     playerNameRef.current = name; countryRef.current = country; storeRef.current = store;
     setPlayerName(name); setPromoterCountry(country); setPromoterStore(store);
     setInitialCategory(null);
     sessionStartRef.current = Date.now();
-    setStage("productSelect");
-  }, []);
+    navigate("productSelect");
+  }, [navigate]);
 
   // Admin is only accessible via /#admin URL
   const handleAdmin = useCallback(() => {
+    navStackRef.current = [...navStackRef.current, stageRef.current];
     window.location.hash = "admin";
     if (user) setStage("admin");
     else setStage("admin-login");
@@ -151,8 +183,8 @@ function Game() {
     quizScoreRef.current = 0; quizTotalRef.current = 0; totalPointsRef.current = 0; achievementsRef.current = [];
     setSelectedProduct(product); setQuizScore(0); setQuizTotal(0); setTotalPoints(0);
     setAchievements([]); setQuizAnswers([]);
-    setStage("quiz");
-  }, []);
+    navigate("quiz");
+  }, [navigate]);
 
   const handleAchievement = useCallback((id: string, name: string, icon: string) => {
     setAchievements(prev => {
@@ -166,8 +198,8 @@ function Game() {
   const handleQuizComplete = useCallback((score: number, total: number, points: number, answers: QuizAnswerRecord[]) => {
     quizScoreRef.current = score; quizTotalRef.current = total; totalPointsRef.current = points;
     setQuizScore(score); setQuizTotal(total); setTotalPoints(points); setQuizAnswers(answers);
-    setStage("quizReview");
-  }, []);
+    navigate("quizReview");
+  }, [navigate]);
 
   const handleQuizReviewComplete = useCallback(() => {
     const product = productRef.current;
@@ -180,18 +212,18 @@ function Game() {
       );
       saveScore(entry);
     }
-    setStage("explorer");
-  }, []);
+    navigate("explorer");
+  }, [navigate]);
 
   const handleExplorerComplete = useCallback(() => {
     setTotalPoints(prev => { totalPointsRef.current = prev + 500; return prev + 500; });
-    setStage("matching");
-  }, []);
+    navigate("matching");
+  }, [navigate]);
 
   const handleMatchingComplete = useCallback((_score: number, points: number) => {
     setTotalPoints(prev => { totalPointsRef.current = prev + points; return prev + points; });
-    setStage("results");
-  }, []);
+    navigate("results");
+  }, [navigate]);
 
   const handleSaveScore = useCallback((finalPoints: number, finalAchievements: string[]) => {
     const product = productRef.current;
@@ -206,14 +238,20 @@ function Game() {
   }, []);
 
   const handleRestart = useCallback(() => {
+    navStackRef.current = ["intro"];
+    window.history.pushState({ salesiq: true }, "");
     setStage("productSelect");
     setQuizScore(0); setQuizTotal(0); setTotalPoints(0); setAchievements([]); setQuizAnswers([]); setNotification(null);
     quizScoreRef.current = 0; quizTotalRef.current = 0; totalPointsRef.current = 0; achievementsRef.current = [];
   }, []);
 
-  const handleBackToIntro = useCallback(() => { setStage("intro"); }, []);
+  const handleBackToIntro = useCallback(() => {
+    navStackRef.current = [];
+    setStage("intro");
+  }, []);
 
   const handleAdminLogout = useCallback(() => {
+    navStackRef.current = [];
     logout();
     setStage("intro");
   }, [logout]);
@@ -262,13 +300,13 @@ function Game() {
             key="intro"
             onStart={handleStart}
             onAdmin={handleAdmin}
-            onProductLibrary={(search) => { setGlobalSearch(search ?? ""); setStage("productLibrary"); }}
-            onCompare={() => setStage("compare")}
-            onJoinCode={() => setStage("joinCode")}
+            onProductLibrary={(search) => { setGlobalSearch(search ?? ""); navigate("productLibrary"); }}
+            onCompare={() => navigate("compare")}
+            onJoinCode={() => navigate("joinCode")}
             onCategorySelect={handleCategorySelect}
-            onTrainingIQ={() => setStage("trainingIQ")}
-            onHowItWorks={() => setStage("howItWorks")}
-            onSearch={q => { setGlobalSearch(q); setStage("productLibrary"); }}
+            onTrainingIQ={() => navigate("trainingIQ")}
+            onHowItWorks={() => navigate("howItWorks")}
+            onSearch={q => { setGlobalSearch(q); navigate("productLibrary"); }}
           />
         )}
 
@@ -277,7 +315,7 @@ function Game() {
             key="productLibrary"
             onBack={handleBackToIntro}
             onAdmin={handleAdmin}
-            onCompare={() => setStage("compare")}
+            onCompare={() => navigate("compare")}
             initialSearch={globalSearch}
             onSearch={q => setGlobalSearch(q)}
           />
@@ -288,7 +326,7 @@ function Game() {
             key="compare"
             onBack={handleBackToIntro}
             onAdmin={handleAdmin}
-            onSearch={q => { setGlobalSearch(q); setStage("productLibrary"); }}
+            onSearch={q => { setGlobalSearch(q); navigate("productLibrary"); }}
           />
         )}
 
@@ -297,9 +335,9 @@ function Game() {
             key="trainingIQ"
             onBack={handleBackToIntro}
             onAdmin={handleAdmin}
-            onCompare={() => setStage("compare")}
-            onSpecIQ={() => setStage("productLibrary")}
-            onSearch={q => { setGlobalSearch(q); setStage("productLibrary"); }}
+            onCompare={() => navigate("compare")}
+            onSpecIQ={() => navigate("productLibrary")}
+            onSearch={q => { setGlobalSearch(q); navigate("productLibrary"); }}
           />
         )}
 
@@ -308,10 +346,10 @@ function Game() {
             key="howItWorks"
             onBack={handleBackToIntro}
             onAdmin={handleAdmin}
-            onCompare={() => setStage("compare")}
-            onSpecIQ={() => setStage("productLibrary")}
-            onTrainingIQ={() => setStage("trainingIQ")}
-            onSearch={q => { setGlobalSearch(q); setStage("productLibrary"); }}
+            onCompare={() => navigate("compare")}
+            onSpecIQ={() => navigate("productLibrary")}
+            onTrainingIQ={() => navigate("trainingIQ")}
+            onSearch={q => { setGlobalSearch(q); navigate("productLibrary"); }}
           />
         )}
 

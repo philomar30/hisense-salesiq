@@ -91,15 +91,22 @@ export default function SidebarNav({
     <div className="flex flex-col h-screen sticky top-0 shrink-0 overflow-hidden"
       style={{ width: compact ? 60 : 252, backgroundColor: SIDEBAR_BG, borderRight: `1px solid ${DIVIDER}`, transition: "width 0.2s ease" }}>
 
-      {/* Logo */}
+      {/* Logo — clicking always goes to Home */}
       <div className={`${compact ? "px-0 pt-5 pb-4 flex justify-center" : "px-5 pt-6 pb-5"}`}>
         {compact ? (
-          <div className="w-9 h-9 rounded-xl flex items-center justify-center shadow-lg"
+          <button
+            onClick={onHome}
+            title="Go to Home"
+            className="w-9 h-9 rounded-xl flex items-center justify-center shadow-lg transition-opacity hover:opacity-80 active:opacity-60"
             style={{ background: "linear-gradient(135deg, #00D4B8 0%, #009E8A 100%)" }}>
             <BarChart2 className="w-4.5 h-4.5 text-white" style={{ width: 18, height: 18 }} />
-          </div>
+          </button>
         ) : (
-          <>
+          <button
+            onClick={onHome}
+            title="Go to Home"
+            className="w-full text-left group transition-opacity hover:opacity-90 active:opacity-70"
+            style={{ background: "none", border: "none", padding: 0, cursor: "pointer" }}>
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl flex items-center justify-center shadow-lg shrink-0"
                 style={{ background: "linear-gradient(135deg, #00D4B8 0%, #009E8A 100%)" }}>
@@ -113,7 +120,7 @@ export default function SidebarNav({
             <p className="text-xs mt-2.5 pl-0.5" style={{ color: "rgba(255,255,255,0.28)", letterSpacing: "0.03em" }}>
               Know More. Sell Better.
             </p>
-          </>
+          </button>
         )}
       </div>
 
