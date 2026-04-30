@@ -43,8 +43,8 @@ export default function LoginPage({ onLoginSuccess, onGuestClick, guestLabel }: 
           <div className="w-10 h-10 rounded-xl flex items-center justify-center font-black text-white text-lg"
             style={{ backgroundColor: "#00AEF0" }}>H</div>
           <div>
-            <div className="font-black text-white text-xl tracking-tight">HISENSE <span style={{ color: "#00AEF0" }}>QUIZTASTIC</span></div>
-            <div className="text-xs tracking-widest font-semibold" style={{ color: "#94A3B8" }}>PROMOTER TRAINING PLATFORM</div>
+            <div className="font-black text-white text-xl tracking-tight">Hisense <span style={{ color: "#00AEF0" }}>SalesIQ</span></div>
+            <div className="text-xs tracking-widest font-semibold" style={{ color: "#94A3B8" }}>KNOW MORE. SELL BETTER.</div>
           </div>
         </div>
       </motion.div>

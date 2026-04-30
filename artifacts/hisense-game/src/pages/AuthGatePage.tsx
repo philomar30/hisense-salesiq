@@ -35,10 +35,11 @@ const inputBase: React.CSSProperties = {
 
 function InputField({
   label, type = "text", value, onChange, placeholder, icon: Icon,
-  rightEl, required = true,
+  rightEl, required = true, autoComplete,
 }: {
   label: string; type?: string; value: string; onChange: (v: string) => void;
   placeholder?: string; icon: React.ElementType; rightEl?: React.ReactNode; required?: boolean;
+  autoComplete?: string;
 }) {
   return (
     <div>
@@ -46,7 +47,7 @@ function InputField({
       <div className="relative">
         <Icon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: "rgba(255,255,255,0.3)" }} />
         <input
-          type={type} required={required} value={value}
+          type={type} required={required} value={value} autoComplete={autoComplete}
           onChange={e => onChange(e.target.value)}
           placeholder={placeholder}
           className="pl-9 pr-10 py-2.5 text-sm"
@@ -183,10 +184,10 @@ export default function AuthGatePage({ onLoginSuccess }: Props) {
                     </div>
 
                     <InputField label="Email address" type="email" value={loginEmail} onChange={setLoginEmail}
-                      placeholder="your@email.com" icon={Mail} />
+                      placeholder="your@email.com" icon={Mail} autoComplete="email" />
 
                     <InputField label="Password" type={showLoginPw ? "text" : "password"} value={loginPassword}
-                      onChange={setLoginPassword} placeholder="••••••••" icon={Lock}
+                      onChange={setLoginPassword} placeholder="••••••••" icon={Lock} autoComplete="current-password"
                       rightEl={
                         <button type="button" onClick={() => setShowLoginPw(v => !v)}
                           className="opacity-40 hover:opacity-80 transition-opacity">
@@ -275,7 +276,7 @@ export default function AuthGatePage({ onLoginSuccess }: Props) {
                       placeholder="your@email.com" icon={Mail} />
 
                     <InputField label="Password" type={showRegPw ? "text" : "password"} value={regPassword}
-                      onChange={setRegPassword} placeholder="Min 6 characters" icon={Lock}
+                      onChange={setRegPassword} placeholder="Min 6 characters" icon={Lock} autoComplete="new-password"
                       rightEl={
                         <button type="button" onClick={() => setShowRegPw(v => !v)}
                           className="opacity-40 hover:opacity-80 transition-opacity">

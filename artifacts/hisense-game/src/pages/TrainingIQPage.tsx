@@ -30,9 +30,11 @@ interface Module {
   tagColor: string; fromDb?: boolean; dbId?: number;
 }
 
-const TOKEN_KEY = "hq_auth_token";
-const CARD_BG   = "rgba(255,255,255,0.04)";
-const CARD_BDR  = "1px solid rgba(255,255,255,0.08)";
+const TOKEN_KEY        = "hq_auth_token";
+const CARD_BG          = "rgba(255,255,255,0.04)";
+const CARD_BDR         = "1px solid rgba(255,255,255,0.08)";
+const MODULES_CACHE_KEY = "hq_training_modules_v1";
+const MODULES_CACHE_TTL = 5 * 60 * 1000; // 5 minutes
 
 function authHeaders(ct = true) {
   const tok = localStorage.getItem(TOKEN_KEY) ?? "";
@@ -70,6 +72,19 @@ function modProgress(m: Module, completedIds: Set<number>) {
   const status: "completed" | "inprogress" | "notstarted" =
     done === total && total > 0 ? "completed" : done > 0 ? "inprogress" : "notstarted";
   return { done, total, pct, status };
+}
+
+function mapModules(data: {
+  id: number; title: string; tag: string; tagColor: string;
+  lessons: { id: number; title: string; type: string; duration: string; contentUrl: string }[];
+}[]): Module[] {
+  return data.map(m => ({
+    id: `db-${m.id}`, dbId: m.id, title: m.title, tag: m.tag, tagColor: m.tagColor, fromDb: true,
+    lessons: m.lessons.map(l => ({
+      id: `db-lesson-${l.id}`, dbId: l.id, title: l.title, type: l.type as LessonType,
+      duration: l.duration, contentUrl: l.contentUrl || undefined, done: false, fromDb: true,
+    })),
+  }));
 }
 
 /* ── Module Card (grid view, inspired by LearnShare) ───────────────────────── */
@@ -839,22 +854,6 @@ export default function TrainingIQPage({ onBack, onAdmin, onCompare, onSpecIQ, o
     } catch { /* ignore */ }
   }, []);
 
-  const MODULES_CACHE_KEY = "hq_training_modules_v1";
-  const MODULES_CACHE_TTL = 5 * 60 * 1000; // 5 minutes
-
-  function mapModules(data: {
-    id: number; title: string; tag: string; tagColor: string;
-    lessons: { id: number; title: string; type: string; duration: string; contentUrl: string }[];
-  }[]): Module[] {
-    return data.map(m => ({
-      id: `db-${m.id}`, dbId: m.id, title: m.title, tag: m.tag, tagColor: m.tagColor, fromDb: true,
-      lessons: m.lessons.map(l => ({
-        id: `db-lesson-${l.id}`, dbId: l.id, title: l.title, type: l.type as LessonType,
-        duration: l.duration, contentUrl: l.contentUrl || undefined, done: false, fromDb: true,
-      })),
-    }));
-  }
-
   const fetchModules = useCallback(async (background = false) => {
     // Stale-while-revalidate: serve cached data instantly, then revalidate
     if (!background) {
@@ -885,6 +884,16 @@ export default function TrainingIQPage({ onBack, onAdmin, onCompare, onSpecIQ, o
 
   useEffect(() => { fetchModules(); fetchProgress(); }, [fetchModules, fetchProgress]);
 
+  // Sync selectedModule with freshly-fetched dbModules so the detail view
+  // immediately reflects lesson deletions without requiring Back + re-open.
+  useEffect(() => {
+    if (!selectedModule) return;
+    const updated = dbModules.find(m => m.id === selectedModule.id);
+    if (updated) setSelectedModule(updated);
+    else setSelectedModule(null); // module itself was deleted
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dbModules]);
+
   const handleToggleLesson = useCallback((lessonDbId: number, markDone: boolean) => {
     setCompletedIds(prev => { const n = new Set(prev); markDone ? n.add(lessonDbId) : n.delete(lessonDbId); return n; });
     apiToggleLesson(lessonDbId, markDone);
@@ -908,11 +917,13 @@ export default function TrainingIQPage({ onBack, onAdmin, onCompare, onSpecIQ, o
     return statusFilter === "inprogress" ? status === "inprogress" : status === "completed";
   });
 
-  const invalidateModuleCache = () => { try { sessionStorage.removeItem("hq_training_modules_v1"); } catch { /* ignore */ } };
+  const invalidateModuleCache = () => { try { sessionStorage.removeItem(MODULES_CACHE_KEY); } catch { /* ignore */ } };
 
   const handleDeleteLesson = async (_mid: string, lessonId: string) => {
     const numId = Number(lessonId.replace("db-lesson-", ""));
     if (!confirm("Delete this lesson?")) return;
+    // Optimistically remove the lesson from the detail view immediately
+    setSelectedModule(prev => prev ? { ...prev, lessons: prev.lessons.filter(l => l.id !== lessonId) } : null);
     await fetch(`/api/training/lessons/${numId}`, { method: "DELETE", headers: authHeaders() as HeadersInit });
     invalidateModuleCache(); fetchModules();
   };
