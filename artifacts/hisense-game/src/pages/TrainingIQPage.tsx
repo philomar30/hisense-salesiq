@@ -106,9 +106,9 @@ function ModuleCard({
   const { done, total, pct, status } = modProgress(mod, completedIds);
   const theme = COVER_THEMES[idx % COVER_THEMES.length];
 
-  const typeBreakdown = mod.lessons.reduce<Record<LessonType, number>>({ video: 0, pdf: 0, guide: 0 }, (acc, l) => {
+  const typeBreakdown = mod.lessons.reduce<Record<LessonType, number>>((acc, l) => {
     acc[l.type] = (acc[l.type] ?? 0) + 1; return acc;
-  });
+  }, { video: 0, pdf: 0, guide: 0 });
 
   const ctaLabel = status === "notstarted" ? "Start Course" : status === "completed" ? "Review" : "Continue";
   const ctaBg = status === "completed"
