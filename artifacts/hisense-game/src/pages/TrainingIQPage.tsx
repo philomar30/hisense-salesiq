@@ -51,6 +51,14 @@ function authHeaders(contentType = true) {
     : { Authorization: `Bearer ${token}` };
 }
 
+async function apiToggleLesson(lessonDbId: number, markDone: boolean) {
+  const method = markDone ? "POST" : "DELETE";
+  await fetch(`/api/training/progress/${lessonDbId}`, {
+    method,
+    headers: authHeaders(false) as HeadersInit,
+  });
+}
+
 const TYPE_ICON: Record<LessonType, React.ElementType> = { video: Play, pdf: FileText, guide: BookOpen };
 const TYPE_COLOR: Record<LessonType, string> = { video: "#0EA5E9", pdf: "#F59E0B", guide: "#8B5CF6" };
 const TYPE_ACCEPT: Record<LessonType, string> = {
@@ -81,8 +89,8 @@ async function openLesson(contentUrl: string) {
   }
 }
 
-function lessonStatus(m: Module): "completed" | "inprogress" | "notstarted" {
-  const done = m.lessons.filter(l => l.done).length;
+function lessonStatus(m: Module, completedIds: Set<number>): "completed" | "inprogress" | "notstarted" {
+  const done = m.lessons.filter(l => l.dbId != null && completedIds.has(l.dbId)).length;
   if (done === m.lessons.length && m.lessons.length > 0) return "completed";
   if (done > 0) return "inprogress";
   return "notstarted";
@@ -90,25 +98,28 @@ function lessonStatus(m: Module): "completed" | "inprogress" | "notstarted" {
 
 /* ── Module accordion ──────────────────────────────────────────────────────── */
 function ModuleItem({
-  mod, defaultOpen, isAdmin, onDeleteLesson, onDeleteModule,
+  mod, defaultOpen, isAdmin, completedIds, onToggleLesson, onDeleteLesson, onDeleteModule,
 }: {
   mod: Module; defaultOpen?: boolean; isAdmin: boolean;
+  completedIds: Set<number>;
+  onToggleLesson: (lessonDbId: number, markDone: boolean) => void;
   onDeleteLesson: (moduleId: string, lessonId: string) => void;
   onDeleteModule: (moduleId: string) => void;
 }) {
   const [open, setOpen] = useState(defaultOpen ?? false);
-  const [lessons, setLessons] = useState(mod.lessons);
   const [openingId, setOpeningId] = useState<string | null>(null);
 
-  useEffect(() => { setLessons(mod.lessons); }, [mod.lessons]);
+  const lessons = mod.lessons;
+  const done    = lessons.filter(l => l.dbId != null && completedIds.has(l.dbId)).length;
+  const total   = lessons.length;
+  const pct     = total === 0 ? 0 : Math.round((done / total) * 100);
+  const status  = done === total && total > 0 ? "completed" : done > 0 ? "inprogress" : "notstarted";
 
-  const done  = lessons.filter(l => l.done).length;
-  const total = lessons.length;
-  const pct   = total === 0 ? 0 : Math.round((done / total) * 100);
-  const status = done === total && total > 0 ? "completed" : done > 0 ? "inprogress" : "notstarted";
-
-  const toggleLesson = (id: string) =>
-    setLessons(prev => prev.map(l => l.id === id ? { ...l, done: !l.done } : l));
+  const toggleLesson = (lesson: Lesson) => {
+    if (lesson.dbId == null) return;
+    const isDone = completedIds.has(lesson.dbId);
+    onToggleLesson(lesson.dbId, !isDone);
+  };
 
   const handleOpen = async (lesson: Lesson) => {
     if (!lesson.contentUrl) return;
@@ -176,12 +187,13 @@ function ModuleItem({
                 const Icon = TYPE_ICON[lesson.type];
                 const typeColor = TYPE_COLOR[lesson.type];
                 const hasContent = !!lesson.contentUrl;
+                const isDone = lesson.dbId != null && completedIds.has(lesson.dbId);
                 return (
                   <div key={lesson.id}
                     className="flex items-center gap-3 px-4 py-3 border-b last:border-0 hover:bg-white/5 transition-colors"
                     style={{ borderColor: "rgba(255,255,255,0.04)" }}>
-                    <button onClick={() => toggleLesson(lesson.id)} className="shrink-0">
-                      {lesson.done
+                    <button onClick={() => toggleLesson(lesson)} className="shrink-0">
+                      {isDone
                         ? <CheckCircle className="w-4 h-4" style={{ color: "#10B981" }} />
                         : <Circle className="w-4 h-4" style={{ color: "rgba(255,255,255,0.2)" }} />}
                     </button>
@@ -191,8 +203,8 @@ function ModuleItem({
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium" style={{
-                        color: lesson.done ? "rgba(255,255,255,0.4)" : "rgba(255,255,255,0.85)",
-                        textDecoration: lesson.done ? "line-through" : "none",
+                        color: isDone ? "rgba(255,255,255,0.4)" : "rgba(255,255,255,0.85)",
+                        textDecoration: isDone ? "line-through" : "none",
                       }}>
                         {idx + 1}. {lesson.title}
                       </p>
@@ -590,8 +602,18 @@ export default function TrainingIQPage({ onBack, onAdmin, onCompare, onSpecIQ, o
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [dbModules, setDbModules] = useState<Module[]>([]);
   const [loadingDb, setLoadingDb] = useState(true);
+  const [completedIds, setCompletedIds] = useState<Set<number>>(new Set());
   const [showModal, setShowModal] = useState(false);
   const isAdmin = user?.role === "developer_admin" || user?.role === "trainer";
+
+  const fetchProgress = useCallback(async () => {
+    try {
+      const res = await fetch("/api/training/progress", { headers: authHeaders(false) as HeadersInit });
+      if (!res.ok) return;
+      const ids: number[] = await res.json();
+      setCompletedIds(new Set(ids));
+    } catch { /* ignore */ }
+  }, []);
 
   const fetchModules = useCallback(async () => {
     try {
@@ -614,7 +636,21 @@ export default function TrainingIQPage({ onBack, onAdmin, onCompare, onSpecIQ, o
     finally { setLoadingDb(false); }
   }, []);
 
-  useEffect(() => { fetchModules(); }, [fetchModules]);
+  useEffect(() => {
+    fetchModules();
+    fetchProgress();
+  }, [fetchModules, fetchProgress]);
+
+  const handleToggleLesson = useCallback((lessonDbId: number, markDone: boolean) => {
+    // Optimistic update — no need to wait for the API
+    setCompletedIds(prev => {
+      const next = new Set(prev);
+      markDone ? next.add(lessonDbId) : next.delete(lessonDbId);
+      return next;
+    });
+    // Fire-and-forget API call
+    apiToggleLesson(lessonDbId, markDone);
+  }, []);
 
   // Only DB modules — no static demo data
   const allModules = dbModules;
@@ -627,12 +663,12 @@ export default function TrainingIQPage({ onBack, onAdmin, onCompare, onSpecIQ, o
 
   const visibleModules = allModules.filter(m => {
     if (statusFilter === "all") return true;
-    const s = lessonStatus(m);
+    const s = lessonStatus(m, completedIds);
     return statusFilter === "inprogress" ? s === "inprogress" : s === "completed";
   });
 
   const totalLessons = allModules.flatMap(m => m.lessons);
-  const doneLessons  = totalLessons.filter(l => l.done);
+  const doneLessons  = totalLessons.filter(l => l.dbId != null && completedIds.has(l.dbId));
   const overallPct   = totalLessons.length === 0 ? 0 : Math.round((doneLessons.length / totalLessons.length) * 100);
 
   const handleDeleteLesson = async (_moduleId: string, lessonId: string) => {
@@ -717,7 +753,7 @@ export default function TrainingIQPage({ onBack, onAdmin, onCompare, onSpecIQ, o
               const isActive = statusFilter === tab.id;
               const count = tab.id === "all"
                 ? allModules.length
-                : allModules.filter(m => lessonStatus(m) === (tab.id === "inprogress" ? "inprogress" : "completed")).length;
+                : allModules.filter(m => lessonStatus(m, completedIds) === (tab.id === "inprogress" ? "inprogress" : "completed")).length;
               return (
                 <button key={tab.id} onClick={() => setStatusFilter(tab.id)}
                   className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold transition-all"
@@ -780,6 +816,8 @@ export default function TrainingIQPage({ onBack, onAdmin, onCompare, onSpecIQ, o
               <motion.div key={mod.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}>
                 <ModuleItem
                   mod={mod} defaultOpen={i === 0} isAdmin={isAdmin}
+                  completedIds={completedIds}
+                  onToggleLesson={handleToggleLesson}
                   onDeleteLesson={handleDeleteLesson} onDeleteModule={handleDeleteModule}
                 />
               </motion.div>

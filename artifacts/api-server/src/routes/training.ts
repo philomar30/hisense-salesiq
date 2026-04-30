@@ -1,6 +1,6 @@
 import { Router, type IRouter, type Request, type Response } from "express";
-import { db, trainingModulesTable, trainingLessonsTable } from "@workspace/db";
-import { eq, asc } from "drizzle-orm";
+import { db, trainingModulesTable, trainingLessonsTable, lessonProgressTable } from "@workspace/db";
+import { eq, asc, and } from "drizzle-orm";
 import { requireAuth } from "../middleware/requireAuth";
 
 const router: IRouter = Router();
@@ -100,6 +100,53 @@ router.delete("/training/lessons/:id", requireAuth(["developer_admin", "trainer"
   } catch (err) {
     console.error("DELETE /training/lessons/:id error:", err);
     res.status(500).json({ error: "Failed to delete lesson" });
+  }
+});
+
+/* ── Lesson progress (per-user completion state) ───────────────────────────── */
+
+/** GET /training/progress — returns all completed lesson IDs for the current user */
+router.get("/training/progress", requireAuth(), async (req: Request, res: Response) => {
+  const userId = req.user!.userId;
+  try {
+    const rows = await db.select({ lessonId: lessonProgressTable.lessonId })
+      .from(lessonProgressTable)
+      .where(eq(lessonProgressTable.userId, userId));
+    res.json(rows.map(r => r.lessonId));
+  } catch (err) {
+    req.log.error({ err }, "GET /training/progress error");
+    res.status(500).json({ error: "Failed to fetch progress" });
+  }
+});
+
+/** POST /training/progress/:lessonId — mark a lesson as done */
+router.post("/training/progress/:lessonId", requireAuth(), async (req: Request, res: Response) => {
+  const userId   = req.user!.userId;
+  const lessonId = Number(req.params.lessonId);
+  if (!lessonId) { res.status(400).json({ error: "invalid lessonId" }); return; }
+  try {
+    await db.insert(lessonProgressTable)
+      .values({ userId, lessonId })
+      .onConflictDoNothing();
+    res.json({ ok: true });
+  } catch (err) {
+    req.log.error({ err }, "POST /training/progress error");
+    res.status(500).json({ error: "Failed to save progress" });
+  }
+});
+
+/** DELETE /training/progress/:lessonId — mark a lesson as not done */
+router.delete("/training/progress/:lessonId", requireAuth(), async (req: Request, res: Response) => {
+  const userId   = req.user!.userId;
+  const lessonId = Number(req.params.lessonId);
+  if (!lessonId) { res.status(400).json({ error: "invalid lessonId" }); return; }
+  try {
+    await db.delete(lessonProgressTable)
+      .where(and(eq(lessonProgressTable.userId, userId), eq(lessonProgressTable.lessonId, lessonId)));
+    res.json({ ok: true });
+  } catch (err) {
+    req.log.error({ err }, "DELETE /training/progress error");
+    res.status(500).json({ error: "Failed to remove progress" });
   }
 });
 

@@ -201,6 +201,18 @@ export const trainingLessonsTable = pgTable("training_lessons", {
 export type TrainingLesson = typeof trainingLessonsTable.$inferSelect;
 export type InsertTrainingLesson = typeof trainingLessonsTable.$inferInsert;
 
+// ─── Training IQ — per-user lesson progress ────────────────────────────────────
+
+export const lessonProgressTable = pgTable("lesson_progress", {
+  id:          serial("id").primaryKey(),
+  userId:      integer("user_id").notNull(),
+  lessonId:    integer("lesson_id").notNull(),
+  completedAt: timestamp("completed_at").defaultNow().notNull(),
+});
+
+export type LessonProgress = typeof lessonProgressTable.$inferSelect;
+export type InsertLessonProgress = typeof lessonProgressTable.$inferInsert;
+
 // ─── Generic key-value app settings ───────────────────────────────────────────
 
 export const appSettingsTable = pgTable("app_settings", {
