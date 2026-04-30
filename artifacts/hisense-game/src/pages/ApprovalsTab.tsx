@@ -12,6 +12,7 @@ interface PendingUser {
   country: string;
   store: string;
   description: string;
+  role: string;
   createdAt: string;
 }
 
@@ -70,7 +71,7 @@ export default function ApprovalsTab() {
         <div>
           <h2 className="font-black text-xl text-white">Sign-Up Approvals</h2>
           <p className="text-sm mt-0.5" style={{ color: "rgba(255,255,255,0.4)" }}>
-            Review and approve promoter registration requests
+            Review and approve registration requests
           </p>
         </div>
         <button onClick={fetchPending} disabled={loading}
@@ -167,9 +168,17 @@ export default function ApprovalsTab() {
                     <span className="flex items-center gap-1 text-xs" style={{ color: "rgba(255,255,255,0.4)" }}>
                       <MapPin className="w-3 h-3" /> {user.country}
                     </span>
+                    {user.role && (
+                      <span className="flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-full"
+                        style={user.role === "trainer"
+                          ? { backgroundColor: "rgba(96,165,250,0.15)", color: "#60A5FA" }
+                          : { backgroundColor: "rgba(0,212,184,0.1)", color: "#00D4B8" }}>
+                        {user.role === "trainer" ? "Trainer" : "Promoter"} role
+                      </span>
+                    )}
                     {user.description && (
                       <span className="flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full"
-                        style={{ backgroundColor: "rgba(0,212,184,0.1)", color: "#00D4B8" }}>
+                        style={{ backgroundColor: "rgba(255,255,255,0.05)", color: "rgba(255,255,255,0.5)" }}>
                         <Briefcase className="w-3 h-3" /> {user.description}
                       </span>
                     )}

@@ -18,7 +18,7 @@ router.get("/users", requireAuth(["developer_admin", "manager", "trainer"]), asy
   const rows = await db.select({
     id: usersTable.id, email: usersTable.email, name: usersTable.name,
     role: usersTable.role, country: usersTable.country, active: usersTable.active,
-    status: usersTable.status, store: usersTable.store,
+    status: usersTable.status, store: usersTable.store, description: usersTable.description,
     createdBy: usersTable.createdBy, lastLoginAt: usersTable.lastLoginAt, createdAt: usersTable.createdAt,
   }).from(usersTable);
 

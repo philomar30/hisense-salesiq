@@ -1,6 +1,9 @@
 import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Plus, Trash2, Edit2, Check, X, UserCircle, ShieldCheck, BookOpen, Users, Globe } from "lucide-react";
+import {
+  Plus, Trash2, Edit2, Check, X, UserCircle, ShieldCheck, BookOpen, Users, Globe,
+  Calendar, Clock, Store, ChevronDown, ChevronUp, GraduationCap,
+} from "lucide-react";
 import { useAuth, type AuthUser } from "@/context/AuthContext";
 
 const GCC_COUNTRIES = ["UAE", "Oman", "Bahrain", "Qatar", "Kuwait"];
@@ -9,13 +12,25 @@ const ALL_OPTION = "all";
 type Role = "manager" | "trainer" | "promoter";
 type EditableRole = "promoter" | "trainer" | "manager" | "developer_admin";
 
-interface UserRow extends AuthUser { createdBy: string; createdAt: string; lastLoginAt?: string; }
+interface UserRow extends AuthUser {
+  createdBy: string;
+  createdAt: string;
+  lastLoginAt?: string;
+  description?: string;
+  store?: string;
+}
 
 const ROLE_META: Record<string, { label: string; color: string; bg: string; icon: React.ReactNode }> = {
   developer_admin: { label: "Dev Admin",  color: "#7C3AED", bg: "#F5F3FF", icon: <ShieldCheck className="w-3.5 h-3.5" /> },
   manager:         { label: "Manager",    color: "#00AEF0", bg: "#EFF8FF", icon: <ShieldCheck className="w-3.5 h-3.5" /> },
   trainer:         { label: "Trainer",    color: "#0077B6", bg: "#EFF8FF", icon: <BookOpen    className="w-3.5 h-3.5" /> },
   promoter:        { label: "Promoter",   color: "#00D4B8", bg: "#F0FAFF", icon: <Users       className="w-3.5 h-3.5" /> },
+};
+
+const STATUS_META: Record<string, { label: string; color: string; bg: string }> = {
+  approved: { label: "Approved", color: "#4ADE80", bg: "rgba(74,222,128,0.12)" },
+  pending:  { label: "Pending",  color: "#FBBF24", bg: "rgba(251,191,36,0.12)" },
+  rejected: { label: "Rejected", color: "#FCA5A5", bg: "rgba(239,68,68,0.12)" },
 };
 
 interface CreateForm { name: string; email: string; password: string; role: Role; country: string; }
@@ -26,14 +41,32 @@ const INPUT_STYLE = {
   borderColor: "rgba(255,255,255,0.12)",
 };
 
+function fmtDate(d?: string | null) {
+  if (!d) return "—";
+  const dt = new Date(d);
+  return dt.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+}
+
+function fmtDateTime(d?: string | null) {
+  if (!d) return "Never";
+  const dt = new Date(d);
+  const now = Date.now();
+  const diff = Math.floor((now - dt.getTime()) / 1000);
+  if (diff < 60) return "Just now";
+  if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+  if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+  if (diff < 86400 * 7) return `${Math.floor(diff / 86400)}d ago`;
+  return dt.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+}
+
 export default function UserManagementPage() {
   const { user: me, token } = useAuth();
   const isDevAdmin   = me?.role === "developer_admin";
   const isManager    = me?.role === "manager";
-  const isAdmin      = isDevAdmin || isManager;   // full admin panel access
+  const isAdmin      = isDevAdmin || isManager;
 
-  const [users, setUsers]       = useState<UserRow[]>([]);
-  const [loading, setLoading]   = useState(true);
+  const [users, setUsers]         = useState<UserRow[]>([]);
+  const [loading, setLoading]     = useState(true);
   const [showCreate, setShowCreate] = useState(false);
   const [form, setForm] = useState<CreateForm>({
     name: "", email: "", password: "",
@@ -41,9 +74,12 @@ export default function UserManagementPage() {
     country: me?.country === "all" ? "UAE" : (me?.country ?? "UAE"),
   });
   const [createErr, setCreateErr] = useState("");
-  const [saving, setSaving]     = useState(false);
-  const [editId, setEditId]     = useState<number | null>(null);
+  const [saving, setSaving]       = useState(false);
+  const [editId, setEditId]       = useState<number | null>(null);
   const [editState, setEditState] = useState<EditState>({ name: "", active: true, role: "promoter", country: "UAE" });
+  const [expandedId, setExpandedId] = useState<number | null>(null);
+  const [quickRoleBusy, setQuickRoleBusy] = useState<number | null>(null);
+  const [filterRole, setFilterRole] = useState<"all" | "trainer" | "promoter" | "manager">("all");
 
   const authHeaders = useCallback(() => ({
     "Content-Type": "application/json",
@@ -75,26 +111,13 @@ export default function UserManagementPage() {
 
   function startEdit(u: UserRow) {
     setEditId(u.id);
-    setEditState({
-      name: u.name,
-      active: u.active,
-      role: u.role as EditableRole,
-      country: u.country,
-    });
+    setEditState({ name: u.name, active: u.active, role: u.role as EditableRole, country: u.country });
   }
 
   async function handleSaveEdit(id: number) {
-    const payload: Record<string, unknown> = {
-      name: editState.name,
-      active: editState.active,
-    };
-    if (isAdmin) {
-      payload.role    = editState.role;
-      payload.country = editState.country;
-    }
-    await fetch(`/api/users/${id}`, {
-      method: "PUT", headers: authHeaders(), body: JSON.stringify(payload),
-    });
+    const payload: Record<string, unknown> = { name: editState.name, active: editState.active };
+    if (isAdmin) { payload.role = editState.role; payload.country = editState.country; }
+    await fetch(`/api/users/${id}`, { method: "PUT", headers: authHeaders(), body: JSON.stringify(payload) });
     setEditId(null);
     await load();
   }
@@ -105,45 +128,88 @@ export default function UserManagementPage() {
     await load();
   }
 
-  // developer_admin can create managers; managers can only create trainer/promoter
+  async function quickGrantRole(u: UserRow, newRole: "trainer" | "promoter") {
+    setQuickRoleBusy(u.id);
+    await fetch(`/api/users/${u.id}`, {
+      method: "PUT",
+      headers: authHeaders(),
+      body: JSON.stringify({ role: newRole, country: u.country }),
+    });
+    setQuickRoleBusy(null);
+    await load();
+  }
+
   const availableRoles: Role[] = isDevAdmin
     ? ["manager", "trainer", "promoter"]
     : isManager
       ? ["trainer", "promoter"]
       : ["promoter"];
 
+  const displayedUsers = filterRole === "all"
+    ? users
+    : users.filter(u => u.role === filterRole);
+
+  const counts = {
+    all: users.length,
+    trainer: users.filter(u => u.role === "trainer").length,
+    promoter: users.filter(u => u.role === "promoter").length,
+    manager: users.filter(u => u.role === "manager" || u.role === "developer_admin").length,
+  };
+
   return (
     <div className="p-6 max-w-4xl mx-auto">
       {/* Header */}
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex items-center justify-between mb-5">
         <div>
-          <h2 className="font-black text-2xl text-white">User Management</h2>
+          <h2 className="font-black text-2xl text-white">Registered Users</h2>
           <p className="text-sm mt-0.5" style={{ color: "#94A3B8" }}>
             {isAdmin ? "All countries · All roles" : `${me?.country} · Promoters only`}
           </p>
         </div>
-        <button onClick={() => setShowCreate(v => !v)}
+        <button
+          onClick={() => setShowCreate(v => !v)}
           className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold text-white transition-all hover:opacity-90"
-          style={{ backgroundColor: "#00AEF0" }}>
+          style={{ backgroundColor: "#00AEF0" }}
+        >
           <Plus className="w-4 h-4" />
           {showCreate ? "Cancel" : "New User"}
         </button>
       </div>
 
-      {/* ── Create form ── */}
+      {/* Stats row */}
+      <div className="grid grid-cols-4 gap-2 mb-5">
+        {(["all", "trainer", "promoter", "manager"] as const).map(r => (
+          <button
+            key={r}
+            onClick={() => setFilterRole(r)}
+            className="rounded-xl p-3 text-left transition-all border"
+            style={{
+              backgroundColor: filterRole === r ? "rgba(0,212,184,0.1)" : "rgba(255,255,255,0.03)",
+              borderColor: filterRole === r ? "rgba(0,212,184,0.4)" : "rgba(255,255,255,0.08)",
+            }}
+          >
+            <div className="text-xl font-black text-white">{counts[r]}</div>
+            <div className="text-xs font-semibold capitalize mt-0.5" style={{ color: filterRole === r ? "#00D4B8" : "#64748B" }}>
+              {r === "all" ? "Total" : r === "manager" ? "Admins" : r + "s"}
+            </div>
+          </button>
+        ))}
+      </div>
+
+      {/* Create form */}
       <AnimatePresence>
         {showCreate && (
           <motion.form onSubmit={handleCreate}
             initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }}
-            className="mb-6 rounded-2xl border p-5 overflow-hidden"
+            className="mb-5 rounded-2xl border p-5 overflow-hidden"
             style={{ backgroundColor: "rgba(255,255,255,0.04)", borderColor: "rgba(255,255,255,0.1)" }}>
             <h3 className="font-bold text-white mb-4">Create Account</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {[
+              {([
                 { label: "Full Name", key: "name"     as const, type: "text",     placeholder: "Ahmed Al-Rashidi" },
                 { label: "Email",     key: "email"    as const, type: "email",    placeholder: "ahmed@store.ae" },
                 { label: "Password",  key: "password" as const, type: "password", placeholder: "Min. 8 characters" },
-              ].map(f => (
+              ] as const).map(f => (
                 <div key={f.key}>
                   <label className="block text-xs font-semibold mb-1" style={{ color: "#94A3B8" }}>{f.label}</label>
                   <input required type={f.type} placeholder={f.placeholder}
@@ -190,26 +256,31 @@ export default function UserManagementPage() {
         )}
       </AnimatePresence>
 
-      {/* ── Users list ── */}
+      {/* Users list */}
       {loading ? (
         <div className="text-center py-16" style={{ color: "#64748B" }}>Loading users…</div>
-      ) : users.length === 0 ? (
+      ) : displayedUsers.length === 0 ? (
         <div className="text-center py-16 rounded-2xl border-2 border-dashed" style={{ borderColor: "rgba(255,255,255,0.08)" }}>
           <UserCircle className="w-12 h-12 mx-auto mb-3" style={{ color: "#334155" }} />
-          <p className="font-bold text-white">No users yet</p>
-          <p className="text-sm mt-1" style={{ color: "#64748B" }}>Create your first account above</p>
+          <p className="font-bold text-white">No users found</p>
         </div>
       ) : (
         <div className="space-y-2">
-          {users.map(u => {
-            const rm = ROLE_META[u.role] || ROLE_META.promoter;
-            const isEditing = editId === u.id;
-            const isSelf = u.id === me?.id;
+          {displayedUsers.map(u => {
+            const rm = ROLE_META[u.role] || ROLE_META.promoter!;
+            const sm = STATUS_META[u.status] || STATUS_META.approved!;
+            const isEditing  = editId === u.id;
+            const isSelf     = u.id === me?.id;
+            const isExpanded = expandedId === u.id;
+            const canEdit    = u.role !== "developer_admin" && !(isManager && u.role === "manager");
 
             return (
               <motion.div key={u.id} layout
                 className="rounded-xl border overflow-hidden"
-                style={{ backgroundColor: "rgba(255,255,255,0.03)", borderColor: isSelf ? "rgba(0,212,184,0.25)" : "rgba(255,255,255,0.08)" }}>
+                style={{
+                  backgroundColor: "rgba(255,255,255,0.03)",
+                  borderColor: isSelf ? "rgba(0,212,184,0.25)" : "rgba(255,255,255,0.08)",
+                }}>
 
                 {/* Main row */}
                 <div className="flex items-center gap-3 px-4 py-3">
@@ -235,11 +306,15 @@ export default function UserManagementPage() {
                     <p className="text-xs truncate mt-0.5" style={{ color: "#64748B" }}>{u.email}</p>
                   </div>
 
-                  {/* Badges (desktop) */}
+                  {/* Badges */}
                   <div className="hidden sm:flex items-center gap-2 shrink-0">
                     <span className="flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-full"
                       style={{ backgroundColor: rm.bg + "22", color: rm.color }}>
                       {rm.icon}{rm.label}
+                    </span>
+                    <span className="text-xs font-semibold px-2 py-0.5 rounded-full"
+                      style={{ backgroundColor: sm.bg, color: sm.color }}>
+                      {sm.label}
                     </span>
                     <span className="flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full"
                       style={{ backgroundColor: "rgba(255,255,255,0.05)", color: "#94A3B8" }}>
@@ -247,8 +322,24 @@ export default function UserManagementPage() {
                     </span>
                   </div>
 
-                  {/* Actions — protect developer_admin accounts; managers can't edit other managers */}
-                  {u.role !== "developer_admin" && !(isManager && u.role === "manager") && (
+                  {/* Quick grant trainer / make promoter — admin only, skip dev_admin and self */}
+                  {isAdmin && canEdit && !isSelf && (u.role === "promoter" || u.role === "trainer") && (
+                    <button
+                      disabled={quickRoleBusy === u.id}
+                      onClick={() => quickGrantRole(u, u.role === "promoter" ? "trainer" : "promoter")}
+                      title={u.role === "promoter" ? "Grant Trainer Access (content upload)" : "Revert to Promoter"}
+                      className="flex items-center gap-1 text-xs font-bold px-2.5 py-1.5 rounded-lg border transition-all shrink-0 disabled:opacity-50"
+                      style={u.role === "promoter"
+                        ? { color: "#60A5FA", borderColor: "rgba(96,165,250,0.3)", backgroundColor: "rgba(96,165,250,0.08)" }
+                        : { color: "#94A3B8", borderColor: "rgba(255,255,255,0.1)", backgroundColor: "rgba(255,255,255,0.04)" }}
+                    >
+                      <GraduationCap className="w-3.5 h-3.5" />
+                      {quickRoleBusy === u.id ? "…" : u.role === "promoter" ? "Make Trainer" : "Make Promoter"}
+                    </button>
+                  )}
+
+                  {/* Expand / edit / delete */}
+                  {canEdit && (
                     <div className="flex items-center gap-1 shrink-0">
                       {isEditing ? (
                         <>
@@ -263,21 +354,77 @@ export default function UserManagementPage() {
                         </>
                       ) : (
                         <>
+                          <button
+                            onClick={() => setExpandedId(isExpanded ? null : u.id)}
+                            className="p-1.5 rounded-lg transition-colors hover:bg-white/5"
+                            title="View details"
+                          >
+                            {isExpanded
+                              ? <ChevronUp className="w-4 h-4" style={{ color: "#64748B" }} />
+                              : <ChevronDown className="w-4 h-4" style={{ color: "#64748B" }} />}
+                          </button>
                           <button onClick={() => startEdit(u)}
                             className="p-1.5 rounded-lg transition-colors hover:bg-white/5">
                             <Edit2 className="w-4 h-4" style={{ color: "#64748B" }} />
                           </button>
-                          <button onClick={() => handleDelete(u.id, u.name)}
-                            className="p-1.5 rounded-lg transition-colors hover:bg-red-500/10">
-                            <Trash2 className="w-4 h-4" style={{ color: "#64748B" }} />
-                          </button>
+                          {!isSelf && (
+                            <button onClick={() => handleDelete(u.id, u.name)}
+                              className="p-1.5 rounded-lg transition-colors hover:bg-red-500/10">
+                              <Trash2 className="w-4 h-4" style={{ color: "#64748B" }} />
+                            </button>
+                          )}
                         </>
                       )}
                     </div>
                   )}
                 </div>
 
-                {/* ── Expanded edit panel ── */}
+                {/* Expanded detail panel */}
+                <AnimatePresence>
+                  {isExpanded && !isEditing && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }}
+                      className="px-4 pb-4 overflow-hidden"
+                      style={{ borderTop: "1px solid rgba(255,255,255,0.06)" }}>
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3">
+                        {u.description && (
+                          <div>
+                            <p className="text-xs font-semibold mb-1 flex items-center gap-1" style={{ color: "#64748B" }}>
+                              <UserCircle className="w-3 h-3" /> Registered As
+                            </p>
+                            <p className="text-xs font-bold text-white">{u.description}</p>
+                          </div>
+                        )}
+                        {u.store && (
+                          <div>
+                            <p className="text-xs font-semibold mb-1 flex items-center gap-1" style={{ color: "#64748B" }}>
+                              <Store className="w-3 h-3" /> Store
+                            </p>
+                            <p className="text-xs font-bold text-white">{u.store}</p>
+                          </div>
+                        )}
+                        <div>
+                          <p className="text-xs font-semibold mb-1 flex items-center gap-1" style={{ color: "#64748B" }}>
+                            <Calendar className="w-3 h-3" /> Registered
+                          </p>
+                          <p className="text-xs font-bold text-white">{fmtDate(u.createdAt)}</p>
+                        </div>
+                        <div>
+                          <p className="text-xs font-semibold mb-1 flex items-center gap-1" style={{ color: "#64748B" }}>
+                            <Clock className="w-3 h-3" /> Last Login
+                          </p>
+                          <p className="text-xs font-bold text-white">{fmtDateTime(u.lastLoginAt)}</p>
+                        </div>
+                        <div>
+                          <p className="text-xs font-semibold mb-1" style={{ color: "#64748B" }}>Created By</p>
+                          <p className="text-xs font-bold text-white">{u.createdBy === "self-registration" ? "Self-registered" : u.createdBy}</p>
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+
+                {/* Edit panel */}
                 <AnimatePresence>
                   {isEditing && (
                     <motion.div
@@ -285,7 +432,6 @@ export default function UserManagementPage() {
                       className="px-4 pb-4 overflow-hidden"
                       style={{ borderTop: "1px solid rgba(255,255,255,0.06)" }}>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-4">
-                        {/* Name */}
                         <div>
                           <label className="block text-xs font-semibold mb-1" style={{ color: "#94A3B8" }}>Full Name</label>
                           <input value={editState.name} onChange={e => setEditState(s => ({ ...s, name: e.target.value }))}
@@ -293,8 +439,7 @@ export default function UserManagementPage() {
                             style={INPUT_STYLE} />
                         </div>
 
-                        {/* Role — admin only */}
-                        {isAdmin ? (
+                        {isAdmin && (
                           <div>
                             <label className="block text-xs font-semibold mb-1" style={{ color: "#94A3B8" }}>Role</label>
                             <select value={editState.role}
@@ -308,10 +453,9 @@ export default function UserManagementPage() {
                               )}
                             </select>
                           </div>
-                        ) : null}
+                        )}
 
-                        {/* Country — admin only */}
-                        {isAdmin ? (
+                        {isAdmin && (
                           <div>
                             <label className="block text-xs font-semibold mb-1" style={{ color: "#94A3B8" }}>Country</label>
                             <select value={editState.country}
@@ -325,9 +469,8 @@ export default function UserManagementPage() {
                               ))}
                             </select>
                           </div>
-                        ) : null}
+                        )}
 
-                        {/* Active toggle */}
                         <div className="flex items-center gap-3 pt-1">
                           <label className="text-xs font-semibold" style={{ color: "#94A3B8" }}>Active</label>
                           <button type="button"
@@ -343,14 +486,14 @@ export default function UserManagementPage() {
                         </div>
                       </div>
 
+                      {isAdmin && editState.role === "trainer" && (
+                        <p className="mt-3 text-xs px-3 py-2 rounded-lg" style={{ backgroundColor: "rgba(0,119,182,0.1)", color: "#60A5FA" }}>
+                          Trainers can upload training content and manage promoters in their country.
+                        </p>
+                      )}
                       {isAdmin && editState.role === "manager" && (
                         <p className="mt-3 text-xs px-3 py-2 rounded-lg" style={{ backgroundColor: "rgba(0,174,240,0.12)", color: "#00AEF0" }}>
                           Managers have full admin panel access — scores, users, content, specs, codes, and approvals.
-                        </p>
-                      )}
-                      {isAdmin && editState.role === "trainer" && (
-                        <p className="mt-3 text-xs px-3 py-2 rounded-lg" style={{ backgroundColor: "rgba(0,119,182,0.1)", color: "#60A5FA" }}>
-                          Trainers can manage promoters in their assigned country and view scores.
                         </p>
                       )}
                     </motion.div>

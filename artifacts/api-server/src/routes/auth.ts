@@ -68,7 +68,13 @@ router.post("/login", async (req, res) => {
   return res.json({ token, user: safeUser });
 });
 
-// POST /api/auth/register — self-registration for promoters (saved as pending)
+// Map self-registration description to a system role
+function descriptionToRole(description?: string): "trainer" | "promoter" {
+  const trainerDescriptions = ["Hisense Trainer", "Trainer"];
+  return trainerDescriptions.includes(description ?? "") ? "trainer" : "promoter";
+}
+
+// POST /api/auth/register — self-registration (saved as pending)
 router.post("/register", async (req, res) => {
   const { email, password, name, country, store, description, division } = req.body as {
     email?: string; password?: string; name?: string; country?: string; store?: string; description?: string; division?: string;
@@ -96,11 +102,12 @@ router.post("/register", async (req, res) => {
   }
 
   const passwordHash = await bcrypt.hash(password, 12);
+  const assignedRole = descriptionToRole(description);
   await db.insert(usersTable).values({
     email: emailNorm,
     passwordHash,
     name: name.trim(),
-    role: "promoter",
+    role: assignedRole,
     country,
     store: store?.trim() ?? "",
     description: description?.trim() ?? "",
