@@ -8,7 +8,72 @@ import {
 import { useAuth, type AuthUser } from "@/context/AuthContext";
 
 const GCC_COUNTRIES = ["UAE", "Oman", "Bahrain", "Qatar", "Kuwait"];
-const ALL_OPTION = "all";
+const COUNTRY_FLAGS: Record<string, string> = {
+  UAE: "🇦🇪", Qatar: "🇶🇦", Bahrain: "🇧🇭", Kuwait: "🇰🇼", Oman: "🇴🇲",
+};
+
+function CountryPicker({ value, onChange, disabled }: { value: string[]; onChange: (v: string[]) => void; disabled?: boolean }) {
+  const isGCC = value.includes("GCC");
+
+  function toggleGCC() {
+    if (disabled) return;
+    onChange(isGCC ? [] : ["GCC"]);
+  }
+
+  function toggleCountry(c: string) {
+    if (disabled) return;
+    if (isGCC) {
+      onChange(GCC_COUNTRIES.filter(x => x !== c));
+    } else if (value.includes(c)) {
+      const next = value.filter(x => x !== c);
+      onChange(next);
+    } else {
+      onChange([...value, c]);
+    }
+  }
+
+  return (
+    <div className="flex flex-wrap gap-1.5 mt-1">
+      <button type="button" onClick={toggleGCC}
+        className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold border transition-all"
+        disabled={disabled}
+        style={{
+          backgroundColor: isGCC ? "rgba(0,212,184,0.15)" : "rgba(255,255,255,0.05)",
+          borderColor: isGCC ? "#00D4B8" : "rgba(255,255,255,0.15)",
+          color: isGCC ? "#00D4B8" : "rgba(255,255,255,0.5)",
+          cursor: disabled ? "not-allowed" : "pointer",
+          opacity: disabled ? 0.5 : 1,
+        }}>
+        🌍 GCC (All)
+      </button>
+      {GCC_COUNTRIES.map(c => {
+        const active = isGCC || value.includes(c);
+        return (
+          <button type="button" key={c} onClick={() => toggleCountry(c)}
+            disabled={disabled}
+            className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold border transition-all"
+            style={{
+              backgroundColor: active ? "rgba(0,174,240,0.15)" : "rgba(255,255,255,0.04)",
+              borderColor: active ? "rgba(0,174,240,0.5)" : "rgba(255,255,255,0.1)",
+              color: active ? "#00AEF0" : "rgba(255,255,255,0.45)",
+              cursor: disabled ? "not-allowed" : "pointer",
+              opacity: disabled ? 0.5 : 1,
+            }}>
+            {COUNTRY_FLAGS[c]} {c}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function countryLabel(countries: string[] | undefined, country: string): string {
+  const list = countries && countries.length > 0 ? countries : (country ? [country] : []);
+  if (!list.length) return "—";
+  if (list.includes("GCC") || list.includes("all")) return "GCC";
+  if (list.length > 2) return `${list.slice(0, 2).join(", ")} +${list.length - 2}`;
+  return list.join(", ");
+}
 
 type Role = "manager" | "trainer" | "promoter";
 type EditableRole = "promoter" | "trainer" | "manager" | "developer_admin";
@@ -47,8 +112,8 @@ const ALL_PERMISSIONS: PermDef[] = [
   { key: "take_quizzes",      label: "Take quizzes",      Icon: Zap       },
 ];
 
-interface CreateForm { name: string; email: string; password: string; role: Role; country: string; }
-interface EditState  { name: string; active: boolean; role: EditableRole; country: string; }
+interface CreateForm { name: string; email: string; password: string; role: Role; countries: string[]; }
+interface EditState  { name: string; active: boolean; role: EditableRole; countries: string[]; }
 
 const INPUT_STYLE = {
   backgroundColor: "rgba(255,255,255,0.06)",
@@ -85,12 +150,12 @@ export default function UserManagementPage() {
   const [form, setForm] = useState<CreateForm>({
     name: "", email: "", password: "",
     role: "promoter",
-    country: me?.country === "all" ? "UAE" : (me?.country ?? "UAE"),
+    countries: me?.countries?.length ? me.countries : ["UAE"],
   });
   const [createErr, setCreateErr]   = useState("");
   const [saving, setSaving]         = useState(false);
   const [editId, setEditId]         = useState<number | null>(null);
-  const [editState, setEditState]   = useState<EditState>({ name: "", active: true, role: "promoter", country: "UAE" });
+  const [editState, setEditState]   = useState<EditState>({ name: "", active: true, role: "promoter", countries: ["UAE"] });
   const [expandedId, setExpandedId] = useState<number | null>(null);
   const [quickRoleBusy, setQuickRoleBusy] = useState<number | null>(null);
   const [filterRole, setFilterRole] = useState<"all" | "trainer" | "promoter" | "manager">("all");
@@ -119,26 +184,34 @@ export default function UserManagementPage() {
 
   async function handleCreate(e: React.FormEvent) {
     e.preventDefault();
+    if (form.countries.length === 0) { setCreateErr("Please select at least one country"); return; }
     setSaving(true); setCreateErr("");
     const r = await fetch("/api/users", {
-      method: "POST", headers: authHeaders(), body: JSON.stringify(form),
+      method: "POST", headers: authHeaders(),
+      body: JSON.stringify({ ...form, country: form.countries[0] }),
     });
     const data = await r.json();
     setSaving(false);
     if (!r.ok) { setCreateErr(data.error || "Failed to create"); return; }
     setShowCreate(false);
-    setForm({ name: "", email: "", password: "", role: "promoter", country: me?.country === "all" ? "UAE" : (me?.country ?? "UAE") });
+    setForm({ name: "", email: "", password: "", role: "promoter", countries: me?.countries?.length ? me.countries : ["UAE"] });
     await load();
   }
 
   function startEdit(u: UserRow) {
     setEditId(u.id);
-    setEditState({ name: u.name, active: u.active, role: u.role as EditableRole, country: u.country });
+    const uc = (u as UserRow & { countries?: string[] }).countries;
+    const resolvedCountries = uc && uc.length > 0 ? uc : (u.country && u.country !== "all" ? [u.country] : ["UAE"]);
+    setEditState({ name: u.name, active: u.active, role: u.role as EditableRole, countries: resolvedCountries });
   }
 
   async function handleSaveEdit(id: number) {
     const payload: Record<string, unknown> = { name: editState.name, active: editState.active };
-    if (isAdmin) { payload.role = editState.role; payload.country = editState.country; }
+    if (isAdmin) {
+      payload.role = editState.role;
+      payload.countries = editState.countries;
+      payload.country = editState.countries[0] ?? "UAE";
+    }
     await fetch(`/api/users/${id}`, { method: "PUT", headers: authHeaders(), body: JSON.stringify(payload) });
     setEditId(null);
     await load();
@@ -277,22 +350,13 @@ export default function UserManagementPage() {
                   ))}
                 </select>
               </div>
-              <div>
-                <label className="block text-xs font-semibold mb-1" style={{ color: "#94A3B8" }}>Country</label>
-                <select required value={form.country} onChange={e => setForm(v => ({ ...v, country: e.target.value }))}
+              <div className="sm:col-span-2">
+                <label className="block text-xs font-semibold mb-1" style={{ color: "#94A3B8" }}>Country Access</label>
+                <CountryPicker
+                  value={form.countries}
+                  onChange={v => setForm(f => ({ ...f, countries: v }))}
                   disabled={!isAdmin}
-                  className="w-full px-3 py-2 rounded-lg text-sm text-white border outline-none"
-                  style={INPUT_STYLE}>
-                  {isAdmin && (form.role === "trainer" || form.role === "manager")
-                    ? [ALL_OPTION, ...GCC_COUNTRIES].map(c => (
-                        <option key={c} value={c} style={{ backgroundColor: "#1A3050" }}>
-                          {c === "all" ? "All Countries" : c}
-                        </option>
-                      ))
-                    : GCC_COUNTRIES.map(c => (
-                        <option key={c} value={c} style={{ backgroundColor: "#1A3050" }}>{c}</option>
-                      ))}
-                </select>
+                />
               </div>
             </div>
             {createErr && <p className="mt-3 text-xs font-semibold" style={{ color: "#FCA5A5" }}>{createErr}</p>}
@@ -366,7 +430,8 @@ export default function UserManagementPage() {
                     </span>
                     <span className="flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full"
                       style={{ backgroundColor: "rgba(255,255,255,0.05)", color: "#94A3B8" }}>
-                      <Globe className="w-3 h-3" />{u.country === "all" ? "All" : u.country}
+                      <Globe className="w-3 h-3" />
+                      {countryLabel((u as UserRow & { countries?: string[] }).countries, u.country)}
                     </span>
                   </div>
 
@@ -588,18 +653,12 @@ export default function UserManagementPage() {
                         )}
 
                         {isAdmin && (
-                          <div>
-                            <label className="block text-xs font-semibold mb-1" style={{ color: "#94A3B8" }}>Country</label>
-                            <select value={editState.country}
-                              onChange={e => setEditState(s => ({ ...s, country: e.target.value }))}
-                              className="w-full px-3 py-2 rounded-lg text-sm text-white border outline-none"
-                              style={INPUT_STYLE}>
-                              {[...(editState.role === "trainer" || editState.role === "manager" ? [ALL_OPTION] : []), ...GCC_COUNTRIES].map(c => (
-                                <option key={c} value={c} style={{ backgroundColor: "#1A3050" }}>
-                                  {c === "all" ? "All Countries" : c}
-                                </option>
-                              ))}
-                            </select>
+                          <div className="sm:col-span-2">
+                            <label className="block text-xs font-semibold mb-1" style={{ color: "#94A3B8" }}>Country Access</label>
+                            <CountryPicker
+                              value={editState.countries}
+                              onChange={v => setEditState(s => ({ ...s, countries: v }))}
+                            />
                           </div>
                         )}
 

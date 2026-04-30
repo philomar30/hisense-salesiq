@@ -8,6 +8,7 @@ import { requireAuth } from "../middleware/requireAuth";
 const router = Router();
 
 const GCC_COUNTRIES = ["UAE", "Oman", "Bahrain", "Qatar", "Kuwait"];
+const VALID_COUNTRIES = [...GCC_COUNTRIES, "GCC"];
 const VALID_ROLES = ["trainer", "promoter"];
 
 const isFullAdmin = (role: string) => role === "developer_admin" || role === "manager";
@@ -17,7 +18,7 @@ router.get("/users", requireAuth(["developer_admin", "manager", "trainer"]), asy
   const me = req.user!;
   const rows = await db.select({
     id: usersTable.id, email: usersTable.email, name: usersTable.name,
-    role: usersTable.role, country: usersTable.country, active: usersTable.active,
+    role: usersTable.role, country: usersTable.country, countries: usersTable.countries, active: usersTable.active,
     status: usersTable.status, store: usersTable.store, description: usersTable.description,
     permissions: usersTable.permissions,
     createdBy: usersTable.createdBy, lastLoginAt: usersTable.lastLoginAt, createdAt: usersTable.createdAt,
@@ -33,18 +34,21 @@ router.get("/users", requireAuth(["developer_admin", "manager", "trainer"]), asy
 // POST /api/users — create a new user
 router.post("/users", requireAuth(["developer_admin", "manager", "trainer"]), async (req, res) => {
   const me = req.user!;
-  const { email, password, name, role, country } = req.body as {
-    email?: string; password?: string; name?: string; role?: string; country?: string;
+  const { email, password, name, role, country, countries } = req.body as {
+    email?: string; password?: string; name?: string; role?: string; country?: string; countries?: string[];
   };
 
-  if (!email || !password || !name || !role || !country) {
+  if (!email || !password || !name || !role) {
     return res.status(400).json({ error: "All fields required" });
   }
+
+  // Resolve effective country list
+  const resolvedCountries: string[] = Array.isArray(countries) && countries.length > 0 ? countries : (country ? [country] : []);
+  const primaryCountry = resolvedCountries[0] ?? me.country ?? "UAE";
 
   // Trainers can only create promoters in their own country
   if (me.role === "trainer") {
     if (role !== "promoter") return res.status(403).json({ error: "Trainers can only create promoter accounts" });
-    if (country !== me.country) return res.status(403).json({ error: "You can only create promoters for your country" });
   }
 
   // Managers can create trainer/promoter but NOT manager/developer_admin
@@ -54,8 +58,8 @@ router.post("/users", requireAuth(["developer_admin", "manager", "trainer"]), as
     }
   }
 
-  if (!GCC_COUNTRIES.includes(country) && country !== "all") {
-    return res.status(400).json({ error: "Invalid country" });
+  if (resolvedCountries.some(c => !VALID_COUNTRIES.includes(c))) {
+    return res.status(400).json({ error: "Invalid country selection" });
   }
 
   const allowed =
@@ -73,9 +77,11 @@ router.post("/users", requireAuth(["developer_admin", "manager", "trainer"]), as
 
   const passwordHash = await bcrypt.hash(password, 12);
   const [created] = await db.insert(usersTable).values({
-    email: emailNorm, passwordHash, name, role, country,
+    email: emailNorm, passwordHash, name, role,
+    country: primaryCountry,
+    countries: resolvedCountries,
     createdBy: me.email, active: true,
-  }).returning({ id: usersTable.id, email: usersTable.email, name: usersTable.name, role: usersTable.role, country: usersTable.country });
+  }).returning({ id: usersTable.id, email: usersTable.email, name: usersTable.name, role: usersTable.role, country: usersTable.country, countries: usersTable.countries });
 
   return res.status(201).json(created);
 });
@@ -84,8 +90,8 @@ router.post("/users", requireAuth(["developer_admin", "manager", "trainer"]), as
 router.put("/users/:id", requireAuth(["developer_admin", "manager", "trainer"]), async (req, res) => {
   const me = req.user!;
   const id = Number(req.params["id"]);
-  const { name, password, active, country, role, permissions } = req.body as {
-    name?: string; password?: string; active?: boolean; country?: string; role?: string; permissions?: string[];
+  const { name, password, active, country, countries, role, permissions } = req.body as {
+    name?: string; password?: string; active?: boolean; country?: string; countries?: string[]; role?: string; permissions?: string[];
   };
 
   const [target] = await db.select().from(usersTable).where(eq(usersTable.id, id)).limit(1);
@@ -110,9 +116,15 @@ router.put("/users/:id", requireAuth(["developer_admin", "manager", "trainer"]),
   if (name) updates.name = name;
   if (active !== undefined) updates.active = active;
   if (password) updates.passwordHash = await bcrypt.hash(password, 12);
-  if (isFullAdmin(me.role) && country) updates.country = country;
   if (isFullAdmin(me.role) && role) updates.role = role;
   if (isFullAdmin(me.role) && permissions !== undefined) updates.permissions = permissions;
+  // Handle country access update
+  if (isFullAdmin(me.role) && Array.isArray(countries) && countries.length > 0) {
+    updates.countries = countries;
+    updates.country = countries[0]!; // keep legacy field in sync
+  } else if (isFullAdmin(me.role) && country) {
+    updates.country = country;
+  }
 
   await db.update(usersTable).set(updates).where(eq(usersTable.id, id));
   return res.json({ ok: true });

@@ -8,6 +8,7 @@ export interface AuthUser {
   name: string;
   role: UserRole;
   country: string;
+  countries: string[];
   store: string;
   active: boolean;
   status: string;

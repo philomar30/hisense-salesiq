@@ -95,7 +95,8 @@ export const usersTable = pgTable("users", {
   passwordHash: text("password_hash").notNull(),
   name: text("name").notNull(),
   role: text("role").notNull().default("promoter"), // developer_admin | trainer | promoter
-  country: text("country").notNull().default("all"), // UAE | Oman | Bahrain | Qatar | Kuwait | all
+  country: text("country").notNull().default("all"), // UAE | Oman | Bahrain | Qatar | Kuwait | all (legacy single value)
+  countries: text("countries").array().notNull().default([]), // multi-country access: ["UAE","Qatar"] or ["GCC"] = all
   active: boolean("active").notNull().default(true),
   status: text("status").notNull().default("approved"), // pending | approved | rejected
   store: text("store").notNull().default(""),

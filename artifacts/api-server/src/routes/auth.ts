@@ -17,6 +17,7 @@ export interface JWTPayload {
   email: string;
   role: string;
   country: string;
+  countries: string[];
   name: string;
   division?: string | null;
 }
@@ -63,7 +64,7 @@ router.post("/login", async (req, res) => {
 
   await db.update(usersTable).set({ lastLoginAt: new Date() }).where(eq(usersTable.id, user.id));
 
-  const token = signToken({ userId: user.id, email: user.email, role: user.role, country: user.country, name: user.name, division: user.division });
+  const token = signToken({ userId: user.id, email: user.email, role: user.role, country: user.country, countries: user.countries ?? [], name: user.name, division: user.division });
   const { passwordHash: _ph, ...safeUser } = user;
   return res.json({ token, user: safeUser });
 });
@@ -180,7 +181,7 @@ router.put("/me", async (req, res) => {
 
   // Return a fresh token with updated info
   const updated = { ...user, ...updates };
-  const token = signToken({ userId: updated.id, email: updated.email!, role: updated.role, country: updated.country, name: updated.name, division: updated.division });
+  const token = signToken({ userId: updated.id, email: updated.email!, role: updated.role, country: updated.country, countries: updated.countries ?? [], name: updated.name, division: updated.division });
   return res.json({ ok: true, token });
 });
 
